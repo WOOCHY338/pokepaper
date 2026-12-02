@@ -2456,42 +2456,26 @@ document.addEventListener('keydown', e => {   // 탭 화면: ↑/↓ 로 왼쪽 
 });
 
 // ---------- 운영자(김네모) 전용 ----------
-const SETUP_MOVES = ['swordsdance', 'nastyplot', 'dragondance', 'calmmind', 'shellsmash', 'bulkup'];
-function bestMoves(id) {   // 그 종이 100레벨까지 배우는 기술 중 좋은 4개 (자속·위력·명중, 타입 다양하게 + 능력 올리기 1개)
-  const S = PP.SPECIES[id], ids = [...new Set(S.learnset.map(e => e[1]))].filter(m => PP.MOVES[m] && m !== 'struggle');
-  const score = m => { const M = PP.MOVES[m]; if (M.cat === 'status') return -1; if (M.recharge || M.charge) return 20;
-    const pw = M.powerFn ? (M.powerFn === 'hpscale' ? 140 : 80) : M.power; return pw * (S.types.includes(M.type) ? 1.5 : 1) * (M.acc ? M.acc / 100 : 1.05) * (M.recoil ? .9 : 1) * (M.rampage ? .95 : 1); };
-  const atk = ids.filter(m => score(m) > 0).sort((a, b) => score(b) - score(a));
-  const pick = [], types = new Set();
-  for (const m of atk) { if (pick.length >= 3) break; const t = PP.MOVES[m].type; if (types.has(t)) continue; pick.push(m); types.add(t); }
-  const setup = ids.find(m => SETUP_MOVES.includes(m));
-  if (setup) pick.push(setup);
-  for (const m of atk) { if (pick.length >= 4) break; if (!pick.includes(m)) pick.push(m); }
-  for (const m of ids) { if (pick.length >= 4) break; if (!pick.includes(m)) pick.push(m); }
-  return pick.slice(0, 4).map(m => ({ id: m, pp: PP.MOVES[m].pp, maxPp: PP.MOVES[m].pp }));
-}
-function maxMon(id, level = 100, enh = 0) {
-  const m = PP.makeMon(id, level);
-  m.ivs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
-  m.enh = Math.min(enh, (PP.ENHANCE && PP.ENHANCE.max) || 10); m.exp = PP.expAt(id, m.level);
-  if (level >= 100) m.moves = bestMoves(id);
-  PP.recalc(m); m.hp = m.maxHp; m.status = null;
-  return m;
-}
 function ownerRefill() {
   save.coins = Math.max(save.coins | 0, 999999);
   for (const id of Object.keys(PP.ITEMS)) save.bag[id] = Math.max(save.bag[id] | 0, 99);
 }
-function ownerSetup() {   // 로그인할 때마다: 코인·아이템 채우기 + 모든 종 Lv100 (강화 +0, 이미 Lv100인 종은 그대로)
+const OWNER_LV = 10;   // 운영자에게 주는 포켓몬 레벨 = 기본(스타터와 같은 Lv10), 강화 +0
+function baseMon(id, level = OWNER_LV) { const m = PP.makeMon(id, level); m.enh = 0; m.hp = m.maxHp; m.status = null; return m; }
+function ownerSetup() {   // 로그인할 때마다: 코인·아이템 채우기 + 없는 종을 기본 레벨로 (가진 종은 그대로)
   if (!save || !isOwner()) return;
   ownerRefill();
+  if (!save.ownerLvReset) {   // 예전 버전이 준 Lv100(개체값 전부 31) 포켓몬을 기본 레벨로 되돌림 (한 번만)
+    save.mons = save.mons.map(m => {
+      const iv = m.ivs || {}, maxed = m.level >= 100 && ['hp', 'atk', 'def', 'spa', 'spd', 'spe'].every(k => iv[k] === 31);
+      if (!maxed) return m;
+      const n = baseMon(m.species); n.uid = m.uid; n.item = m.item || null; return n;
+    });
+    save.ownerLvReset = 1;
+  }
   for (const id of PP.SPECIES_LIST) {
-    const have = save.mons.filter(m => m.species === id);
-    if (have.some(m => m.level >= 100)) continue;
-    if (have.length) {   // 가진 것 중 하나를 최대로
-      const m = have[0], g = maxMon(id);
-      m.level = 100; m.exp = g.exp; m.ivs = g.ivs; m.moves = g.moves; PP.recalc(m); m.hp = m.maxHp; m.status = null;
-    } else { const m = maxMon(id); while (save.mons.some(x => x.uid === m.uid)) m.uid = 'm' + Math.random().toString(36).slice(2, 10); save.mons.push(m); }
+    if (save.mons.some(m => m.species === id)) continue;
+    const m = baseMon(id); while (save.mons.some(x => x.uid === m.uid)) m.uid = 'm' + Math.random().toString(36).slice(2, 10); save.mons.push(m);
   }
   if (!save.team.length) save.team = save.mons.slice(0, 3).map(m => m.uid);
 }
@@ -2502,7 +2486,7 @@ function openAdmin() {
     <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn yellow" id="ad-fill">코인·아이템 채우기</button><button class="btn" id="ad-quest">오늘 퀘스트 초기화</button></div>
     <h4 class="jua" style="margin:12px 0 4px">포켓몬 추가</h4>
     <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><select class="input" id="ad-sp" style="width:auto">${opts}</select>
-      <label class="jua">Lv <input class="input" id="ad-lv" type="number" min="1" max="100" value="100" style="width:80px"></label>
+      <label class="jua">Lv <input class="input" id="ad-lv" type="number" min="1" max="100" value="10" style="width:80px"></label>
       <button class="btn green" id="ad-add">추가</button></div>
     <h4 class="jua" style="margin:12px 0 4px">랭크 점수 (티어 테스트)</h4>
     <div class="row" style="gap:8px;align-items:center"><input class="input" id="ad-pts" type="number" min="0" max="5000" value="${save.rankPts | 0}" style="width:110px"><button class="btn blue" id="ad-setpts">설정</button><span class="small muted">0 브론즈 · 100 실버 · … · 600+ 포켓챔피언</span></div>
@@ -2512,8 +2496,8 @@ function openAdmin() {
   box.querySelector('#ad-fill').onclick = () => { ownerRefill(); done('코인 999,999 · 아이템 99개씩!'); };
   box.querySelector('#ad-quest').onclick = () => { save.quest = null; ensureQuests(); done('오늘 퀘스트를 새로 뽑았어요'); };
   box.querySelector('#ad-add').onclick = () => {
-    const id = box.querySelector('#ad-sp').value, lv = clamp(+box.querySelector('#ad-lv').value | 0 || 100, 1, 100);
-    const m = maxMon(id, lv, 0); addMon(m); persist(); toast(`${esc(sp(id).name)} Lv${lv} 추가!`);
+    const id = box.querySelector('#ad-sp').value, lv = clamp(+box.querySelector('#ad-lv').value | 0 || OWNER_LV, 1, 100);
+    const m = baseMon(id, lv); addMon(m); persist(); toast(`${esc(sp(id).name)} Lv${lv} 추가!`);
   };
   box.querySelector('#ad-setpts').onclick = () => { save.rankPts = clamp(+box.querySelector('#ad-pts').value | 0, 0, 5000); done(`랭크 점수 ${save.rankPts}점`); };
 }
