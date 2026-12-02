@@ -1,19 +1,24 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>아트 점검</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>아트 점검</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@700&display=swap" rel="stylesheet">
 <style>
 body{margin:0;font-family:Jua,sans-serif;background:#efe3c8;color:#2b2622}
 h2{margin:18px 12px 6px}
+nav{padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:#2b2622;background:#fff6d8;border:2px solid #2b2622;border-radius:6px;padding:2px 8px;text-decoration:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;padding:8px 12px;align-items:flex-end}
 .dark{background:#2d2a33;color:#eee}
 .cell{text-align:center;font-size:12px}
-.scene{position:relative;width:720px;height:400px;overflow:hidden;margin:12px;border:3px solid #2b2622;border-radius:10px}
+.scene{position:relative;width:720px;max-width:calc(100vw - 24px);height:400px;overflow:hidden;margin:12px;border:3px solid #2b2622;border-radius:10px}
 .scene>*{position:absolute}
 #fxlayer{inset:0;pointer-events:none}
+.mini{position:relative;width:360px;height:220px;overflow:hidden;border:3px solid #2b2622;border-radius:8px;flex:none}
+.mini>*{position:absolute}
 button{font-family:inherit;margin:2px;padding:4px 8px}
 </style></head><body>
+<nav><a href="#sp">#sp 포켓몬</a><a href="#battle">#battle 배틀</a><a href="#items">#items 아이템</a><a href="#ui">#ui UI</a><a href="#fx">#fx 이펙트</a><a href="#big">#big</a><a href="#only:charizard,rayquaza@320">#only:id,id@크기</a></nav>
 <div id="out"></div>
-<script>document.write('<script src="pp/engine.js?v='+Date.now()+'"><\/script><script src="pp/art.js?v='+Date.now()+'"><\/script>')</script>
+<script>document.write('<script src="../src/engine.js?v='+Date.now()+'"><\/script><script src="../src/art.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 window.addEventListener('hashchange',function(){location.reload()});
 if(location.search.indexOf('full')>=0)PP.FX_REDUCED=false;
@@ -21,41 +26,64 @@ window.snap=async function(i,ms){var b=document.querySelectorAll('#fxbtns button
 window.go=function(){document.getAnimations().forEach(a=>a.play())};
 var out=document.getElementById('out'),H='';
 var errs=[];window.onerror=function(m){errs.push(m)};
-var sp=PP.ART_SPECIES_ALL||PP.ART_SPECIES;
+var sp=(PP.ART_SPECIES_ALL||PP.ART_SPECIES).slice();
+(PP.SPECIES_LIST||[]).forEach(function(s){if(sp.indexOf(s)<0)sp.push(s)});
 function sec(t,cls,inner){H+='<h2>'+t+'</h2><div class="row '+(cls||'')+'">'+inner+'</div>'}
-var q=location.hash.slice(1);
+var q=decodeURIComponent(location.hash.slice(1));
 if(!q||q==='sp'){
  sec('포켓몬 160','',sp.map(function(s){return '<div class="cell">'+PP.art(s,{size:160})+'<br>'+s+'</div>'}).join(''));
  sec('반전 + 이로치 120','dark',sp.map(function(s){return '<div class="cell">'+PP.art(s,{size:120,flip:true})+PP.art(s,{size:120,shiny:true})+'</div>'}).join(''));
+ sec('작게 90 (모바일) / 48 (목록)','',sp.map(function(s){return '<div class="cell">'+PP.art(s,{size:90})+PP.art(s,{size:48,flip:true})+'</div>'}).join(''));
 }
-if(q.indexOf('only:')===0){sec('','',q.slice(5).split(',').map(function(s){return PP.art(s,{size:250})}).join(''))}
+if(q.indexOf('only:')===0){var parts=q.slice(5).split('@'),osz=+parts[1]||250;sec('','',parts[0].split(',').map(function(s){return PP.art(s,{size:osz})}).join(''));
+ if(parts[2]==='flip')sec('','',parts[0].split(',').map(function(s){return PP.art(s,{size:osz,flip:true})}).join(''));}
 if(q==='big'){sec('240','',sp.map(function(s){return PP.art(s,{size:240})}).join(''))}
+if(q==='battle'){
+ // battle-frame preview: my mon bottom-left (faces right), foe top-right (flipped)
+ var pairs=[];for(var i=0;i<sp.length;i++)pairs.push([sp[i],sp[(i+7)%sp.length]]);
+ sec('배틀 화면 미리보기 (내 쪽 / 상대 반전)','',pairs.map(function(p){return '<div class="mini"><div style="inset:0">'+PP.uiArt('sky-bg',{width:360,height:220})+'</div>'+
+  '<div style="left:190px;top:92px">'+PP.uiArt('grass-bg',{width:150})+'</div><div style="left:10px;top:170px">'+PP.uiArt('grass-bg',{width:170})+'</div>'+
+  '<div style="left:210px;top:8px">'+PP.art(p[1],{size:110,flip:true})+'</div><div style="left:30px;top:70px">'+PP.art(p[0],{size:130})+'</div></div>'}).join(''));
+}
 if(!q||q==='items'){
- sec('아이템','',Object.keys(PP.ITEMS).concat(['enhance_ticket','unknown_x']).map(function(i){return '<div class="cell">'+PP.itemArt(i,56)+'<br>'+(PP.ITEMS[i]?PP.ITEMS[i].name:i)+'</div>'}).join(''));
- sec('아이템 다크 32','dark',Object.keys(PP.ITEMS).map(function(i){return PP.itemArt(i,32)}).join(''));
+ var ids=Object.keys(PP.ITEMS);['enhance_ticket','legend_ticket','unknown_x'].forEach(function(x){if(ids.indexOf(x)<0)ids.push(x)});
+ sec('아이템 56','',ids.map(function(i){return '<div class="cell">'+PP.itemArt(i,56)+'<br>'+(PP.ITEMS[i]?PP.ITEMS[i].name:i)+'</div>'}).join(''));
+ sec('볼 · 티켓 크게 110','',['pokeball','greatball','ultraball','masterball','enhance_ticket','legend_ticket'].map(function(i){return '<div class="cell">'+PP.itemArt(i,110)+'<br>'+i+'</div>'}).join(''));
+ sec('아이템 다크 32','dark',ids.map(function(i){return PP.itemArt(i,32)}).join(''));
 }
 if(!q||q==='ui'){
  sec('덤불','',[0,1,2,3].map(function(v){return PP.bushArt(140,{variant:v})}).join(''));
+ sec('볼 뽑기','',PP.uiArt('ballgacha',{size:180})+PP.uiArt('ballgacha',96)+PP.uiArt('ballgacha',{size:40})+'<div class="dark" style="padding:6px">'+PP.uiArt('ballgacha',{size:64})+'</div>');
  sec('배지','',(PP.TIER_ART_IDS||['bronze','silver','gold','platinum','diamond','legendary','champion']).map(function(t){return PP.uiArt('badge-'+t,{size:110,label:true})}).join(''));
  sec('배지 다크','dark',(PP.TIER_ART_IDS||[]).map(function(t){return PP.uiArt('badge-'+t,{size:64})}).join(''));
  sec('UI','',PP.uiArt('logo',{size:360})+PP.uiArt('coin',{size:48})+PP.uiArt('hammer',{size:48})+PP.uiArt('sparkle',{size:40})+PP.uiArt('tape',{})+PP.uiArt('sticky-note',{size:120})+PP.uiArt('stamp-done',{size:110})+PP.uiArt('quest-scroll',{size:120}));
  sec('찢어진 가장자리','',  '<div style="width:400px">'+PP.uiArt('torn-edge',{})+'</div>');
 }
 if(!q||q==='scene'||q==='fx'){
+ var me=(location.search.match(/me=(\w+)/)||[])[1]||'charizard',op=(location.search.match(/op=(\w+)/)||[])[1]||'groudon';
  H+='<div class="scene" id="scene"><div style="inset:0">'+PP.uiArt('sky-bg',{width:720,height:400})+'</div>'+
  '<div style="left:400px;top:150px">'+PP.uiArt('grass-bg',{width:280})+'</div>'+
  '<div style="left:20px;top:300px">'+PP.uiArt('grass-bg',{width:320})+'</div>'+
- '<div id="foe" style="left:460px;top:40px">'+PP.art('dialga',{size:170,flip:true})+'</div>'+
- '<div id="me" style="left:80px;top:170px">'+PP.art('pikachu',{size:200})+'</div><div id="fxlayer"></div></div><div id="fxbtns" class="row"></div>';
+ '<div id="foe" style="left:460px;top:20px">'+PP.art(op,{size:180,flip:true})+'</div>'+
+ '<div id="me" style="left:80px;top:150px">'+PP.art(me,{size:210})+'</div><div id="fxlayer"></div></div><p style="margin:0 12px">?me=종&amp;op=종 으로 바꾸기. ?full 이면 감속 모드 끔.</p><div id="fxbtns" class="row"></div>';
 }
 out.innerHTML=H;
 if(PP.playFx&&document.getElementById('fxbtns')){
- var L=document.getElementById('fxlayer'),A={x:180,y:270},B={x:545,y:125};
- var list=[['thunderbolt','electric','special'],['hydropump','water','special'],['razorleaf','grass','physical'],['aurasphere','fighting','special'],['closecombat','fighting','physical'],['psychic','psychic','special'],['dragonclaw','dragon','physical'],['flashcannon','steel','special'],['tackle','normal','physical'],['roaroftime','dragon','special'],['spacialrend','dragon','special'],['swordsdance','normal','status'],['growl','normal','status'],['heal','heal',''],['crit','normal','physical',1],['super','normal','physical',0,2],['weak','normal','physical',0,0.5],['faint'],['switch-in'],['ball-throw'],['evolve'],['enhance-success'],['enhance-fail'],['levelup'],['tier-up'],['gacha-open']];
+ var L=document.getElementById('fxlayer'),A={x:185,y:255},B={x:550,y:110};
+ var list=[['thunderbolt','electric','special'],['hydropump','water','special'],['surf','water','special'],['waterspout','water','special'],['originpulse','water','special'],
+  ['razorleaf','grass','physical'],['aurasphere','fighting','special'],['closecombat','fighting','physical'],['psychic','psychic','special'],
+  ['ember','fire','special'],['flamethrower','fire','special'],['fireblast','fire','special'],['flareblitz','fire','physical'],['firefang','fire','physical'],['eruption','fire','special'],
+  ['earthquake','ground','physical'],['precipiceblades','ground','physical'],['bulldoze','ground','physical'],['earthpower','ground','special'],['mudslap','ground','special'],
+  ['airslash','flying','special'],['hurricane','flying','special'],['wingattack','flying','physical'],['dragonascent','flying','physical'],['fly','flying','physical'],
+  ['dragonclaw','dragon','physical'],['dragonpulse','dragon','special'],['outrage','dragon','physical'],['dragonbreath','dragon','special'],['dragondance','dragon','status'],
+  ['stoneedge','rock','physical'],['icebeam','ice','special'],['shadowball','ghost','special'],['crunch','dark','physical'],['sludgebomb','poison','special'],['moonblast','fairy','special'],['xscissor','bug','physical'],
+  ['flashcannon','steel','special'],['tackle','normal','physical'],['hyperbeam','normal','special'],['roaroftime','dragon','special'],['spacialrend','dragon','special'],['swordsdance','normal','status'],['growl','normal','status'],
+  ['heal','heal',''],['crit','normal','physical',1],['super','fire','special',0,2],['weak','normal','physical',0,0.5],['faint'],['switch-in'],['ball-throw'],['evolve'],['enhance-success'],['enhance-fail'],['levelup'],['tier-up'],['gacha-open'],['ballgacha-open']];
  var bt=document.getElementById('fxbtns');
+ var SPC=['faint','switch-in','ball-throw','evolve','enhance-success','enhance-fail','levelup','tier-up','gacha-open','ballgacha-open'];
  list.forEach(function(e){var b=document.createElement('button');b.textContent=e[0];b.onclick=function(){
-   var o={move:e[0],type:e[1],cat:e[2],from:A,to:B,crit:!!e[3],eff:e[4]||1,side:0};
-   if(['faint','switch-in','ball-throw','evolve','enhance-success','enhance-fail','levelup','tier-up','gacha-open'].indexOf(e[0])>=0){o={move:e[0],from:A,to:B,side:1,target:document.getElementById('foe'),tier:'diamond'}}
+   var o={move:e[0],type:e[1],cat:e[2],from:A,to:B,crit:!!e[3],eff:e[4]||1,side:0,targetEl:document.getElementById('foe')};
+   if(SPC.indexOf(e[0])>=0){o={move:e[0],from:A,to:B,side:1,target:document.getElementById('foe'),tier:'diamond',item:e[0]==='ballgacha-open'?'ultraball':undefined}}
    PP.playFx(L,o).then(function(){console.log('done',e[0],L.childNodes.length)});};bt.appendChild(b)});
  window.FX=list;
 }

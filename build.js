@@ -1,8 +1,8 @@
-// pp/ui.html + engine.js + art.js → index.html (단일 파일)
+// src/ui.html + engine.js + sfx.js + art.js → index.html (단일 파일)
 const fs = require('fs'), path = require('path');
 const src = process.argv[2] || path.join(__dirname, 'src'), out = path.join(__dirname, 'index.html');
 let html = fs.readFileSync(path.join(src, 'ui.html'), 'utf8');
-for (const f of ['engine.js', 'art.js']) {
+for (const f of ['engine.js', 'sfx.js', 'art.js']) {
   const p = path.join(src, f);
   const re = new RegExp(`<script src="${f.replace('.', '\.')}"></script>`);
   if (!re.test(html)) { console.warn('no tag for', f); continue; }

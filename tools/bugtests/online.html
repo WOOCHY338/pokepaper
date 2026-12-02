@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>포켓페이퍼 온라인 테스트</title>
+<style>
+body{font-family:sans-serif;margin:8px;background:#f6f1e4}
+#frames{display:flex;gap:6px}iframe{width:50%;height:520px;border:2px solid #333;background:#fff}
+pre{background:#222;color:#cfc;padding:8px;white-space:pre-wrap;max-height:300px;overflow:auto}
+a{margin-right:10px}
+</style></head><body>
+<!--
+  사용법: node tools/bugtests/serve.js 실행 후
+    http://127.0.0.1:8791/tools/bugtests/online.html#timer      40초 턴 타이머 자동 선택 (양쪽 아무것도 안 누름)
+    http://127.0.0.1:8791/tools/bugtests/online.html#hostsilent  호스트가 조용히 끊김 → 양쪽 다 승리 기록되는지
+    http://127.0.0.1:8791/tools/bugtests/online.html#finaldrop   마지막 결과 메시지가 유실 → 진 게스트가 승리 기록하는지
+    http://127.0.0.1:8791/tools/bugtests/online.html#cloudfail   로그인 때 클라우드 불러오기 실패 → 기존 저장 덮어쓰기 위험
+  시간은 SPEED배 빠르게 돌림(setTimeout/setInterval/Date.now 패치). 결과는 아래 로그와 window.__result.
+-->
+<div><b>시나리오:</b> <a href="#timer">timer</a><a href="#hostsilent">hostsilent</a><a href="#finaldrop">finaldrop</a><a href="#cloudfail">cloudfail</a> <span id="st"></span></div>
+<div id="frames"></div>
+<pre id="out"></pre>
+<script src="../../src/engine.js"></script>
+<script>
+const SPEED = 10;
+const out = document.getElementById('out');
+const log = (...a) => { const s = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' '); out.textContent += s + '\n'; console.log('[online-test]', s); };
+const realSleep = ms => new Promise(r => setTimeout(r, ms));
+async function until(fn, ms, what) { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { const v = fn(); if (v) return v; } catch (e) {} await realSleep(100); } throw new Error('시간 초과: ' + what); }
+
+function speedUp(w, k) {
+  const st = w.setTimeout.bind(w), si = w.setInterval.bind(w), now = w.Date.now.bind(w.Date), t0 = now();
+  w.setTimeout = (f, ms, ...a) => st(f, (ms || 0) / k, ...a);
+  w.setInterval = (f, ms, ...a) => si(f, (ms || 0) / k, ...a);
+  w.Date.now = () => t0 + (now() - t0) * k;
+}
+function mkSave(name, team) {
+  const mons = team.map(([sp, lv]) => PP.makeMon(sp, lv));
+  return { name, coins: 100, mons, team: mons.map(m => m.uid), bag: { potion: 3, pokeball: 5 }, rankPts: 0, wins: 0, losses: 0, pid: 'p' + name, owner: null, v: 1 };
+}
+function frame(id, qs) {
+  return new Promise(res => {
+    const f = document.createElement('iframe'); f.id = id; f.src = '../../src/ui.html?' + qs;
+    f.onload = () => res(f.contentWindow);
+    document.getElementById('frames').appendChild(f);
+  });
+}
+const screenOf = w => (w.document.querySelector('.screen.on') || {}).id;
+async function guestLogin(w) {
+  await until(() => screenOf(w) === 'scr-auth', 5000, '로그인 화면');
+  w.document.getElementById('au-guest').click();
+  await until(() => screenOf(w) === 'scr-main', 5000, '메인 화면');
+}
+async function twoPlayers(teamH, teamG) {
+  for (const k of Object.keys(localStorage)) if (/^mock_|^pokepaper_save_8[12]$/.test(k)) localStorage.removeItem(k);
+  // 슬롯 81/82. 매칭에서 id가 작은 쪽이 호스트라 누가 호스트일지는 CLIENT_ID 로 판단.
+  localStorage.setItem('pokepaper_save_81', JSON.stringify(mkSave('일번', teamH)));
+  localStorage.setItem('pokepaper_save_82', JSON.stringify(mkSave('이번', teamG)));
+  const [a, b] = await Promise.all([frame('p1', 'slot=81&mock=1'), frame('p2', 'slot=82&mock=1')]);
+  for (const w of [a, b]) speedUp(w, SPEED);
+  await guestLogin(a); await guestLogin(b);
+  a.document.querySelector('[data-go=normal]').click();
+  b.document.querySelector('[data-go=normal]').click();
+  await until(() => a.__pp.B && b.__pp.B && a.__pp.B.online && b.__pp.B.online, 30000, '매칭/대전 시작');
+  const host = a.__pp.B.me === 0 ? a : b, guest = host === a ? b : a;
+  log('매칭됨. host=' + host.__pp.save.name + ' guest=' + guest.__pp.save.name);
+  return { host, guest };
+}
+const rec = w => ({ wins: w.__pp.save.wins, losses: w.__pp.save.losses, coins: w.__pp.save.coins, screen: screenOf(w), res: (w.document.getElementById('res-box') || {}).textContent?.replace(/\s+/g, ' ').slice(0, 80) });
+
+const SCEN = {
+  // 40초 턴 타이머: 아무도 안 누르면 양쪽 다 자동 선택돼서 턴이 진행돼야 함
+  async timer() {
+    const { host, guest } = await twoPlayers([['mew', 60], ['lucario', 60]], [['mew', 60], ['lucario', 60]]);
+    const turn0 = host.__pp.B.battle.turn;
+    // 40초(가속 4초) + 연출 여유
+    await until(() => host.__pp.B && host.__pp.B.battle.turn >= turn0 + 2 && guest.__pp.B && guest.__pp.B.battle.turn >= turn0 + 2, 60000, '타이머 자동 선택으로 2턴 진행').catch(e => null);
+    const ht = host.__pp.B ? host.__pp.B.battle.turn : 'ended', gt = guest.__pp.B ? guest.__pp.B.battle.turn : 'ended';
+    const pass = (ht === 'ended' || ht >= turn0 + 2) && (gt === 'ended' || gt >= turn0 + 2);
+    return { pass, detail: { hostTurn: ht, guestTurn: gt, host: rec(host), guest: rec(guest) } };
+  },
+  // 호스트가 조용히 끊김(아무것도 안 보냄): 양쪽 다 승리 기록되면 버그
+  async hostsilent() {
+    const { host, guest } = await twoPlayers([['mew', 60], ['lucario', 60]], [['mew', 60], ['lucario', 60]]);
+    await realSleep(500);
+    host.__mockDrop = 1;   // 호스트가 보내는 메시지 전부 유실 (sb_mock 기능)
+    log('호스트 송신 차단. 게스트 20초(가속 2초) 무응답 처리 대기…');
+    await until(() => screenOf(guest) === 'scr-result', 60000, '게스트 결과 화면');
+    log('게스트 결과:', rec(guest));
+    await until(() => screenOf(host) === 'scr-result', 60000, '호스트 결과 화면').catch(() => log('호스트는 결과 화면 안 감'));
+    log('호스트 결과:', rec(host));
+    const totalWins = host.__pp.save.wins + guest.__pp.save.wins;
+    return { pass: totalWins <= 1, detail: { totalWins, host: rec(host), guest: rec(guest) } };
+  },
+  // 호스트가 이기고 마지막 step 메시지를 보낸 직후 연결이 끊김 → 진 게스트가 '연결 끊김 승리'로 기록되면 버그
+  async finaldrop() {
+    const { host, guest } = await twoPlayers([['mewtwo', 100]], [['pikachu', 5]]);
+    // 호스트 battle 이 끝나는 순간부터 호스트 송신 전부 유실
+    const hb = host.BroadcastChannel.prototype, orig = hb.postMessage;
+    // 결과(over) step 메시지부터 호스트 송신 전부 유실
+    hb.postMessage = function (d) { if (d && d.payload && d.payload.t === 'step' && d.payload.battle && d.payload.battle.over) { host.__mockDrop = 1; return; } return orig.call(this, d); };
+    await until(() => screenOf(host) === 'scr-result', 90000, '호스트 결과');
+    log('호스트 결과:', rec(host));
+    await until(() => screenOf(guest) === 'scr-result', 90000, '게스트 결과').catch(() => log('게스트 결과 화면 안 감'));
+    log('게스트 결과:', rec(guest));
+    return { pass: !(host.__pp.save.wins === 1 && guest.__pp.save.wins === 1), detail: { host: rec(host), guest: rec(guest) } };
+  },
+  // 로그인 직후 클라우드 불러오기가 실패하면 새로 시작 화면 → 시작하면 클라우드 저장 덮어씀
+  async cloudfail() {
+    for (const k of Object.keys(localStorage)) if (/^mock_|^pokepaper_save_83$/.test(k)) localStorage.removeItem(k);
+    const user = { id: 'uid-test', user_metadata: { nickname: '테스터' } };
+    const old = mkSave('테스터', [['mewtwo', 80]]); old.owner = user.id; old.coins = 9999;
+    localStorage.setItem('mock_session', JSON.stringify({ user }));
+    localStorage.setItem('mock_tbl_pokepaper_saves', JSON.stringify({ [user.id]: { user_id: user.id, data: old } }));
+    const w = await frame('p3', 'slot=83&mock=1&mockfail=select');
+    // select 실패는 serve.js 의 mockfail=select 옵션이 끼워 넣음
+    await until(() => ['scr-start', 'scr-main'].includes(screenOf(w)), 8000, '로그인 후 화면');
+    const scr = screenOf(w);
+    log('클라우드 실패 후 화면:', scr);
+    if (scr === 'scr-start') {
+      // 사용자가 그냥 스타터 고르고 시작하면?
+      const btn = w.document.querySelector('#st-starters button'); if (btn) btn.click();
+      w.document.getElementById('st-go').click();
+      await realSleep(2500);
+    }
+    const tbl = JSON.parse(localStorage.getItem('mock_tbl_pokepaper_saves') || '{}');
+    const cloudCoins = tbl[user.id] && tbl[user.id].data && tbl[user.id].data.coins;
+    log('클라우드에 남은 코인:', cloudCoins, '(원래 9999)');
+    return { pass: cloudCoins === 9999, detail: { screen: scr, cloudCoins } };
+  }
+};
+
+(async () => {
+  const name = location.hash.slice(1) || 'timer';
+  document.getElementById('st').textContent = '실행 중: ' + name;
+  window.__result = null;
+  try {
+    const r = await SCEN[name]();
+    window.__result = { scenario: name, ...r };
+    log((r.pass ? 'PASS ' : 'FAIL ') + name, r.detail);
+  } catch (e) { window.__result = { scenario: name, pass: false, error: String(e) }; log('ERROR ' + name + ': ' + e); }
+  document.getElementById('st').textContent = '끝: ' + name + ' → ' + (window.__result.pass ? 'PASS' : 'FAIL');
+})();
+window.addEventListener('hashchange', () => location.reload());
+</script>
+</body></html>

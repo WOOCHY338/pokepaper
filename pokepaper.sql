@@ -1,4 +1,4 @@
--- 포켓페이퍼 (새 Supabase 프로젝트용): SQL Editor → New query → 전체 붙여넣고 Run (한 번만).
+-- 포켓페이퍼 (찬찬배틀 Supabase 프로젝트 mqdzetyhwltrjvwhkpty에 같이 둠): SQL Editor → New query → 전체 붙여넣고 Run (여러 번 실행해도 안전).
 
 -- ── 닉네임 (중복 금지) ──
 create table if not exists public.pokepaper_profiles (
@@ -28,7 +28,10 @@ create policy "pp own update" on public.pokepaper_saves for update to authentica
 create or replace function public.pp_handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.pokepaper_profiles (id, nickname) values (new.id, new.raw_user_meta_data->>'nickname');
+  -- 같은 프로젝트를 찬찬배틀과 같이 쓰므로 포켓페이퍼 가입(@pokepaper.app)만 처리
+  if new.email like '%@pokepaper.app' then
+    insert into public.pokepaper_profiles (id, nickname) values (new.id, new.raw_user_meta_data->>'nickname');
+  end if;
   return new;
 end $$;
 drop trigger if exists pp_on_auth_user_created on auth.users;

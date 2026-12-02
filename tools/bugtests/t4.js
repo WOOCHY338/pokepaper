@@ -1,4 +1,4 @@
-globalThis.window = globalThis; require(__dirname + '/../pp/engine.js'); require(__dirname + '/../pp/art.js'); const PP = globalThis.PP;
+const PP = require('./load').load('engine.js', 'art.js');
 const bad = [];
 const chk = (k, s) => { if (typeof s !== 'string' || !/^\s*<svg[\s\S]*<\/svg>\s*$/.test(s)) bad.push(k + ': not svg ' + String(s).slice(0, 60)); else { if (/undefined|NaN/.test(s)) bad.push(k + ': has undefined/NaN'); const o = (s.match(/<(?!\/|!)[a-zA-Z]+[^>]*[^/]>/g) || []).length; } };
 for (const id of Object.keys(PP.SPECIES)) { chk('art ' + id, PP.art(id, { size: 160 })); chk('art flip ' + id, PP.art(id, { flip: true, size: 48 })); }

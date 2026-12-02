@@ -1,6 +1,6 @@
 // usage: node t1.js [path to engine.js]
 globalThis.window = globalThis;
-const path = process.argv[2] || __dirname + '/../pp/engine.js';
+const path = process.argv[2] || require('path').join(process.env.PP_SRC || (__dirname + '/../../src'), 'engine.js');
 require(path);
 const PP = globalThis.PP;
 const bugs = new Set(); const B = (m) => { const key = String(m).replace(/-?\d+/g, '#'); if (!bugs.has(key)) { bugs.add(key); console.log('BUG:', m); } };

@@ -123,8 +123,24 @@ localStorage `pokepaper_save` (JSON): { name, coins, mons:[mon...], team:[uid,..
 - 메시지는 중립 시점: 야생 쪽만 "야생 X". 트레이너 이름은 side.name.
 - `PP.performance`: 0.4×남은 HP 비율 + 0.25×생존 마리 비율 + 0.35×쓰러뜨린 비율.
 
+**2차 추가 (2026-12-02, 시스템 담당)**
+- 새 종: `charmander`(파이리, 야생 rarity 1, 스타터 선택 가능), `charmeleon`(리자드), `charizard`(리자몽, 불꽃·비행) — 진화형은 evolvedOnly. 전설(야생 rarity 5, catchRate 3): `rayquaza`(레쿠쟈, 드래곤·비행), `kyogre`(가이오가), `groudon`(그란돈). 원시회귀(evolvedOnly, legendary, baseSpecies): `kyogre_primal`(원시가이오가, 물 1.2배 내장), `groudon_primal`(원시그란돈, 땅·불꽃, 땅·불꽃 1.2배 내장). 종족값은 원작.
+- 새 기술: `scratch` 할퀴기, `smokescreen` 연막, `bodyslam` 누르기, `ember` 불꽃세례, `firefang` 불꽃엄니, `firepunch` 불꽃펀치, `flamethrower` 화염방사, `fireblast` 불대문자, `heatwave` 열풍, `inferno` 연옥, `flareblitz` 플레어드라이브, `lavaplume` 분연, `eruption` 분화, `wingattack` 날개치기, `airslash` 에어슬래시, `hurricane` 폭풍, `dragonascent` 화룡점정, `dracometeor` 용성군, `outrage` 역린, `dragondance` 용의춤, `crunch` 깨물어부수기, `earthquake` 지진, `precipiceblades` 단애의칼, `bulkup` 벌크업, `stoneedge` 스톤에지, `originpulse` 근원의파동, `waterspout` 해수스파우팅. (드래곤클로 = 기존 `dragonclaw` '드래곤크루')
+- `powerFn:'hpscale'` (분화·해수스파우팅: 위력 = 150 × 현재HP/최대HP). 불꽃 공격에 맞은 얼음 상태 포켓몬은 얼음이 녹음 (status 이벤트).
+- 진화 추가: charmander→charmeleon 50, charmeleon→charizard 150, kyogre→kyogre_primal 400, groudon→groudon_primal 400. 레쿠쟈 진화 없음.
+- **`PP.LEGEND_LIST`** = 야생 전설 id (`mew, mewtwo, palkia, dialga, rayquaza, kyogre, groudon`).
+- 아이템 `legend_ticket`(전설 확정권, kind **'legend'**) — 스페셜 뽑기 1%. 배틀·`useItemOutside`에서는 못 씀(UI가 포켓몬 얻기에서 소모).
+- 뽑기: **`PP.GACHA.ball = { price:30, name:'볼 뽑기', pool:[['pokeball',60],['greatball',28],['ultraball',11],['masterball',1]] }`**. 일반·스페셜에서 볼 전부 제거하고 재조정(합 100): 일반 확정강화권 1%, 스페셜 확정강화권 5% + 전설 확정권 1%.
+- **효과음 `src/sfx.js`** (Web Audio 합성만, 빌드 때 engine.js 다음에 인라인): `PP.sfx(name, opts)`, `PP.sfx.setMuted(b)`, `PP.sfx.isMuted()`, `PP.sfx.toggle()`, `PP.sfx.unlock()`, `PP.sfx.names`. 음소거는 localStorage `pokepaper_mute`('1'/'0'). 이름: click page tab type rustle appear tear crumple stamp chat coin tick · attack({type,cat}) statusmove hit hit_super hit_weak crit miss faint heal status({status}) cure statup statdown switch · ball_throw ball_open ball_shake ball_caught ball_break · gacha_roll gacha_reveal gacha_rare hammer enhance_ok enhance_fail evolve levelup win lose (별칭 hit_crit quest screen). Math.random만 사용, battle.rng 안 건드림. Node에서 불러도 안전(AudioContext 없으면 무시).
+
 **그림**: engine.js엔 단순 대체 그림만 있음(색 원 + 이름). 실제 그림은 art.js가 덮어씀.
 
 ## B → 리드 메모 (UI)
 - ⚠ `mqdzetyhwltrjvwhkpty.supabase.co` 가 DNS에서 **존재하지 않음**(NXDOMAIN, 8.8.8.8/dns.google 모두, 2026-12-02 확인). 프로젝트가 삭제/일시정지된 듯 → 지금은 온라인 매칭·로그인·클라우드 저장이 실제로 안 됨. UI는 연결 실패 시 "AI 트레이너와 대전" 버튼을 바로 보여주고 게스트 플레이는 정상. 온라인 로직은 BroadcastChannel로 만든 가짜 supabase(테스트 전용 파일)로 두 탭 대전 검증함.
 - (버그 수정 E1/E2/E4) `makeMon`이 공격기를 최소 2개 갖도록 고름(부족하면 오래된 변화기를 그 레벨까지 배운 최신 공격기로, 자속 우선). `newBattle`은 팀 mon을 검증·정리함(level 1~100, enh 0~max, status 화이트리스트, item은 hold만, moves는 PP.MOVES id·pp≤기본 PP, stats/maxHp는 항상 재계산, nick은 12자·특수문자 제거). UI가 받은 상대 팀 표시용으로 **`PP.sanitizeMon(mon) -> 정리된 복사본`** 사용 가능. 턴 끝에 양쪽 동시 전멸이면 나중에 쓰러진 쪽 승리.
+- (2026-12-02, 시스템 담당) 뽑기 화면에 **볼 뽑기** 탭(`data-g="ball"`, 1회/10연). 기계 그림은 `PP.uiArt('ballgacha', {size})`가 있으면 쓰고 없으면 봉투(●). 포켓몬 얻기 탭: 전설 확정권이 있으면 "전설 확정권 사용" 버튼 → 확인 후 1장 소모(코인 대신) → `openBushes('wild', {legend:true})`로 덤불 3개 모두 `LEGEND_LIST`에서 뽑음 → 일반 야생 배틀·볼 포획. 가방에 '전설' 종류로 표시, "쓰러 가기" 버튼. 스타터 4종(피카츄/파이리/꼬부기/이상해씨). 기존 `tone()` 소리는 전부 `PP.sfx`로 교체(배틀 이벤트·볼·뽑기·강화·진화·퀘스트 도장·채팅 수신·탭/화면 전환·레벨업). 🔊/🔇 버튼은 기존 `#mute`(메인 등 화면 오른쪽 아래)와 `#mute2`(배틀) 그대로, `PP.sfx.toggle()` 사용.
+
+- (2026-12-02, 시스템 담당) **PC 메인 메뉴** (`min-width:900px`만, 모바일은 `.m-mob` 그대로): `#m-desk` 전체 화면 — 흐린 하늘 배경, 왼쪽 위 로고, 세로 선+◇ 메뉴(일반전·경쟁전·뽑기·내 포켓몬·가방·강화·진화·퀘스트·채팅·계정 / ? 도움말), 오른쪽 새 소식 카드(3장, 6초 자동 넘김, 화살표·점), "다시 보지 않기"(localStorage `pokepaper_news_hide`='n1'), 왼쪽 아래 계정 알약, 오른쪽 아래 키 안내. 키보드 ↑/↓/Enter(메인), ←/→(소식), Esc(모달·채팅 닫기, 뽑기·가방·내 포켓몬·강화·퀘스트에서 메인으로). 계정 모달 `openAccount()`, 도움말 `openHelp()`. 모바일 메인에는 "⚙ 계정" 작은 버튼만 추가.
+- **게스트 → 계정 옮기기**: 로그인/가입 시 이 기기에 게스트 기록(owner 없음)이 있으면 항상 `pokepaper_save_guest_backup[_slot]`에 백업 후, 계정 기록 없음 → "옮기기/새로 시작", 있음 → 두 요약을 보여주고 "계정 기록 유지/게스트 기록으로 바꾸기"(한 번 더 경고, 바뀌는 계정 기록은 `pokepaper_save_cloud_backup_<uid>`에 백업). 옮기면 바로 `pokepaper_saves`에 업로드. 게스트 버튼은 저장칸이 계정 것이면 게스트 백업에서 이어서 함. 계정 모달의 "게스트 기록 계정으로 옮기기"(게스트일 때).
+- **O3 수정**: 클라우드 불러오기 실패 + 이 기기 캐시 없음 → 잠긴 오류 창("다시 시도"/"로그아웃"), 새로 시작 화면으로 가지 않음. 캐시가 있으면 캐시로 시작하고 알림.
+- **운영자 김네모**: `isOwner()` = 로그인 계정의 `pokepaper_profiles` 행(`id = user.id`)의 nickname === '김네모' (user_metadata는 사용자가 바꿀 수 있어 판정에 안 씀; 조회 실패 시 표시용 이름만 메타데이터, 운영자 아님). `account.nick`도 프로필 닉네임 우선. 채팅 👑는 메시지에 보낸 사람 id가 없어 표시 안 함. 로그인(및 첫 시작) 때 `ownerSetup()`: 코인 999,999까지 채움, 모든 아이템 99개, `SPECIES_LIST` 전 종 Lv100·강화 +0·개체값 31·좋은 기술(이미 Lv100인 종은 건너뜀, 가진 종은 하나를 Lv100으로). 계정 모달에 "👑 관리자": 코인·아이템 채우기, 포켓몬 추가(종·레벨, 강화 0), 오늘 퀘스트 초기화, 랭크 점수 설정. 이름 옆·채팅에 👑. 게스트/로컬은 '김네모'(공백 무시) 이름 불가("사용할 수 없는 닉네임이에요"), 예전 로컬 저장이면 '트레이너'로 바뀜.

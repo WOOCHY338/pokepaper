@@ -132,6 +132,33 @@ var MOVE_ROWS = [
  ['petaldance','꽃잎댄스','grass','special',120,100,10,{rampage:true},'2~3턴 동안 꽃잎을 흩뿌리며 공격한다. 끝나면 자신이 혼란에 빠진다.'],
  ['gigadrain','기가드레인','grass','special',75,100,10,{drain:0.5},'양분을 빼앗아 공격한다. 준 데미지의 절반만큼 HP를 회복한다.'],
  ['sludgebomb','오물폭탄','poison','special',90,100,10,{sec:{chance:30,status:'psn'}},'오물을 던져 공격한다. 30% 확률로 독.'],
+ ['scratch','할퀴기','normal','physical',40,100,35,{},'단단하고 뾰족한 발톱으로 할퀴어 공격한다.'],
+ ['smokescreen','연막','normal','status',0,100,20,{foeStats:{acc:-1}},'연기나 먹물을 뿜어 상대의 명중률을 1랭크 떨어뜨린다.'],
+ ['bodyslam','누르기','normal','physical',85,100,15,{sec:{chance:30,status:'par'}},'온몸으로 덮쳐 누른다. 30% 확률로 마비.'],
+ ['ember','불꽃세례','fire','special',40,100,25,{sec:{chance:10,status:'brn'}},'작은 불꽃을 날린다. 10% 확률로 화상.'],
+ ['firefang','불꽃엄니','fire','physical',65,95,15,{sec:{chance:10,status:'brn'}},'불꽃을 두른 이빨로 문다. 10% 확률로 화상.'],
+ ['firepunch','불꽃펀치','fire','physical',75,100,15,{sec:{chance:10,status:'brn'}},'불꽃을 담은 펀치로 공격한다. 10% 확률로 화상.'],
+ ['flamethrower','화염방사','fire','special',90,100,15,{sec:{chance:10,status:'brn'}},'세찬 불꽃을 내뿜는다. 10% 확률로 화상.'],
+ ['fireblast','불대문자','fire','special',110,85,5,{sec:{chance:10,status:'brn'}},'大자 모양의 맹렬한 불꽃으로 태운다. 10% 확률로 화상.'],
+ ['heatwave','열풍','fire','special',95,90,10,{sec:{chance:10,status:'brn'}},'뜨거운 숨결을 내뿜는다. 10% 확률로 화상.'],
+ ['inferno','연옥','fire','special',100,50,5,{sec:{chance:100,status:'brn'}},'거센 불꽃으로 감싼다. 맞으면 반드시 화상.'],
+ ['flareblitz','플레어드라이브','fire','physical',120,100,15,{recoil:1/3,sec:{chance:10,status:'brn'}},'불꽃을 두르고 돌진한다. 준 데미지의 1/3을 반동으로 받는다. 10% 화상.'],
+ ['lavaplume','분연','fire','special',80,100,15,{sec:{chance:30,status:'brn'}},'시뻘건 불꽃을 뿜어낸다. 30% 확률로 화상.'],
+ ['eruption','분화','fire','special',150,100,5,{powerFn:'hpscale'},'분노를 폭발시켜 공격한다. 자신의 HP가 적을수록 위력이 약해진다(최대 150).'],
+ ['wingattack','날개치기','flying','physical',60,100,35,{},'커다란 날개를 펼쳐 부딪친다.'],
+ ['airslash','에어슬래시','flying','special',75,95,15,{sec:{chance:30,flinch:true}},'공기의 칼날로 벤다. 30% 확률로 상대를 풀죽게 한다.'],
+ ['hurricane','폭풍','flying','special',110,70,10,{sec:{chance:30,confuse:true}},'세찬 바람으로 휘감는다. 30% 확률로 혼란.'],
+ ['dragonascent','화룡점정','flying','physical',120,100,5,{afterStats:{def:-1,spd:-1}},'하늘 높이에서 급강하해 부딪친다. 사용 후 자신의 방어·특방이 1랭크 떨어진다.'],
+ ['dracometeor','용성군','dragon','special',130,90,5,{afterStats:{spa:-2}},'하늘에서 유성을 떨어뜨린다. 사용 후 자신의 특수공격이 2랭크 떨어진다.'],
+ ['outrage','역린','dragon','physical',120,100,10,{rampage:true},'2~3턴 동안 날뛰며 공격한다. 끝나면 자신이 혼란에 빠진다.'],
+ ['dragondance','용의춤','dragon','status',0,0,20,{selfStats:{atk:1,spe:1}},'신비한 춤을 춰 공격과 스피드를 1랭크 올린다.'],
+ ['crunch','깨물어부수기','dark','physical',80,100,15,{sec:{chance:20,foeStats:{def:-1}}},'날카로운 이빨로 깨물어 부순다. 20% 확률로 상대의 방어를 1랭크 떨어뜨린다.'],
+ ['earthquake','지진','ground','physical',100,100,10,{},'지진의 충격으로 공격한다.'],
+ ['precipiceblades','단애의칼','ground','physical',120,85,10,{},'대지의 힘을 칼날로 바꿔 공격한다.'],
+ ['bulkup','벌크업','fighting','status',0,0,20,{selfStats:{atk:1,def:1}},'근육을 부풀려 공격과 방어를 1랭크 올린다.'],
+ ['stoneedge','스톤에지','rock','physical',100,80,5,{crit:1},'뾰족한 바위로 찌른다. 급소에 맞기 쉽다.'],
+ ['originpulse','근원의파동','water','special',110,85,10,{},'무수한 푸른 빛의 파동으로 공격한다.'],
+ ['waterspout','해수스파우팅','water','special',150,100,5,{powerFn:'hpscale'},'바닷물을 뿜어 공격한다. 자신의 HP가 적을수록 위력이 약해진다(최대 150).'],
  ['struggle','발버둥','typeless','physical',50,0,1,{struggle:true},'쓸 수 있는 기술이 없을 때 발버둥친다. 최대 HP의 1/4을 반동으로 받는다.']
 ];
 PP.MOVES = {};
@@ -176,7 +203,19 @@ PP.SPECIES = {
     { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:340, color:'#4f6fa8', color2:'#a6ecf8', dex:483, desc:'시간을 다루는 힘을 가진 시간 포켓몬.' }),
   magnezone: S('magnezone','자포코일',['electric','steel'],[70,70,115,130,90,60],
     [[1,'tackle'],[1,'thundershock'],[1,'supersonic'],[1,'thunderwave'],[1,'triattack'],[12,'electroball'],[16,'gyroball'],[20,'spark'],[24,'screech'],[28,'magnetrise'],[32,'flashcannon'],[36,'discharge'],[44,'lightscreen'],[52,'zapcannon']],
-    { rarity:2, catchRate:30, growth:'mf', baseExp:268, color:'#aeb6bf', color2:'#5f9fe0', dex:462, desc:'특수한 자기장을 받아 진화한 자기장 포켓몬.' })
+    { rarity:2, catchRate:30, growth:'mf', baseExp:268, color:'#aeb6bf', color2:'#5f9fe0', dex:462, desc:'특수한 자기장을 받아 진화한 자기장 포켓몬.' }),
+  charmander: S('charmander','파이리',['fire'],[39,52,43,60,50,65],
+    [[1,'scratch'],[1,'growl'],[4,'ember'],[8,'smokescreen'],[12,'dragonbreath'],[17,'firefang'],[20,'slash'],[24,'flamethrower'],[28,'scaryface'],[36,'inferno'],[40,'flareblitz']],
+    { rarity:1, catchRate:45, growth:'ms', baseExp:62, color:'#f08a3c', color2:'#f5d27a', dex:4, desc:'꼬리 끝의 불꽃으로 기분과 건강 상태를 알 수 있는 도롱뇽 포켓몬.' }),
+  rayquaza: S('rayquaza','레쿠쟈',['dragon','flying'],[105,150,90,150,90,95],
+    [[1,'dragonbreath'],[1,'scaryface'],[1,'ancientpower'],[9,'crunch'],[18,'airslash'],[27,'extremespeed'],[36,'dragondance'],[45,'dragonpulse'],[50,'dragonascent'],[54,'outrage'],[60,'dracometeor'],[66,'hurricane'],[75,'hyperbeam']],
+    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:340, color:'#3f8f55', color2:'#f2d34a', dex:384, desc:'오존층에 살며 하늘을 날아다닌다는 천공 포켓몬.' }),
+  kyogre: S('kyogre','가이오가',['water'],[100,100,90,150,140,90],
+    [[1,'waterpulse'],[1,'scaryface'],[1,'ancientpower'],[9,'bodyslam'],[18,'icebeam'],[27,'calmmind'],[36,'originpulse'],[45,'thunder'],[54,'waterspout']],
+    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#3f6fc8', color2:'#d94b4b', dex:382, desc:'큰비를 내려 바다를 넓혔다고 전해지는 해저 포켓몬.' }),
+  groudon: S('groudon','그란돈',['ground'],[100,150,140,100,90,90],
+    [[1,'scaryface'],[1,'ancientpower'],[1,'lavaplume'],[9,'bodyslam'],[18,'earthpower'],[27,'earthquake'],[36,'bulkup'],[45,'precipiceblades'],[54,'firepunch'],[63,'stoneedge'],[72,'eruption']],
+    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#c8443a', color2:'#3a3a40', dex:383, desc:'햇살을 강하게 해 대륙을 넓혔다고 전해지는 대륙 포켓몬.' })
 };
 
 /* 진화형 (덤불·보상에 등장하지 않음: evolvedOnly, rarity 0) */
@@ -201,8 +240,20 @@ SP.dialga_origin = S('dialga_origin','디아루가(오리진폼)',['steel','drag
 SP.palkia_origin = S('palkia_origin','펄기아(오리진폼)',['water','dragon'],[90,100,100,150,120,120], cloneLs('palkia'),
   { evolvedOnly:true, baseSpecies:'palkia', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:340, color:'#e9dcec', color2:'#c46c9b', dex:484, desc:'백옥보주의 힘으로 본래 모습이 된 펄기아. 물·드래곤 기술 위력 1.2배.', innateBoost:{ types:['water','dragon'], mult:1.2 } });
 
+SP.charmeleon = S('charmeleon','리자드',['fire'],[58,64,58,80,65,80],
+  [[1,'scratch'],[1,'growl'],[1,'ember'],[1,'smokescreen'],[12,'dragonbreath'],[19,'firefang'],[24,'slash'],[30,'flamethrower'],[37,'scaryface'],[48,'inferno'],[54,'flareblitz']],
+  { evolvedOnly:true, rarity:0, catchRate:45, growth:'ms', baseExp:142, color:'#d8553a', color2:'#f0d8a0', dex:5, desc:'날카로운 발톱을 휘두르는 화염 포켓몬. 싸움을 좋아하는 거친 성격.' });
+SP.charizard = S('charizard','리자몽',['fire','flying'],[78,84,78,109,85,100],
+  [[1,'airslash'],[1,'dragonclaw'],[1,'heatwave'],[1,'wingattack'],[1,'scratch'],[1,'growl'],[1,'ember'],[1,'smokescreen'],[12,'dragonbreath'],[19,'firefang'],[24,'slash'],[30,'flamethrower'],[39,'scaryface'],[46,'fireblast'],[54,'inferno'],[62,'flareblitz']],
+  { evolvedOnly:true, rarity:0, catchRate:45, growth:'ms', baseExp:267, color:'#e8803a', color2:'#3f8fa0', dex:6, desc:'하늘을 날며 바위도 녹이는 뜨거운 불꽃을 내뿜는 화염 포켓몬.' });
+SP.kyogre_primal = S('kyogre_primal','원시가이오가',['water'],[100,150,90,180,160,90], cloneLs('kyogre'),
+  { evolvedOnly:true, baseSpecies:'kyogre', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#2e5bb8', color2:'#7fe8f0', dex:382, desc:'자연의 에너지로 원시회귀한 가이오가. 물 기술 위력 1.2배.', innateBoost:{ types:['water'], mult:1.2 } });
+SP.groudon_primal = S('groudon_primal','원시그란돈',['ground','fire'],[100,180,160,150,90,90], cloneLs('groudon'),
+  { evolvedOnly:true, baseSpecies:'groudon', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#b8302a', color2:'#f5b83a', dex:383, desc:'자연의 에너지로 원시회귀한 그란돈. 땅·불꽃 기술 위력 1.2배.', innateBoost:{ types:['ground','fire'], mult:1.2 } });
+
 PP.SPECIES_LIST = Object.keys(PP.SPECIES);
 PP.WILD_LIST = PP.SPECIES_LIST.filter(function (id) { return !PP.SPECIES[id].evolvedOnly; });
+PP.LEGEND_LIST = PP.WILD_LIST.filter(function (id) { return PP.SPECIES[id].legendary; });
 
 /* 진화 (포켓코인만 소모 — 포켓몬GO 방식) */
 PP.EVOLUTIONS = {
@@ -212,7 +263,11 @@ PP.EVOLUTIONS = {
   bulbasaur: [{ to:'ivysaur', coins:50 }],
   ivysaur:   [{ to:'venusaur', coins:150 }],
   dialga:    [{ to:'dialga_origin', coins:400 }],
-  palkia:    [{ to:'palkia_origin', coins:400 }]
+  palkia:    [{ to:'palkia_origin', coins:400 }],
+  charmander:[{ to:'charmeleon', coins:50 }],
+  charmeleon:[{ to:'charizard', coins:150 }],
+  kyogre:    [{ to:'kyogre_primal', coins:400 }],
+  groudon:   [{ to:'groudon_primal', coins:400 }]
 };
 
 /* ───────────── 아이템 ───────────── */
@@ -241,16 +296,18 @@ PP.ITEMS = {
   twistedspoon: I('twistedspoon','휘어진스푼','hold','지니게 하면 에스퍼타입 기술의 위력이 1.2배.',{ boostTypes:['psychic'], mult:1.2, color:'#c9a96e' }),
   blackbelt:    I('blackbelt','검은띠','hold','지니게 하면 격투타입 기술의 위력이 1.2배.',{ boostTypes:['fighting'], mult:1.2, color:'#2e2e3a' }),
   enhance_ticket: I('enhance_ticket','확정강화권','enhance','다음 강화가 100% 성공한다. 코인과 기력의조각 없이 이것만으로 강화할 수 있다.',{ color:'#e8b04a' }),
+  legend_ticket: I('legend_ticket','전설 확정권','legend','포켓몬 얻기에서 코인 대신 쓰면 덤불 3개에 모두 전설의 포켓몬이 숨는다. 배틀해서 볼로 잡아야 한다!',{ color:'#c9a2f0' }),
   lifeorb:      I('lifeorb','생명의구슬','hold','공격 기술의 위력이 1.3배가 되지만, 공격할 때마다 HP가 최대 HP의 1/10 줄어든다.',{ finalMult:1.3, color:'#b0306a' })
 };
 
 PP.GACHA = {
   normal: { price:20, name:'일반 뽑기', pool:[
-    ['potion',26],['superpotion',15],['hyperpotion',7],['fullrestore',3],['revive',8],['maxrevive',2],
-    ['rarecandy',8],['ether',7],['fullheal',7],['pokeball',18],['greatball',8],['enhance_ticket',1]] },
+    ['potion',30],['superpotion',18],['hyperpotion',9],['fullrestore',4],['revive',10],['maxrevive',3],
+    ['rarecandy',9],['ether',8],['fullheal',8],['enhance_ticket',1]] },
   special: { price:40, name:'스페셜 뽑기', pool:[
-    ['adamantorb',5],['lustrousorb',5],['metalcoat',8],['lightball',7],['mysticwater',8],['miracleseed',8],
-    ['twistedspoon',8],['blackbelt',8],['lifeorb',6],['ultraball',12],['masterball',1],['rarecandy',14],['candybag',10],['enhance_ticket',5]] }
+    ['adamantorb',6],['lustrousorb',6],['metalcoat',9],['lightball',8],['mysticwater',9],['miracleseed',9],
+    ['twistedspoon',9],['blackbelt',9],['lifeorb',7],['rarecandy',14],['candybag',8],['enhance_ticket',5],['legend_ticket',1]] },
+  ball: { price:30, name:'볼 뽑기', pool:[['pokeball',60],['greatball',28],['ultraball',11],['masterball',1]] }
 };
 PP.rollGacha = function (kind, rand) {
   rand = rand || Math.random;
@@ -628,6 +685,7 @@ function confuse(b, ev, s) {
 }
 
 function movePower(b, s, mv, atkMon, defMon) {
+  if (mv.powerFn === 'hpscale') { var hm = atkMon || act(b, s); return Math.max(1, Math.floor(150 * Math.max(0, hm.hp) / Math.max(1, hm.maxHp))); }
   if (mv.powerFn) {
     var us = atkMon ? Math.max(1, atkMon.stats.spe) : Math.max(1, effSpeed(b, s));
     var ts = defMon ? Math.max(1, defMon.stats.spe) : Math.max(1, effSpeed(b, 1 - s));
@@ -885,6 +943,8 @@ function useMove(b, ev, s, a, ctx) {
   if (mv.multi) txt(b, ev, n + '번 맞았다!');
   var target = act(b, 1 - s);
   if (target.hp <= 0) faint(b, ev, 1 - s);
+  // 불꽃 기술에 맞으면 얼음이 녹는다
+  if (mv.type === 'fire' && total > 0 && target.hp > 0 && target.status === 'frz') cureStatus(b, ev, 1 - s, nm(b, 1 - s) + '의 얼음이 녹았다!');
 
   // 추가 효과
   if (mv.sec && target.hp > 0 && rnd(b) * 100 < mv.sec.chance) {

@@ -1,4 +1,4 @@
-globalThis.window = globalThis; require(__dirname + '/../pp/engine.js'); const PP = globalThis.PP;
+const PP = require('./load').load('engine.js');
 const W = PP.WILD_LIST; const stat = {};
 for (const st of ['pikachu', 'squirtle', 'bulbasaur']) for (let i = 0; i < 300; i++) {
   const sp = W[i % W.length]; const me = PP.makeMon(st, 10), wild = PP.makeMon(sp, 8 + (i % 6));

@@ -144,6 +144,33 @@ var MOVE_ROWS = [
  ['petaldance','꽃잎댄스','grass','special',120,100,10,{rampage:true},'2~3턴 동안 꽃잎을 흩뿌리며 공격한다. 끝나면 자신이 혼란에 빠진다.'],
  ['gigadrain','기가드레인','grass','special',75,100,10,{drain:0.5},'양분을 빼앗아 공격한다. 준 데미지의 절반만큼 HP를 회복한다.'],
  ['sludgebomb','오물폭탄','poison','special',90,100,10,{sec:{chance:30,status:'psn'}},'오물을 던져 공격한다. 30% 확률로 독.'],
+ ['scratch','할퀴기','normal','physical',40,100,35,{},'단단하고 뾰족한 발톱으로 할퀴어 공격한다.'],
+ ['smokescreen','연막','normal','status',0,100,20,{foeStats:{acc:-1}},'연기나 먹물을 뿜어 상대의 명중률을 1랭크 떨어뜨린다.'],
+ ['bodyslam','누르기','normal','physical',85,100,15,{sec:{chance:30,status:'par'}},'온몸으로 덮쳐 누른다. 30% 확률로 마비.'],
+ ['ember','불꽃세례','fire','special',40,100,25,{sec:{chance:10,status:'brn'}},'작은 불꽃을 날린다. 10% 확률로 화상.'],
+ ['firefang','불꽃엄니','fire','physical',65,95,15,{sec:{chance:10,status:'brn'}},'불꽃을 두른 이빨로 문다. 10% 확률로 화상.'],
+ ['firepunch','불꽃펀치','fire','physical',75,100,15,{sec:{chance:10,status:'brn'}},'불꽃을 담은 펀치로 공격한다. 10% 확률로 화상.'],
+ ['flamethrower','화염방사','fire','special',90,100,15,{sec:{chance:10,status:'brn'}},'세찬 불꽃을 내뿜는다. 10% 확률로 화상.'],
+ ['fireblast','불대문자','fire','special',110,85,5,{sec:{chance:10,status:'brn'}},'大자 모양의 맹렬한 불꽃으로 태운다. 10% 확률로 화상.'],
+ ['heatwave','열풍','fire','special',95,90,10,{sec:{chance:10,status:'brn'}},'뜨거운 숨결을 내뿜는다. 10% 확률로 화상.'],
+ ['inferno','연옥','fire','special',100,50,5,{sec:{chance:100,status:'brn'}},'거센 불꽃으로 감싼다. 맞으면 반드시 화상.'],
+ ['flareblitz','플레어드라이브','fire','physical',120,100,15,{recoil:1/3,sec:{chance:10,status:'brn'}},'불꽃을 두르고 돌진한다. 준 데미지의 1/3을 반동으로 받는다. 10% 화상.'],
+ ['lavaplume','분연','fire','special',80,100,15,{sec:{chance:30,status:'brn'}},'시뻘건 불꽃을 뿜어낸다. 30% 확률로 화상.'],
+ ['eruption','분화','fire','special',150,100,5,{powerFn:'hpscale'},'분노를 폭발시켜 공격한다. 자신의 HP가 적을수록 위력이 약해진다(최대 150).'],
+ ['wingattack','날개치기','flying','physical',60,100,35,{},'커다란 날개를 펼쳐 부딪친다.'],
+ ['airslash','에어슬래시','flying','special',75,95,15,{sec:{chance:30,flinch:true}},'공기의 칼날로 벤다. 30% 확률로 상대를 풀죽게 한다.'],
+ ['hurricane','폭풍','flying','special',110,70,10,{sec:{chance:30,confuse:true}},'세찬 바람으로 휘감는다. 30% 확률로 혼란.'],
+ ['dragonascent','화룡점정','flying','physical',120,100,5,{afterStats:{def:-1,spd:-1}},'하늘 높이에서 급강하해 부딪친다. 사용 후 자신의 방어·특방이 1랭크 떨어진다.'],
+ ['dracometeor','용성군','dragon','special',130,90,5,{afterStats:{spa:-2}},'하늘에서 유성을 떨어뜨린다. 사용 후 자신의 특수공격이 2랭크 떨어진다.'],
+ ['outrage','역린','dragon','physical',120,100,10,{rampage:true},'2~3턴 동안 날뛰며 공격한다. 끝나면 자신이 혼란에 빠진다.'],
+ ['dragondance','용의춤','dragon','status',0,0,20,{selfStats:{atk:1,spe:1}},'신비한 춤을 춰 공격과 스피드를 1랭크 올린다.'],
+ ['crunch','깨물어부수기','dark','physical',80,100,15,{sec:{chance:20,foeStats:{def:-1}}},'날카로운 이빨로 깨물어 부순다. 20% 확률로 상대의 방어를 1랭크 떨어뜨린다.'],
+ ['earthquake','지진','ground','physical',100,100,10,{},'지진의 충격으로 공격한다.'],
+ ['precipiceblades','단애의칼','ground','physical',120,85,10,{},'대지의 힘을 칼날로 바꿔 공격한다.'],
+ ['bulkup','벌크업','fighting','status',0,0,20,{selfStats:{atk:1,def:1}},'근육을 부풀려 공격과 방어를 1랭크 올린다.'],
+ ['stoneedge','스톤에지','rock','physical',100,80,5,{crit:1},'뾰족한 바위로 찌른다. 급소에 맞기 쉽다.'],
+ ['originpulse','근원의파동','water','special',110,85,10,{},'무수한 푸른 빛의 파동으로 공격한다.'],
+ ['waterspout','해수스파우팅','water','special',150,100,5,{powerFn:'hpscale'},'바닷물을 뿜어 공격한다. 자신의 HP가 적을수록 위력이 약해진다(최대 150).'],
  ['struggle','발버둥','typeless','physical',50,0,1,{struggle:true},'쓸 수 있는 기술이 없을 때 발버둥친다. 최대 HP의 1/4을 반동으로 받는다.']
 ];
 PP.MOVES = {};
@@ -188,7 +215,19 @@ PP.SPECIES = {
     { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:340, color:'#4f6fa8', color2:'#a6ecf8', dex:483, desc:'시간을 다루는 힘을 가진 시간 포켓몬.' }),
   magnezone: S('magnezone','자포코일',['electric','steel'],[70,70,115,130,90,60],
     [[1,'tackle'],[1,'thundershock'],[1,'supersonic'],[1,'thunderwave'],[1,'triattack'],[12,'electroball'],[16,'gyroball'],[20,'spark'],[24,'screech'],[28,'magnetrise'],[32,'flashcannon'],[36,'discharge'],[44,'lightscreen'],[52,'zapcannon']],
-    { rarity:2, catchRate:30, growth:'mf', baseExp:268, color:'#aeb6bf', color2:'#5f9fe0', dex:462, desc:'특수한 자기장을 받아 진화한 자기장 포켓몬.' })
+    { rarity:2, catchRate:30, growth:'mf', baseExp:268, color:'#aeb6bf', color2:'#5f9fe0', dex:462, desc:'특수한 자기장을 받아 진화한 자기장 포켓몬.' }),
+  charmander: S('charmander','파이리',['fire'],[39,52,43,60,50,65],
+    [[1,'scratch'],[1,'growl'],[4,'ember'],[8,'smokescreen'],[12,'dragonbreath'],[17,'firefang'],[20,'slash'],[24,'flamethrower'],[28,'scaryface'],[36,'inferno'],[40,'flareblitz']],
+    { rarity:1, catchRate:45, growth:'ms', baseExp:62, color:'#f08a3c', color2:'#f5d27a', dex:4, desc:'꼬리 끝의 불꽃으로 기분과 건강 상태를 알 수 있는 도롱뇽 포켓몬.' }),
+  rayquaza: S('rayquaza','레쿠쟈',['dragon','flying'],[105,150,90,150,90,95],
+    [[1,'dragonbreath'],[1,'scaryface'],[1,'ancientpower'],[9,'crunch'],[18,'airslash'],[27,'extremespeed'],[36,'dragondance'],[45,'dragonpulse'],[50,'dragonascent'],[54,'outrage'],[60,'dracometeor'],[66,'hurricane'],[75,'hyperbeam']],
+    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:340, color:'#3f8f55', color2:'#f2d34a', dex:384, desc:'오존층에 살며 하늘을 날아다닌다는 천공 포켓몬.' }),
+  kyogre: S('kyogre','가이오가',['water'],[100,100,90,150,140,90],
+    [[1,'waterpulse'],[1,'scaryface'],[1,'ancientpower'],[9,'bodyslam'],[18,'icebeam'],[27,'calmmind'],[36,'originpulse'],[45,'thunder'],[54,'waterspout']],
+    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#3f6fc8', color2:'#d94b4b', dex:382, desc:'큰비를 내려 바다를 넓혔다고 전해지는 해저 포켓몬.' }),
+  groudon: S('groudon','그란돈',['ground'],[100,150,140,100,90,90],
+    [[1,'scaryface'],[1,'ancientpower'],[1,'lavaplume'],[9,'bodyslam'],[18,'earthpower'],[27,'earthquake'],[36,'bulkup'],[45,'precipiceblades'],[54,'firepunch'],[63,'stoneedge'],[72,'eruption']],
+    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#c8443a', color2:'#3a3a40', dex:383, desc:'햇살을 강하게 해 대륙을 넓혔다고 전해지는 대륙 포켓몬.' })
 };
 
 /* 진화형 (덤불·보상에 등장하지 않음: evolvedOnly, rarity 0) */
@@ -213,8 +252,20 @@ SP.dialga_origin = S('dialga_origin','디아루가(오리진폼)',['steel','drag
 SP.palkia_origin = S('palkia_origin','펄기아(오리진폼)',['water','dragon'],[90,100,100,150,120,120], cloneLs('palkia'),
   { evolvedOnly:true, baseSpecies:'palkia', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:340, color:'#e9dcec', color2:'#c46c9b', dex:484, desc:'백옥보주의 힘으로 본래 모습이 된 펄기아. 물·드래곤 기술 위력 1.2배.', innateBoost:{ types:['water','dragon'], mult:1.2 } });
 
+SP.charmeleon = S('charmeleon','리자드',['fire'],[58,64,58,80,65,80],
+  [[1,'scratch'],[1,'growl'],[1,'ember'],[1,'smokescreen'],[12,'dragonbreath'],[19,'firefang'],[24,'slash'],[30,'flamethrower'],[37,'scaryface'],[48,'inferno'],[54,'flareblitz']],
+  { evolvedOnly:true, rarity:0, catchRate:45, growth:'ms', baseExp:142, color:'#d8553a', color2:'#f0d8a0', dex:5, desc:'날카로운 발톱을 휘두르는 화염 포켓몬. 싸움을 좋아하는 거친 성격.' });
+SP.charizard = S('charizard','리자몽',['fire','flying'],[78,84,78,109,85,100],
+  [[1,'airslash'],[1,'dragonclaw'],[1,'heatwave'],[1,'wingattack'],[1,'scratch'],[1,'growl'],[1,'ember'],[1,'smokescreen'],[12,'dragonbreath'],[19,'firefang'],[24,'slash'],[30,'flamethrower'],[39,'scaryface'],[46,'fireblast'],[54,'inferno'],[62,'flareblitz']],
+  { evolvedOnly:true, rarity:0, catchRate:45, growth:'ms', baseExp:267, color:'#e8803a', color2:'#3f8fa0', dex:6, desc:'하늘을 날며 바위도 녹이는 뜨거운 불꽃을 내뿜는 화염 포켓몬.' });
+SP.kyogre_primal = S('kyogre_primal','원시가이오가',['water'],[100,150,90,180,160,90], cloneLs('kyogre'),
+  { evolvedOnly:true, baseSpecies:'kyogre', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#2e5bb8', color2:'#7fe8f0', dex:382, desc:'자연의 에너지로 원시회귀한 가이오가. 물 기술 위력 1.2배.', innateBoost:{ types:['water'], mult:1.2 } });
+SP.groudon_primal = S('groudon_primal','원시그란돈',['ground','fire'],[100,180,160,150,90,90], cloneLs('groudon'),
+  { evolvedOnly:true, baseSpecies:'groudon', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#b8302a', color2:'#f5b83a', dex:383, desc:'자연의 에너지로 원시회귀한 그란돈. 땅·불꽃 기술 위력 1.2배.', innateBoost:{ types:['ground','fire'], mult:1.2 } });
+
 PP.SPECIES_LIST = Object.keys(PP.SPECIES);
 PP.WILD_LIST = PP.SPECIES_LIST.filter(function (id) { return !PP.SPECIES[id].evolvedOnly; });
+PP.LEGEND_LIST = PP.WILD_LIST.filter(function (id) { return PP.SPECIES[id].legendary; });
 
 /* 진화 (포켓코인만 소모 — 포켓몬GO 방식) */
 PP.EVOLUTIONS = {
@@ -224,7 +275,11 @@ PP.EVOLUTIONS = {
   bulbasaur: [{ to:'ivysaur', coins:50 }],
   ivysaur:   [{ to:'venusaur', coins:150 }],
   dialga:    [{ to:'dialga_origin', coins:400 }],
-  palkia:    [{ to:'palkia_origin', coins:400 }]
+  palkia:    [{ to:'palkia_origin', coins:400 }],
+  charmander:[{ to:'charmeleon', coins:50 }],
+  charmeleon:[{ to:'charizard', coins:150 }],
+  kyogre:    [{ to:'kyogre_primal', coins:400 }],
+  groudon:   [{ to:'groudon_primal', coins:400 }]
 };
 
 /* ───────────── 아이템 ───────────── */
@@ -253,16 +308,18 @@ PP.ITEMS = {
   twistedspoon: I('twistedspoon','휘어진스푼','hold','지니게 하면 에스퍼타입 기술의 위력이 1.2배.',{ boostTypes:['psychic'], mult:1.2, color:'#c9a96e' }),
   blackbelt:    I('blackbelt','검은띠','hold','지니게 하면 격투타입 기술의 위력이 1.2배.',{ boostTypes:['fighting'], mult:1.2, color:'#2e2e3a' }),
   enhance_ticket: I('enhance_ticket','확정강화권','enhance','다음 강화가 100% 성공한다. 코인과 기력의조각 없이 이것만으로 강화할 수 있다.',{ color:'#e8b04a' }),
+  legend_ticket: I('legend_ticket','전설 확정권','legend','포켓몬 얻기에서 코인 대신 쓰면 덤불 3개에 모두 전설의 포켓몬이 숨는다. 배틀해서 볼로 잡아야 한다!',{ color:'#c9a2f0' }),
   lifeorb:      I('lifeorb','생명의구슬','hold','공격 기술의 위력이 1.3배가 되지만, 공격할 때마다 HP가 최대 HP의 1/10 줄어든다.',{ finalMult:1.3, color:'#b0306a' })
 };
 
 PP.GACHA = {
   normal: { price:20, name:'일반 뽑기', pool:[
-    ['potion',26],['superpotion',15],['hyperpotion',7],['fullrestore',3],['revive',8],['maxrevive',2],
-    ['rarecandy',8],['ether',7],['fullheal',7],['pokeball',18],['greatball',8],['enhance_ticket',1]] },
+    ['potion',30],['superpotion',18],['hyperpotion',9],['fullrestore',4],['revive',10],['maxrevive',3],
+    ['rarecandy',9],['ether',8],['fullheal',8],['enhance_ticket',1]] },
   special: { price:40, name:'스페셜 뽑기', pool:[
-    ['adamantorb',5],['lustrousorb',5],['metalcoat',8],['lightball',7],['mysticwater',8],['miracleseed',8],
-    ['twistedspoon',8],['blackbelt',8],['lifeorb',6],['ultraball',12],['masterball',1],['rarecandy',14],['candybag',10],['enhance_ticket',5]] }
+    ['adamantorb',6],['lustrousorb',6],['metalcoat',9],['lightball',8],['mysticwater',9],['miracleseed',9],
+    ['twistedspoon',9],['blackbelt',9],['lifeorb',7],['rarecandy',14],['candybag',8],['enhance_ticket',5],['legend_ticket',1]] },
+  ball: { price:30, name:'볼 뽑기', pool:[['pokeball',60],['greatball',28],['ultraball',11],['masterball',1]] }
 };
 PP.rollGacha = function (kind, rand) {
   rand = rand || Math.random;
@@ -640,6 +697,7 @@ function confuse(b, ev, s) {
 }
 
 function movePower(b, s, mv, atkMon, defMon) {
+  if (mv.powerFn === 'hpscale') { var hm = atkMon || act(b, s); return Math.max(1, Math.floor(150 * Math.max(0, hm.hp) / Math.max(1, hm.maxHp))); }
   if (mv.powerFn) {
     var us = atkMon ? Math.max(1, atkMon.stats.spe) : Math.max(1, effSpeed(b, s));
     var ts = defMon ? Math.max(1, defMon.stats.spe) : Math.max(1, effSpeed(b, 1 - s));
@@ -897,6 +955,8 @@ function useMove(b, ev, s, a, ctx) {
   if (mv.multi) txt(b, ev, n + '번 맞았다!');
   var target = act(b, 1 - s);
   if (target.hp <= 0) faint(b, ev, 1 - s);
+  // 불꽃 기술에 맞으면 얼음이 녹는다
+  if (mv.type === 'fire' && total > 0 && target.hp > 0 && target.status === 'frz') cureStatus(b, ev, 1 - s, nm(b, 1 - s) + '의 얼음이 녹았다!');
 
   // 추가 효과
   if (mv.sec && target.hp > 0 && rnd(b) * 100 < mv.sec.chance) {
@@ -1285,6 +1345,201 @@ PP.bushArt = function (size) {
 
 </script>
 <script>
+/* 포켓페이퍼 효과음 — Web Audio 합성만 사용 (오디오 파일·외부 라이브러리 없음)
+   PP.sfx(name, opts)            소리 재생 (꺼져 있거나 AudioContext가 없으면 조용히 무시)
+   PP.sfx.setMuted(bool) / PP.sfx.isMuted() / PP.sfx.toggle()   localStorage 'pokepaper_mute' 에 저장
+   PP.sfx.unlock()               첫 사용자 입력 때 AudioContext 생성/재개 (자동으로 걸어 둠)
+   PP.sfx.names                  재생 가능한 이름 목록
+   배틀 rng(battle.rng)는 절대 쓰지 않음 — 소리의 무작위는 Math.random 만. */
+(function () {
+'use strict';
+var root = (typeof window !== 'undefined') ? window : globalThis;
+var PP = root.PP = root.PP || {};
+var KEY = 'pokepaper_mute';
+var ctx = null, master = null, noiseBuf = null, muted = false, VOL = 0.55;
+try { muted = root.localStorage && root.localStorage.getItem(KEY) === '1'; } catch (e) {}
+
+function ensure() {
+  if (ctx) return ctx;
+  var AC = root.AudioContext || root.webkitAudioContext;
+  if (!AC) return null;
+  try {
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = VOL;
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.ratio.value = 4;
+    master.connect(comp); comp.connect(ctx.destination);
+    var n = Math.floor(ctx.sampleRate * 1.5);
+    noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
+    var d = noiseBuf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  } catch (e) { ctx = null; }
+  return ctx;
+}
+function unlock() {
+  var c = ensure();
+  if (c && c.state === 'suspended') { try { c.resume(); } catch (e) {} }
+}
+if (root.addEventListener) {
+  var u = function () { unlock(); };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { root.addEventListener(ev, u, { capture: true, passive: true }); });
+}
+
+/* ───── 기본 소리 조각 ───── */
+function T() { return ctx.currentTime; }
+// 음: f(Hz) → to(Hz)로 미끄러짐, dur(s), wave, g(볼륨), at(지연)
+function tone(f, dur, wave, g, to, at, attack) {
+  var t0 = T() + (at || 0), o = ctx.createOscillator(), v = ctx.createGain();
+  o.type = wave || 'sine';
+  o.frequency.setValueAtTime(Math.max(20, f), t0);
+  if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t0 + dur);
+  var a = attack || 0.005;
+  v.gain.setValueAtTime(0.0001, t0);
+  v.gain.exponentialRampToValueAtTime(Math.max(0.0002, g || 0.1), t0 + a);
+  v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(v); v.connect(master);
+  o.start(t0); o.stop(t0 + dur + 0.03);
+}
+// 잡음: 필터 종류/주파수(→to) 로 종이 바스락·찢김·바람 표현
+function noise(dur, o) {
+  o = o || {};
+  var t0 = T() + (o.at || 0), src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), v = ctx.createGain();
+  src.buffer = noiseBuf; src.playbackRate.value = o.rate || 1;
+  f.type = o.type || 'bandpass'; f.Q.value = o.q == null ? 1 : o.q;
+  f.frequency.setValueAtTime(o.f || 2000, t0);
+  if (o.to) f.frequency.exponentialRampToValueAtTime(Math.max(30, o.to), t0 + dur);
+  var a = o.attack || 0.004, g = o.g || 0.15;
+  v.gain.setValueAtTime(0.0001, t0);
+  v.gain.exponentialRampToValueAtTime(g, t0 + a);
+  if (o.hold) v.gain.setValueAtTime(g, t0 + a + o.hold);
+  v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f); f.connect(v); v.connect(master);
+  var off = Math.random() * 0.8;
+  src.start(t0, off, dur + 0.05);
+}
+// 종이 바스락: 짧은 잡음 알갱이 여러 개
+function crackle(n, span, o) {
+  o = o || {};
+  for (var i = 0; i < n; i++) {
+    noise(0.02 + Math.random() * 0.04, { at: (o.at || 0) + Math.random() * span, f: (o.f || 3000) + Math.random() * (o.spread || 3000), q: o.q || 2, g: (o.g || 0.08) * (0.5 + Math.random() * 0.7), type: 'bandpass' });
+  }
+}
+function thump(f, g, at) { tone(f || 120, 0.18, 'sine', g || 0.35, (f || 120) * 0.4, at); noise(0.06, { at: at, type: 'lowpass', f: 900, g: (g || 0.35) * 0.5, q: 0.7 }); }
+function chord(fs, dur, wave, g, step, at) { fs.forEach(function (f, i) { tone(f, dur, wave, g, 0, (at || 0) + i * (step || 0)); }); }
+
+/* ───── 타입별 공격음 ───── */
+var ATK = {
+  fire: function () { noise(0.5, { type: 'lowpass', f: 400, to: 3000, g: 0.22, attack: 0.05, q: 0.8 }); crackle(10, 0.45, { f: 1500, g: 0.07 }); tone(90, 0.35, 'sawtooth', 0.05, 60); },
+  water: function () { noise(0.4, { type: 'bandpass', f: 600, to: 1800, g: 0.14, q: 1.5, attack: 0.03 }); for (var i = 0; i < 5; i++) tone(300 + Math.random() * 500, 0.07, 'sine', 0.09, 900 + Math.random() * 600, i * 0.06); },
+  electric: function () { for (var i = 0; i < 6; i++) tone(200 + Math.random() * 1400, 0.05, 'square', 0.05, 80 + Math.random() * 2000, i * 0.04); noise(0.3, { type: 'highpass', f: 3000, g: 0.08, q: 0.5 }); },
+  grass: function () { crackle(14, 0.4, { f: 1800, spread: 2500, g: 0.1 }); noise(0.35, { type: 'bandpass', f: 1200, to: 2600, g: 0.08, q: 2 }); },
+  ice: function () { for (var i = 0; i < 6; i++) tone(1800 + Math.random() * 1600, 0.12, 'triangle', 0.04, 0, i * 0.05); noise(0.3, { type: 'highpass', f: 5000, g: 0.06 }); },
+  psychic: function () { tone(300, 0.5, 'sine', 0.1, 900); tone(305, 0.5, 'sine', 0.08, 880, 0.04); tone(600, 0.4, 'triangle', 0.04, 1500, 0.1); },
+  dragon: function () { tone(70, 0.55, 'sawtooth', 0.12, 140); noise(0.5, { type: 'lowpass', f: 500, to: 1800, g: 0.2, attack: 0.08 }); },
+  dark: function () { tone(110, 0.4, 'sawtooth', 0.1, 55); noise(0.12, { type: 'bandpass', f: 900, g: 0.15, q: 3, at: 0.05 }); },
+  ghost: function () { tone(400, 0.6, 'sine', 0.08, 200, 0, 0.15); tone(410, 0.6, 'sine', 0.06, 190, 0.05, 0.15); },
+  fighting: function () { noise(0.15, { type: 'bandpass', f: 600, to: 2400, g: 0.2, q: 1 }); thump(110, 0.35, 0.1); },
+  normal: function () { noise(0.14, { type: 'bandpass', f: 500, to: 2500, g: 0.18, q: 1 }); thump(140, 0.25, 0.08); },
+  ground: function () { tone(55, 0.6, 'sine', 0.35, 35); noise(0.55, { type: 'lowpass', f: 300, g: 0.3, attack: 0.03, q: 0.7 }); crackle(8, 0.5, { f: 600, spread: 800, g: 0.08 }); },
+  rock: function () { thump(90, 0.35); crackle(8, 0.25, { f: 700, spread: 1200, g: 0.12, at: 0.05 }); },
+  flying: function () { noise(0.5, { type: 'bandpass', f: 400, to: 3500, g: 0.16, q: 2.5, attack: 0.1 }); },
+  steel: function () { tone(1250, 0.5, 'triangle', 0.07); tone(1870, 0.45, 'sine', 0.05); tone(3100, 0.3, 'sine', 0.03); thump(160, 0.2); },
+  poison: function () { for (var i = 0; i < 5; i++) tone(180 + Math.random() * 200, 0.09, 'sine', 0.08, 500, i * 0.07); },
+  bug: function () { tone(500, 0.35, 'sawtooth', 0.03, 520); tone(530, 0.35, 'square', 0.02, 500); crackle(6, 0.3, { f: 2500, g: 0.05 }); },
+  fairy: function () { chord([1318, 1568, 2093, 2637], 0.25, 'sine', 0.05, 0.05); },
+  typeless: function () { thump(130, 0.3); }
+};
+
+var S = {
+  /* 화면 */
+  click: function () { noise(0.035, { type: 'bandpass', f: 2500, q: 3, g: 0.12 }); tone(900, 0.04, 'triangle', 0.04, 600); },
+  page: function () { noise(0.28, { type: 'bandpass', f: 1500, to: 4500, g: 0.13, q: 1.2, attack: 0.03 }); crackle(5, 0.22, { f: 3500, g: 0.05 }); },
+  tab: function () { noise(0.12, { type: 'bandpass', f: 3000, to: 1800, g: 0.1, q: 2 }); tone(1200, 0.03, 'triangle', 0.03); },
+  type: function () { noise(0.015, { type: 'highpass', f: 4000, g: 0.025 }); },
+  rustle: function () { crackle(18, 0.7, { f: 1200, spread: 2500, g: 0.09 }); noise(0.6, { type: 'bandpass', f: 1500, g: 0.06, q: 1, attack: 0.1 }); },
+  appear: function () { tone(300, 0.25, 'square', 0.06, 900); noise(0.2, { type: 'bandpass', f: 2000, to: 5000, g: 0.1 }); },
+  tear: function () { noise(0.4, { type: 'bandpass', f: 1200, to: 5000, g: 0.2, q: 0.9, attack: 0.01 }); crackle(12, 0.38, { f: 2500, g: 0.08 }); },
+  crumple: function () { crackle(24, 0.45, { f: 800, spread: 3500, g: 0.12 }); },
+  stamp: function () { thump(80, 0.5); noise(0.08, { type: 'lowpass', f: 1500, g: 0.25 }); tone(220, 0.08, 'square', 0.05, 160, 0.02); },
+  chat: function () { tone(1046, 0.07, 'sine', 0.05); tone(1568, 0.1, 'sine', 0.05, 0, 0.07); },
+  coin: function () { tone(988, 0.07, 'square', 0.04); tone(1319, 0.18, 'square', 0.04, 0, 0.07); },
+  tick: function () { tone(1150 + Math.random() * 200, 0.03, 'square', 0.02); },
+  /* 배틀 */
+  attack: function (o) {
+    o = o || {};
+    if (o.cat === 'status') { S.statusmove(o); return; }
+    (ATK[o.type] || ATK.normal)();
+  },
+  statusmove: function () { for (var i = 0; i < 4; i++) tone(700 + i * 180, 0.12, 'sine', 0.04, 0, i * 0.05); noise(0.3, { type: 'highpass', f: 4000, g: 0.04 }); },
+  hit: function () { thump(160, 0.3); noise(0.1, { type: 'bandpass', f: 1800, g: 0.16, q: 1 }); },
+  hit_super: function () { thump(110, 0.5); noise(0.25, { type: 'bandpass', f: 1200, to: 400, g: 0.28, q: 0.8 }); crackle(10, 0.2, { f: 1500, g: 0.1 }); tone(70, 0.3, 'sawtooth', 0.08, 40); },
+  hit_weak: function () { tone(260, 0.1, 'sine', 0.12, 140); noise(0.06, { type: 'lowpass', f: 1200, g: 0.08 }); },
+  crit: function () { noise(0.12, { type: 'highpass', f: 2500, g: 0.2 }); tone(1800, 0.12, 'square', 0.05, 500); thump(100, 0.5, 0.04); },
+  miss: function () { noise(0.3, { type: 'bandpass', f: 3000, to: 600, g: 0.1, q: 3, attack: 0.05 }); },
+  faint: function () { tone(500, 0.7, 'triangle', 0.09, 90); crackle(14, 0.5, { f: 900, spread: 2500, g: 0.08, at: 0.2 }); },
+  heal: function () { chord([660, 880, 1175], 0.22, 'sine', 0.06, 0.08); noise(0.4, { type: 'highpass', f: 5000, g: 0.03, at: 0.05 }); },
+  status: function (o) {
+    var st = (o && o.status) || '';
+    if (st === 'par') ATK.electric();
+    else if (st === 'brn') { noise(0.35, { type: 'lowpass', f: 600, to: 2500, g: 0.15 }); crackle(6, 0.3, { f: 1500, g: 0.06 }); }
+    else if (st === 'psn' || st === 'tox') ATK.poison();
+    else if (st === 'slp') { tone(500, 0.3, 'sine', 0.06, 350); tone(420, 0.35, 'sine', 0.05, 280, 0.3); }
+    else if (st === 'frz') ATK.ice();
+    else tone(400, 0.3, 'triangle', 0.06, 250);
+  },
+  cure: function () { chord([880, 1175], 0.15, 'sine', 0.05, 0.06); },
+  statup: function () { for (var i = 0; i < 4; i++) tone(440 * Math.pow(1.26, i), 0.1, 'triangle', 0.05, 0, i * 0.06); },
+  statdown: function () { for (var i = 0; i < 4; i++) tone(880 / Math.pow(1.26, i), 0.1, 'triangle', 0.05, 0, i * 0.06); },
+  switch: function () { noise(0.2, { type: 'bandpass', f: 800, to: 3500, g: 0.12, q: 1.5 }); tone(500, 0.15, 'triangle', 0.06, 1200, 0.05); },
+  ball_throw: function () { noise(0.45, { type: 'bandpass', f: 600, to: 2800, g: 0.12, q: 2, attack: 0.05 }); tone(300, 0.4, 'sine', 0.05, 800); },
+  ball_open: function () { tone(1000, 0.18, 'square', 0.04, 300); noise(0.2, { type: 'highpass', f: 3000, g: 0.08 }); },
+  ball_shake: function () { tone(260, 0.06, 'square', 0.07, 200); thump(200, 0.15, 0.04); },
+  ball_caught: function () { thump(120, 0.3); chord([784, 988, 1175, 1568], 0.18, 'square', 0.04, 0.09, 0.1); },
+  ball_break: function () { noise(0.15, { type: 'bandpass', f: 1500, g: 0.2 }); tone(200, 0.25, 'sawtooth', 0.06, 500); crackle(8, 0.2, { f: 2500, g: 0.08 }); },
+  /* 뽑기 · 강화 · 진화 */
+  gacha_roll: function () { for (var i = 0; i < 8; i++) { noise(0.05, { type: 'bandpass', f: 1800 + i * 200, q: 4, g: 0.08, at: i * 0.09 }); tone(400 + i * 60, 0.04, 'triangle', 0.03, 0, i * 0.09); } },
+  gacha_reveal: function () { crackle(5, 0.12, { f: 3000, g: 0.06 }); chord([784, 1046, 1318], 0.2, 'triangle', 0.05, 0.07, 0.05); },
+  gacha_rare: function () { crackle(5, 0.12, { f: 3000, g: 0.06 }); chord([523, 659, 784, 1046, 1318, 1568], 0.35, 'square', 0.035, 0.08, 0.05); noise(0.8, { type: 'highpass', f: 5000, g: 0.05, at: 0.1 }); tone(2093, 0.6, 'sine', 0.05, 0, 0.55); },
+  hammer: function () { thump(180, 0.3); tone(1400, 0.15, 'triangle', 0.05, 0, 0.01); },
+  enhance_ok: function () { chord([523, 659, 784, 1046], 0.2, 'triangle', 0.06, 0.08); noise(0.6, { type: 'highpass', f: 5000, g: 0.05, at: 0.2 }); },
+  enhance_fail: function () { S.crumple(); tone(300, 0.5, 'sawtooth', 0.05, 120, 0.1); },
+  evolve: function () {
+    for (var i = 0; i < 10; i++) tone(330 * Math.pow(1.12, i), 0.22, 'triangle', 0.045, 0, i * 0.2);
+    noise(2.0, { type: 'bandpass', f: 500, to: 5000, g: 0.06, q: 1, attack: 0.5 });
+    chord([523, 659, 784, 1046], 0.5, 'square', 0.035, 0.1, 2.1);
+  },
+  levelup: function () { chord([523, 659, 784, 1046], 0.14, 'square', 0.04, 0.07); },
+  win: function () { chord([523, 659, 784], 0.16, 'square', 0.045, 0.12); tone(1046, 0.45, 'square', 0.05, 0, 0.36); },
+  lose: function () { chord([392, 330, 262], 0.25, 'triangle', 0.07, 0.2); tone(196, 0.5, 'triangle', 0.06, 0, 0.6); }
+};
+// 별칭
+S.hit_crit = S.crit; S.quest = S.stamp; S.screen = S.page;
+
+var last = {};
+function sfx(name, opts) {
+  if (muted) return;
+  var fn = S[name]; if (!fn) return;
+  if (!ensure() || !master) return;
+  if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+  var now = Date.now();
+  if (last[name] && now - last[name] < 35) return;   // 같은 소리 연타 방지
+  last[name] = now;
+  try { fn(opts || {}); } catch (e) {}
+}
+sfx.names = Object.keys(S);
+sfx.unlock = unlock;
+sfx.isMuted = function () { return muted; };
+sfx.setMuted = function (m) {
+  muted = !!m;
+  try { root.localStorage && root.localStorage.setItem(KEY, muted ? '1' : '0'); } catch (e) {}
+  return muted;
+};
+sfx.toggle = function () { return sfx.setMuted(!muted); };
+PP.sfx = sfx;
+})();
+
+</script>
+<script>
 /* 포켓페이퍼 — art.js (종이 오리기 스타일 SVG 그림)
  * 오리지널 단순화 일러스트. DOM 접근 없음 — SVG 문자열만 반환.
  * API:
@@ -1421,237 +1676,6 @@ PP.bushArt = function (size) {
       CE(x, y + h * 0.65, w * 0.26, h * 0.28, '#ff9aa6');
   }
 
-  SP.pikachu = {
-    pal: { main: '#f8d040', dark: '#e1a92c', tip: '#2b2622', cheek: '#ea5a3f', brown: '#9a6232' },
-    gold: { main: 'g1', dark: 'g2', brown: 'g2' },
-    draw: function (c) {
-      var s = '';
-      s += K([[86, 158], [60, 146], [72, 136], [44, 114], [58, 106], [20, 66], [74, 94], [62, 102], [90, 122], [80, 130], [100, 146]], c.main);
-      s += K([[86, 158], [76, 152], [84, 144], [100, 146]], c.brown);
-      s += O(86, 189, 14, 7.5, c.main) + O(124, 190, 14, 7.5, c.main);
-      s += S([[76, 138], [70, 164], [80, 186], [104, 192], [128, 186], [138, 164], [132, 138]], c.main);
-      s += L([[84, 176], [104, 182], [124, 176]], { w: 2, op: .3 });
-      s += S([[66, 62], [46, 30], [34, 4, 1], [62, 20], [92, 46]], c.main);
-      s += S([[47, 32], [34, 4, 1], [62, 20], [56, 30], [52, 27]], c.tip);
-      s += S([[120, 44], [146, 22], [176, 6, 1], [168, 38], [150, 60]], c.main);
-      s += S([[154, 18], [176, 6, 1], [170, 32], [163, 30], [159, 24]], c.tip);
-      s += S([[44, 98], [50, 66], [78, 44], [108, 40], [138, 44], [162, 64], [168, 96], [158, 124], [128, 138], [86, 138], [54, 124]], c.main);
-      s += CE(84, 56, 12, 6, '#fff', { op: .25, rot: -20 });
-      s += O(70, 112, 12, 11, c.cheek, { sw: SW * 0.8 }) + O(156, 110, 10, 11, c.cheek, { sw: SW * 0.8 });
-      s += ceye(94, 90, 9, 11, '#3a2a22') + ceye(134, 88, 8, 10.5, '#3a2a22');
-      s += CE(115, 101, 2.6, 1.8, INK);
-      s += L([[106, 106], [111, 110], [115, 106], [119, 110], [124, 106]], { w: 2.4 });
-      s += openMouth(115, 111, 10, 7);
-      s += O(94, 152, 9, 7, c.main, { rot: 30 }) + O(124, 150, 9, 7, c.main, { rot: -35 });
-      return s;
-    }
-  };
-
-  SP.raichu = {
-    pal: { main: '#f08a2c', dark: '#cc6c1c', belly: '#fdeccb', ear: '#8a5530', earIn: '#f8d040', tail: '#2f2622', bolt: '#f8d040', cheek: '#f8d040', paw: '#8a5530', spark: '#fff07a' },
-    gold: { main: 'g1', dark: 'g2', ear: 'g2', paw: 'g2' },
-    draw: function (c) {
-      var s = '';
-      // long thin tail with bolt tip
-      s += T('M78 172 C 36 190, 8 162, 18 130 C 26 104, 14 90, 26 74', c.tail, 4);
-      s += K([[28, 78], [12, 58], [26, 58], [14, 34], [46, 54], [32, 56], [42, 74]], c.bolt);
-      // far arm (down) + feet
-      s += S([[70, 146], [58, 160], [60, 170], [72, 166], [80, 154]], c.dark) + O(60, 168, 6, 5, c.paw, { sw: SW * .8 });
-      s += O(84, 191, 17, 8, c.main) + S([[70, 190], [72, 196], [84, 199], [82, 192]], c.paw, { sw: SW * .7 });
-      s += O(126, 192, 17, 8, c.main) + S([[134, 192], [140, 199], [144, 194], [142, 188]], c.paw, { sw: SW * .7 });
-      // chubby body
-      s += S([[68, 128], [58, 160], [70, 186], [104, 196], [136, 186], [148, 160], [138, 128]], c.main);
-      s += S([[84, 140], [78, 166], [92, 184], [116, 186], [130, 168], [126, 140], [104, 134]], c.belly, { sw: SW * .8 });
-      // ears: brown outside, yellow curl at tip
-      s += S([[58, 70], [34, 50], [16, 26], [20, 8, 1], [42, 20], [60, 40], [92, 50]], c.ear);
-      s += T('M24 14 C 34 16, 36 28, 28 28 C 22 28, 24 20, 29 22', c.earIn, 3.4);
-      s += S([[124, 46], [152, 24], [178, 6, 1], [182, 28], [170, 48], [150, 66]], c.ear);
-      s += T('M176 12 C 166 18, 168 30, 175 28 C 180 26, 178 20, 174 22', c.earIn, 3.4);
-      // head
-      s += S([[40, 100], [46, 66], [76, 44], [108, 40], [140, 44], [166, 64], [172, 98], [162, 124], [130, 138], [86, 138], [50, 126]], c.main);
-      s += S([[62, 116], [84, 132], [130, 132], [152, 116], [130, 126], [86, 126]], c.belly, { sw: 0, op: .85 });
-      s += CE(80, 56, 13, 6, '#fff', { op: .28, rot: -20 });
-      s += O(66, 108, 12, 11, c.cheek, { sw: SW * 0.8 }) + O(158, 106, 10, 11, c.cheek, { sw: SW * 0.8 });
-      s += L([[84, 76], [98, 72]], { w: 2.4 }) + L([[128, 70], [142, 70]], { w: 2.4 });
-      s += ceye(92, 88, 9.5, 11.5, '#3a2a22') + ceye(134, 86, 8.5, 11, '#3a2a22');
-      s += CE(115, 100, 2.6, 1.8, INK);
-      s += S([[104, 106], [128, 104], [124, 116], [110, 118]], '#c84a4a', { sw: SW * .7 }) + CE(117, 113, 5, 2.6, '#ff9aa6');
-      s += L([[103, 105], [100, 102]], { w: 2.2 }) + L([[129, 103], [132, 99]], { w: 2.2 });
-      // raised paw + sparks
-      s += S([[128, 148], [146, 128], [154, 110], [166, 114], [160, 134], [138, 158]], c.main);
-      s += O(160, 110, 8, 7, c.paw, { sw: SW * .8 });
-      s += K([[170, 96], [176, 88], [174, 94], [182, 86]], c.spark, { sw: 1.6 }) + K([[172, 116], [182, 112], [178, 118], [188, 116]], c.spark, { sw: 1.6 });
-      s += K([[154, 92], [158, 82], [158, 90], [162, 80]], c.spark, { sw: 1.6 });
-      return s;
-    }
-  };
-
-  function turtleBase(c, o) {
-    // shared chibi turtle body (squirtle line)
-    var s = '';
-    s += O(90, 188, 15, 8, c.main) + O(130, 189, 16, 8, c.main);
-    s += O(96, 150, 42, 40, c.shellRim, { rot: -8 }) + O(92, 150, 35, 34, c.shell, { rot: -8 });
-    s += L([[70, 134], [80, 142], [76, 158], [66, 166]], { w: 2.2, op: .45 }) + L([[80, 142], [96, 138]], { w: 2.2, op: .45 }) + L([[76, 158], [90, 164]], { w: 2.2, op: .45 });
-    s += S([[100, 124], [92, 152], [100, 182], [122, 188], [140, 176], [146, 150], [138, 124], [118, 118]], c.belly);
-    s += L([[96, 142], [119, 146], [144, 142]], { w: 2 }) + L([[96, 162], [119, 166], [143, 162]], { w: 2 }) + L([[119, 120], [119, 186]], { w: 2 });
-    s += S([[136, 132], [156, 140], [164, 150], [156, 156], [144, 150], [132, 144]], c.main);
-    return s;
-  }
-  function turtleHead(c, cx, cy, rx, ry) {
-    var s = '';
-    s += O(cx, cy, rx, ry, c.main, { n: 14 });
-    s += CE(cx - rx * 0.45, cy - ry * 0.55, rx * 0.25, ry * 0.12, '#fff', { op: .3, rot: -25 });
-    s += ceye(cx + rx * 0.08, cy - ry * 0.02, 9, 12, c.iris) + ceye(cx + rx * 0.62, cy - ry * 0.05, 7.5, 11, c.iris);
-    s += blush(cx - rx * 0.12, cy + ry * 0.42, 8) + blush(cx + rx * 0.84, cy + ry * 0.36, 5.5);
-    s += openMouth(cx + rx * 0.4, cy + ry * 0.38, 16, 8);
-    return s;
-  }
-
-  SP.squirtle = {
-    pal: { main: '#8ad0f0', dark: '#62abd8', shell: '#ab6a3a', shellRim: '#f1e4c0', belly: '#f4da8c', iris: '#7a3324' },
-    gold: { main: 'g1', dark: 'g2', shell: 'g2' },
-    draw: function (c) {
-      var s = '';
-      s += S([[70, 168], [48, 178], [26, 170], [20, 150], [32, 134], [52, 132], [62, 146], [54, 158], [42, 152], [44, 144], [36, 146], [38, 160], [52, 166], [68, 158]], c.main);
-      s += S([[86, 136], [66, 144], [62, 156], [72, 156], [90, 146]], c.dark);
-      s += turtleBase(c);
-      s += turtleHead(c, 112, 82, 54, 48);
-      return s;
-    }
-  };
-
-  SP.wartortle = {
-    pal: { main: '#8fa6ec', dark: '#6a82cc', shell: '#9a5f36', shellRim: '#f1e4c0', belly: '#f4da8c', iris: '#5a2a24', fluff: '#f4f2fb', fluff2: '#cfd3ee' },
-    gold: { main: 'g1', dark: 'g2', shell: 'g2' },
-    draw: function (c) {
-      var s = '';
-      // fluffy tail
-      s += S([[74, 168], [50, 176], [24, 160], [8, 132], [20, 108], [30, 124], [34, 110], [44, 132], [50, 120], [58, 146], [76, 154]], c.fluff);
-      s += L([[22, 130], [36, 152], [56, 162]], { color: c.fluff2, w: 3 });
-      s += S([[86, 136], [66, 144], [62, 156], [72, 156], [90, 146]], c.dark);
-      s += turtleBase(c);
-      // fluffy ears
-      s += S([[76, 62], [50, 50], [26, 30], [10, 8, 1], [32, 20], [30, 10], [50, 24], [52, 14], [66, 34], [90, 48]], c.fluff);
-      s += L([[70, 52], [44, 34], [22, 18]], { color: c.fluff2, w: 2.6 });
-      s += S([[120, 38], [118, 16], [104, 0, 1], [124, 4], [122, -4], [138, 10], [144, 4], [146, 26], [140, 44]], c.fluff);
-      s += L([[130, 36], [128, 14], [118, 6]], { color: c.fluff2, w: 2.6 });
-      s += turtleHead(c, 112, 82, 54, 48);
-      s += L([[134, 64], [150, 62]], { w: 2.2, op: .5 });
-      return s;
-    }
-  };
-
-  SP.blastoise = {
-    pal: { main: '#5c8fd8', dark: '#4471b6', shell: '#8f5530', shellRim: '#f1e4c0', belly: '#f4da8c', iris: '#4a2622', cannon: '#b9c2cc', cannonDark: '#7f8a99' },
-    gold: { main: 'g1', dark: 'g2', shell: 'g2', cannon: 'g3' },
-    draw: function (c) {
-      var s = '';
-      s += K([[66, 170], [40, 182], [64, 186]], c.main);
-      s += S([[82, 132], [60, 146], [56, 162], [70, 164], [88, 150]], c.dark);
-      // cannons (back one)
-      s += K([[64, 108], [44, 88], [56, 78], [76, 98]], c.cannon) + O(48, 82, 9, 7, c.cannonDark, { rot: -45 }) + CE(48, 82, 4, 3, INK, { rot: -45 });
-      s += O(88, 189, 18, 9, c.main) + O(132, 190, 19, 9, c.main);
-      s += L([[80, 192], [82, 196]], { w: 2 }) + L([[126, 194], [127, 197]], { w: 2 }) + L([[138, 194], [139, 197]], { w: 2 });
-      s += O(96, 148, 48, 44, c.shellRim, { rot: -8 }) + O(92, 148, 40, 38, c.shell, { rot: -8 });
-      s += S([[98, 118], [88, 150], [98, 184], [124, 190], [146, 176], [152, 146], [142, 118], [120, 112]], c.belly);
-      s += L([[94, 138], [121, 142], [150, 138]], { w: 2 }) + L([[93, 160], [121, 164], [150, 160]], { w: 2 }) + L([[121, 114], [121, 188]], { w: 2 });
-      s += S([[138, 124], [164, 132], [174, 146], [166, 156], [150, 148], [134, 140]], c.main);
-      s += L([[166, 152], [170, 146]], { w: 2 });
-      // front cannon
-      s += K([[120, 102], [148, 78], [158, 90], [132, 112]], c.cannon) + O(154, 82, 10, 8, c.cannonDark, { rot: -40 }) + CE(154, 82, 5, 3.6, INK, { rot: -40 });
-      // head
-      s += '<g transform="translate(124 108) scale(.74) translate(-124 -108)">';
-      s += K([[72, 54], [74, 36], [88, 46]], c.main) + K([[128, 38], [138, 22], [146, 42]], c.main);
-      s += O(112, 76, 50, 42, c.main, { n: 14 });
-      s += CE(84, 54, 12, 5, '#fff', { op: .3, rot: -25 });
-      s += L([[108, 66], [124, 70]], { w: 3 }) + L([[136, 66], [150, 64]], { w: 3 });
-      s += ceye(118, 78, 8, 10, c.iris) + ceye(146, 76, 6.5, 9.5, c.iris);
-      s += blush(106, 96, 7) + blush(155, 92, 5);
-      s += openMouth(138, 96, 16, 8) + '</g>';
-      return s;
-    }
-  };
-
-  function bulbBody(c) {
-    var s = '';
-    s += S([[66, 160], [60, 184], [74, 190], [86, 182], [86, 162]], c.dark) + S([[128, 160], [126, 184], [140, 190], [152, 182], [150, 160]], c.dark);
-    s += S([[48, 150], [60, 128], [98, 120], [138, 128], [154, 150], [140, 174], [94, 180], [56, 172]], c.main);
-    s += O(70, 146, 7, 5, c.spot, { sw: 0 }) + O(112, 166, 8, 5, c.spot, { sw: 0 }) + O(88, 168, 5, 3.5, c.spot, { sw: 0 });
-    return s;
-  }
-  function bulbLegs(c) {
-    var s = S([[72, 164], [64, 188], [88, 194], [94, 176], [94, 164]], c.main) + S([[126, 160], [128, 190], [152, 194], [156, 180], [148, 160]], c.main);
-    s += L([[70, 190], [70, 185]], { w: 2 }) + L([[78, 192], [78, 187]], { w: 2 }) + L([[136, 193], [136, 188]], { w: 2 }) + L([[144, 193], [144, 188]], { w: 2 });
-    return s;
-  }
-  function bulbHead(c, cx, cy) {
-    var s = '';
-    s += K([[cx - 34, cy - 18], [cx - 30, cy - 46], [cx - 12, cy - 30]], c.main) + K([[cx + 16, cy - 32], [cx + 38, cy - 50], [cx + 40, cy - 18]], c.main);
-    s += S([[cx - 46, cy + 8], [cx - 38, cy - 22], [cx - 6, cy - 36], [cx + 30, cy - 32], [cx + 50, cy - 10], [cx + 50, cy + 18], [cx + 26, cy + 34], [cx - 22, cy + 34]], c.main);
-    s += CE(cx - 26, cy - 22, 10, 4, '#fff', { op: .3, rot: -25 });
-    s += O(cx - 18, cy - 24, 7, 4, c.spot, { sw: 0, rot: -10 }) + O(cx + 16, cy - 28, 5, 3, c.spot, { sw: 0 }) + O(cx - 38, cy + 6, 4, 5, c.spot, { sw: 0 });
-    s += ceye(cx - 6, cy - 2, 9, 11, c.iris) + ceye(cx + 30, cy - 4, 7.5, 10, c.iris);
-    s += blush(cx - 20, cy + 16, 8) + blush(cx + 42, cy + 12, 5);
-    s += openMouth(cx + 14, cy + 16, 18, 8);
-    return s;
-  }
-
-  SP.bulbasaur = {
-    pal: { main: '#82d6ba', dark: '#58b097', spot: '#3d8a74', bulb: '#72c25a', bulbDark: '#3f8f3e', bulbLight: '#a2da74', iris: '#d84a3c' },
-    gold: { main: 'g1', dark: 'g2', spot: 'g2' },
-    draw: function (c) {
-      var s = bulbBody(c);
-      s += S([[46, 128], [52, 96], [76, 76], [100, 82], [114, 104], [110, 130], [80, 138]], c.bulbDark);
-      s += S([[54, 126], [58, 94], [80, 64, 1], [102, 94], [104, 126], [80, 134]], c.bulb);
-      s += S([[68, 90], [80, 64, 1], [92, 90], [82, 116], [72, 112]], c.bulbLight, { sw: SW * 0.8 });
-      s += L([[80, 66], [80, 130]], { w: 2.2 });
-      s += bulbLegs(c);
-      s += bulbHead(c, 134, 104);
-      return s;
-    }
-  };
-
-  SP.ivysaur = {
-    pal: { main: '#6fbfb4', dark: '#4f9a92', spot: '#3d7a72', leaf: '#5cae4a', leafDark: '#3c8a3a', bud: '#f08fb0', budDark: '#c9607f', iris: '#d84a3c' },
-    gold: { main: 'g1', dark: 'g2', spot: 'g2', bud: 'g1' },
-    draw: function (c) {
-      var s = bulbBody(c);
-      // leaves
-      s += S([[80, 118], [40, 108], [12, 120, 1], [44, 130], [84, 128]], c.leafDark) + S([[86, 116], [118, 96], [150, 98, 1], [120, 114], [90, 126]], c.leafDark);
-      s += S([[78, 112], [48, 84], [30, 64, 1], [60, 76], [88, 108]], c.leaf) + S([[88, 110], [104, 76], [124, 60, 1], [116, 88], [94, 116]], c.leaf);
-      s += L([[80, 110], [42, 76]], { w: 2, op: .5 }) + L([[90, 110], [116, 70]], { w: 2, op: .5 });
-      // bud
-      s += S([[70, 116], [66, 90], [82, 60, 1], [98, 90], [94, 116]], c.bud);
-      s += L([[82, 62], [82, 112]], { w: 2, op: .6 }) + S([[66, 112], [70, 100], [82, 108], [94, 100], [98, 112], [82, 120]], c.leafDark, { sw: SW * .8 });
-      s += bulbLegs(c);
-      s += bulbHead(c, 136, 104);
-      return s;
-    }
-  };
-
-  SP.venusaur = {
-    pal: { main: '#6fbfb4', dark: '#4f9a92', spot: '#3d7a72', leaf: '#4fa046', leafDark: '#357a35', petal: '#f37f8f', petalDark: '#c95468', dot: '#fff5f0', trunk: '#9a6a3e', iris: '#d84a3c' },
-    gold: { main: 'g1', dark: 'g2', petal: 'g1', leaf: 'g2' },
-    draw: function (c) {
-      var s = bulbBody(c);
-      // palm leaves
-      s += S([[90, 120], [40, 120], [6, 136, 1], [44, 140], [92, 132]], c.leafDark) + S([[96, 118], [140, 112], [176, 124, 1], [140, 130], [96, 130]], c.leafDark);
-      s += K([[88, 112], [94, 92], [102, 92], [102, 116]], c.trunk);
-      // flower petals
-      var cx = 96, cy = 72;
-      s += S([[cx, cy], [cx - 50, cy - 10], [cx - 66, cy + 10], [cx - 34, cy + 22]], c.petal);
-      s += S([[cx, cy], [cx + 50, cy - 12], [cx + 68, cy + 8], [cx + 36, cy + 22]], c.petal);
-      s += S([[cx, cy], [cx - 34, cy - 40], [cx - 16, cy - 56], [cx + 4, cy - 30]], c.petal);
-      s += S([[cx, cy], [cx + 14, cy - 50], [cx + 38, cy - 42], [cx + 22, cy - 12]], c.petal);
-      s += S([[cx, cy], [cx - 26, cy + 26], [cx, cy + 34], [cx + 28, cy + 24]], c.petalDark);
-      s += C(cx - 44, cy + 2, 3.5, c.dot) + C(cx + 46, cy + 2, 3.5, c.dot) + C(cx - 16, cy - 36, 3, c.dot) + C(cx + 24, cy - 34, 3, c.dot);
-      s += O(cx, cy - 4, 12, 9, '#f6d36a');
-      s += bulbLegs(c);
-      s += '<g transform="translate(140 126) scale(.86) translate(-140 -126)">' + bulbHead(c, 138, 106) + '</g>';
-      return s;
-    }
-  };
-
   SP.lucario = {
     pal: { main: '#4183d6', dark: '#2d62a2', black: '#2f2d33', cream: '#f4de98', spike: '#e8ecf2', eye: '#e0343c' },
     gold: { main: 'g1', dark: 'g2', cream: 'g3' },
@@ -1690,40 +1714,6 @@ PP.bushArt = function (size) {
     }
   };
 
-  SP.mew = {
-    pal: { main: '#f9b8d2', dark: '#ec92b6', iris: '#3a86e8', light: '#ffe2ee' },
-    gold: { main: 'g1', dark: 'g2' },
-    draw: function (c) {
-      var s = '';
-      // looping tail
-      s += T('M88 150 C 50 176, 16 150, 26 112 C 34 84, 70 86, 62 58 C 56 38, 34 34, 30 48 C 26 60, 44 64, 46 52', c.main, 6);
-      s += O(48, 50, 9, 7, c.main, { rot: -40 });
-      // far foot / arm
-      s += S([[92, 158], [82, 176], [88, 186], [100, 176], [102, 160]], c.dark);
-      s += S([[98, 136], [84, 142], [82, 150], [94, 148]], c.dark);
-      // body (bean)
-      s += S([[94, 128], [86, 152], [96, 172], [118, 174], [130, 152], [122, 130]], c.main);
-      s += CE(106, 156, 9, 11, c.light, { op: .6 });
-      // near foot
-      s += S([[110, 164], [108, 184], [124, 194, 1], [130, 178], [124, 164]], c.main);
-      // near arm
-      s += S([[118, 140], [134, 150], [140, 146], [128, 134]], c.main);
-      // head (big round)
-      s += S([[66, 80], [66, 42, 1], [88, 52], [112, 48], [134, 52], [158, 34, 1], [160, 66], [168, 92], [158, 120], [124, 134], [90, 132], [68, 112]], c.main);
-      s += CE(84, 66, 12, 6, '#fff', { op: .35, rot: -30 });
-      // inner ears
-      s += K([[70, 60], [68, 48], [80, 56]], c.dark, { sw: 0 }) + K([[150, 50], [156, 40], [156, 58]], c.dark, { sw: 0 });
-      // huge eyes
-      s += S([[92, 82], [100, 70], [114, 72], [118, 94], [110, 110], [96, 106]], '#fff', { sw: SW * 0.75, flat: 1 });
-      s += ceye(106, 90, 8.5, 14, c.iris, { pupil: '#173c80' });
-      s += S([[132, 80], [140, 70], [152, 74], [154, 94], [146, 108], [134, 102]], '#fff', { sw: SW * 0.75, flat: 1 });
-      s += ceye(144, 88, 7.5, 13, c.iris, { pupil: '#173c80' });
-      s += blush(94, 118, 8) + blush(158, 112, 5.5);
-      s += L([[118, 118], [124, 122], [130, 119]], { w: 2.4 });
-      return s;
-    }
-  };
-
   SP.mewtwo = {
     pal: { main: '#e2d7ee', dark: '#bcaad3', purple: '#9364c4', purpleDark: '#6f45a0', eye: '#7b3fb6' },
     gold: { main: 'g3', dark: 'g2', purple: 'g1', purpleDark: 'g2' },
@@ -1753,7 +1743,7 @@ PP.bushArt = function (size) {
       s += S([[106, 46], [106, 68], [120, 68], [120, 46]], c.main);
       // head
       s += '<g transform="translate(118 50) scale(1.3) translate(-118 -50)">';
-      s += S([[98, 34, 1], [98, 12, 1], [110, 24], [118, 22], [126, 6, 1], [132, 28], [142, 36], [138, 46], [126, 54], [110, 54], [100, 46]], c.main);
+      s += S([[98, 34, 1], [99, 17], [110, 24], [118, 22], [125, 12], [132, 28], [142, 36], [138, 46], [126, 54], [110, 54], [100, 46]], c.main);
       s += L([[116, 30], [126, 33], [134, 32]], { w: 2.4 });
       s += K([[118, 37], [126, 34], [133, 37], [126, 41]], c.eye, { sw: SW * .5 }) + C(128, 36.5, 1.3, '#fff');
       s += K([[136, 36], [140, 35], [140, 39]], c.eye, { sw: SW * .5 });
@@ -1805,88 +1795,651 @@ PP.bushArt = function (size) {
     gold: { main: 'g3', dark: 'g2', armor: 'g1' },
     draw: function (c) { return palkiaBody(c, false); }
   };
-  SP.palkia_origin = {
-    pal: { main: '#f1ebf8', dark: '#b9a2dc', stripe: '#ec6fa3', armor: '#8a6fc4', pearl: '#ff86b6', eye: '#c43c5a', claw: '#f4f0fa' },
-    gold: { main: 'g3', dark: 'g2', armor: 'g1' },
+  // ---- realistic-proportion species (overrides above) ----
+  // ================= 실제 비율 그림 (realistic proportions) =================
+  // CL: shape + inner markings clipped to it + outline on top
+  function CL(pts, fill, inner, o) {
+    o = o || {};
+    var d = cpath(pts, true, o.nojit), id = uid(), s = '';
+    if (GR && GR.cast && !o.noshadow) s += '<path d="' + d + '" fill="#2a1c12" opacity=".2" transform="translate(' + GR.cast + ')"/>';
+    s += '<path d="' + d + '" fill="' + gfill(fill, o) + '"' + op(o) + '/>';
+    s += '<clipPath id="' + id + 'c"><path d="' + d + '"/></clipPath><g clip-path="url(#' + id + 'c)">' + inner + '</g>';
+    return s + '<path d="' + d + '" fill="none"' + stroke(o) + '/>';
+  }
+  // flat markings (no outline, no cast shadow) — for use inside CL
+  function M(pts, fill, o) { o = o || {}; o.sw = 0; o.noshadow = 1; return S(pts, fill, o); }
+  function MK(pts, fill, o) { o = o || {}; o.sw = 0; o.noshadow = 1; return K(pts, fill, o); }
+  function oval(cx, cy, rx, ry, rotd, n) {
+    var pts = [], rot = (rotd || 0) * Math.PI / 180; n = n || 12;
+    for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2, x = Math.cos(a) * rx, y = Math.sin(a) * ry; pts.push([cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]); }
+    return pts;
+  }
+  // almond eye facing right
+  function aeye(cx, cy, w, h, iris, o) {
+    o = o || {};
+    var pts = [[cx - w, cy + h * 0.15, 1], [cx - w * 0.35, cy - h], [cx + w * 0.45, cy - h * 0.85], [cx + w, cy - h * 0.05, 1], [cx + w * 0.35, cy + h * 0.75], [cx - w * 0.4, cy + h * 0.7]];
+    var ir = o.ir || h * 0.64, ix = cx + (o.dx == null ? w * 0.18 : o.dx);
+    var inner = C(ix, cy, ir, iris) + C(ix + ir * 0.1, cy + ir * 0.05, ir * (o.pr || 0.5), o.pupil || INK) + C(ix - ir * 0.3, cy - ir * 0.38, Math.max(1, ir * 0.32), '#fff');
+    var s = '<g' + (o.tilt ? ' transform="rotate(' + o.tilt + ' ' + f(cx) + ' ' + f(cy) + ')"' : '') + '>';
+    s += CL(pts, o.white || '#fff', inner, { sw: SW * 0.55, flat: 1, noshadow: 1, nojit: 1 });
+    if (o.lid !== false) s += L([[cx - w * 1.15, cy - h * 0.1], [cx - w * 0.35, cy - h * 1.12], [cx + w * 0.5, cy - h * 0.95], [cx + w * 1.1, cy - h * 0.25]], { w: SW * (o.lidw || 0.85), nojit: 1 });
+    return s + '</g>';
+  }
+  // glossy round eye (pikachu-like)
+  function reye(cx, cy, rx, ry, col) { return CE(cx, cy, rx, ry, col || INK) + CE(cx + rx * 0.18, cy - ry * 0.32, rx * 0.5, ry * 0.4, '#fff'); }
+  // friendly rounded eye (turtle line etc.): white oval, big warm iris toward the front, bright catchlight
+  function teye(cx, cy, rx, ry, iris, o) {
+    o = o || {};
+    var ix = cx + rx * (o.look == null ? 0.22 : o.look), iy = cy + ry * 0.06, irx = rx * 0.76, iry = ry * 0.8;
+    var inner = CE(ix, iy, irx, iry, iris) + CE(ix + irx * 0.12, iy + iry * 0.1, irx * 0.5, iry * 0.5, o.pupil || '#2a1712') +
+      CE(ix - irx * 0.28, iy - iry * 0.36, Math.max(1.3, irx * 0.42), Math.max(1.3, iry * 0.36), '#fff') + C(ix + irx * 0.35, iy + iry * 0.42, Math.max(0.8, irx * 0.16), '#fff', { op: .85 });
+    var s = CL(oval(cx, cy, rx, ry, o.rot || 0, 14), '#fff', inner, { sw: SW * 0.6, flat: 1, noshadow: 1, nojit: 1 });
+    if (o.brow) s += L([[cx - rx * 1.05, cy - ry * 1.05 - o.brow * 0.3], [cx, cy - ry * 1.25], [cx + rx * 1.05, cy - ry * 1.05 + o.brow]], { w: SW * 0.75, nojit: 1 });
+    return s;
+  }
+  // paper flame (base at x,y, pointing up)
+  function pflame(x, y, sc, rot, o) {
+    o = o || {};
+    var cols = o.cols || ['#e8452c', '#ff9a2e', '#ffe066'];
+    var outer = [[0, 0], [-15, -5], [-20, -20], [-13, -30], [-17, -46], [-5, -36], [0, -60], [8, -38], [18, -48], [20, -26], [14, -6]];
+    var g = '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + (rot || 0) + ') scale(' + sc + ')"><g>';
+    var sw0 = SW; SW = SW / sc;
+    g += '<path d="M0 6 C -30 -10, -36 -54, 0 -74 C 36 -54, 30 -10, 0 6Z" fill="' + cols[1] + '" opacity=".22"/>';
+    g += K(outer, cols[0]);
+    g += '<g transform="translate(0 -3) scale(.68)">' + K(outer, cols[1], { noshadow: 1, sw: SW * 1.1 }) + '</g>';
+    g += '<g transform="translate(0 -3) scale(.38)">' + K(outer, cols[2], { sw: 0 }) + '</g>';
+    SW = sw0;
+    if (!o.still) g += '<animateTransform attributeName="transform" type="skewX" values="0;6;-5;3;0" dur="1.2s" repeatCount="indefinite"/>';
+    return g + '</g></g>';
+  }
+  function bez(p0, p1, p2, p3, t) {
+    var u = 1 - t;
+    return [u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]];
+  }
+
+  SP.pikachu = {
+    pal: { main: '#f6cf3a', dark: '#dba62a', tip: '#2b2622', cheek: '#e4503a', brown: '#8a5a2c', light: '#fbe58a' },
+    gold: { main: 'g1', dark: 'g2', brown: 'g2' },
     draw: function (c) {
-      var s = palkiaBody(c, true);
-      s += C(114, 104, 9, c.pearl, {}) + C(111, 101, 3, '#fff');
-      s += K([[160, 14], [172, 0], [170, 18]], c.stripe, { sw: SW * .8 });
+      var s = '';
+      s += CL([[88, 172], [64, 160], [74, 150], [44, 128], [56, 120], [20, 76, 1], [36, 70], [74, 108], [62, 114], [96, 140], [86, 146], [102, 158]], c.main, MK([[60, 150], [104, 136], [112, 186], [60, 186]], c.brown));
+      s += O(94, 189, 12, 6, c.dark) + O(131, 191, 15, 6.5, c.main);
+      s += CL([[92, 106], [78, 128], [72, 156], [80, 181], [106, 192], [134, 186], [146, 160], [142, 128], [130, 106]], c.main,
+        MK([[60, 134], [86, 130], [86, 137], [60, 142]], c.brown) + MK([[60, 150], [84, 148], [84, 155], [60, 159]], c.brown) + M([[110, 130], [132, 128], [138, 160], [118, 176], [104, 160]], c.light, { op: .55 }));
+      s += S([[106, 122], [99, 134], [103, 142], [114, 134]], c.dark);
+      s += CL([[88, 70], [74, 42], [56, 6, 1], [86, 28], [106, 58]], c.main, MK([[30, -10], [100, -10], [96, 26], [70, 34], [30, 30]], c.tip));
+      s += CL([[126, 56], [146, 28], [174, 2, 1], [166, 36], [150, 66]], c.main, MK([[140, -10], [210, -10], [210, 26], [168, 30], [152, 26]], c.tip));
+      s += S([[80, 88], [84, 66], [102, 53], [128, 52], [148, 61], [157, 80], [152, 100], [132, 112], [104, 113], [86, 105]], c.main);
+      s += CE(98, 64, 11, 5, '#fff', { op: .3, rot: -20 });
+      s += O(98, 96, 9, 8.5, c.cheek, { sw: SW * .7 }) + O(153, 94, 4.5, 8, c.cheek, { sw: SW * .7 });
+      s += reye(114, 80, 6, 7.2) + reye(143, 78, 4.2, 6.6);
+      s += CE(136, 89, 2.2, 1.5, INK);
+      s += L([[125, 96], [130, 99.5], [135, 96.5], [140, 99.5], [144, 96]], { w: 2 });
+      s += S([[126, 122], [141, 131], [148, 141], [140, 147], [124, 137]], c.main);
       return s;
     }
   };
 
-  function dialgaBody(c, origin) {
+  SP.raichu = {
+    pal: { main: '#ee8a2e', dark: '#cc6c1c', belly: '#fde6c0', ear: '#8a5530', earIn: '#f6cf3a', tail: '#2f2622', bolt: '#f6cf3a', cheek: '#f6cf3a', paw: '#8a5530' },
+    gold: { main: 'g1', dark: 'g2', ear: 'g2', paw: 'g2' },
+    draw: function (c) {
+      var s = '';
+      s += T('M86 176 C 50 198, 16 178, 22 140 C 28 108, 12 96, 26 72', c.tail, 4.5);
+      s += K([[30, 78], [10, 54], [25, 54], [14, 26], [48, 54], [32, 54], [42, 74]], c.bolt);
+      s += S([[84, 186], [76, 195], [104, 196], [104, 186]], c.dark);
+      s += S([[118, 186], [114, 196], [148, 197], [144, 186]], c.main) + L([[132, 196], [133, 192]], { w: 1.8 }) + L([[140, 196], [141, 192]], { w: 1.8 });
+      s += CL([[94, 100], [80, 126], [76, 158], [86, 184], [112, 192], [138, 184], [148, 156], [140, 124], [130, 100]], c.main,
+        M([[110, 120], [138, 118], [146, 160], [126, 186], [104, 176], [102, 146]], c.belly));
+      s += S([[110, 116], [100, 130], [102, 144], [112, 136], [118, 122]], c.dark) + O(104, 144, 5, 4.5, c.paw, { sw: SW * .7 });
+      s += CL([[96, 58], [74, 34], [44, 10, 1], [80, 22], [112, 48]], c.ear, M([[100, 56], [80, 36], [56, 18], [86, 26], [110, 50]], c.earIn) + MK([[30, 0], [62, 0], [62, 24], [40, 26]], c.ear));
+      s += T('M52 15 C 60 13, 64 22, 58 25 C 53 27, 51 21, 56 20', c.earIn, 2.6);
+      s += CL([[132, 46], [148, 22], [178, 0, 1], [172, 30], [154, 58]], c.ear, M([[136, 46], [152, 24], [172, 8], [166, 30], [150, 52]], c.earIn) + MK([[160, -6], [200, -6], [200, 20], [166, 22]], c.ear));
+      s += T('M171 7 C 164 8, 162 17, 167 19 C 171 20, 173 15, 169 14', c.earIn, 2.6);
+      s += S([[86, 76], [92, 56], [110, 45], [132, 45], [150, 54], [158, 72], [152, 92], [134, 104], [108, 104], [90, 94]], c.main);
+      s += S([[96, 94], [110, 102], [136, 102], [150, 92], [134, 98], [110, 98]], c.belly, { sw: 0, op: .8 });
+      s += CE(102, 58, 11, 5, '#fff', { op: .3, rot: -20 });
+      s += O(100, 86, 8, 7.5, c.cheek, { sw: SW * .7 }) + O(155, 84, 4, 7, c.cheek, { sw: SW * .7 });
+      s += reye(116, 72, 5.6, 6.8) + reye(143, 70, 4, 6.2);
+      s += CE(138, 81, 2.1, 1.5, INK);
+      s += S([[128, 87], [144, 86], [141, 93], [131, 94]], '#c84a4a', { sw: SW * .6 }) + L([[127, 87], [125, 85]], { w: 1.8 });
+      s += S([[128, 118], [144, 128], [152, 140], [144, 146], [126, 134]], c.main) + O(150, 143, 5.5, 5, c.paw, { sw: SW * .7 });
+      return s;
+    }
+  };
+
+  // ---- squirtle line ----
+  function shellBack(c, cx, cy, rx, ry) {
+    var inner = L([[cx - rx * .7, cy - ry * .4], [cx - rx * .1, cy - ry * .25], [cx + rx * .1, cy + ry * .2], [cx - rx * .35, cy + ry * .6]], { w: 2.2, op: .5 }) +
+      L([[cx - rx * .1, cy - ry * .25], [cx + rx * .3, cy - ry * .7]], { w: 2.2, op: .5 }) + L([[cx + rx * .1, cy + ry * .2], [cx + rx * .7, cy + ry * .3]], { w: 2.2, op: .5 }) +
+      M([[cx - rx * .6, cy - ry * .8], [cx - rx * .1, cy - ry * .9], [cx - rx * .4, cy - ry * .5]], '#fff', { op: .2 });
+    return O(cx + 6, cy + 2, rx + 7, ry + 7, c.shellRim, { rot: -10, n: 14 }) + CL(oval(cx, cy, rx, ry, -10, 14), c.shell, inner);
+  }
+  function plastron(c, pts, y1, y2, xm) {
+    return CL(pts, c.belly, L([[xm - 30, y1], [xm, y1 + 3], [xm + 30, y1 - 1]], { w: 2, op: .55 }) + L([[xm - 30, y2], [xm, y2 + 3], [xm + 30, y2 - 1]], { w: 2, op: .55 }) + L([[xm, y1 - 40], [xm + 2, y2 + 40]], { w: 2, op: .4 }));
+  }
+
+  SP.squirtle = {
+    pal: { main: '#86cbee', dark: '#5fa6d2', shell: '#a8683a', shellRim: '#f0e2bc', belly: '#f2d68a', iris: '#8a3a26' },
+    gold: { main: 'g1', dark: 'g2', shell: 'g2' },
+    draw: function (c) {
+      var s = '';
+      s += S([[80, 168], [54, 180], [26, 172], [16, 148], [30, 128], [54, 128], [64, 148], [52, 160], [40, 152], [42, 142], [32, 146], [32, 160], [52, 170], [76, 158]], c.main);
+      s += S([[92, 162], [88, 184], [82, 195], [106, 196], [108, 168]], c.dark);
+      s += shellBack(c, 92, 134, 30, 40);
+      s += S([[118, 162], [118, 186], [112, 196], [142, 197], [138, 168]], c.main) + L([[124, 196], [125, 192]], { w: 1.8 }) + L([[132, 196], [133, 192]], { w: 1.8 });
+      s += S([[104, 108], [96, 120], [98, 132], [110, 126]], c.dark);
+      s += plastron(c, [[108, 102], [102, 136], [108, 168], [126, 176], [142, 162], [146, 132], [138, 104], [122, 98]], 128, 152, 124);
+      s += S([[130, 112], [148, 120], [158, 132], [150, 139], [132, 130]], c.main) + L([[152, 136], [155, 132]], { w: 1.6 });
+      s += '<g transform="translate(132 92) scale(1.14) translate(-132 -92)">' + S([[98, 64], [104, 44], [122, 33], [146, 35], [162, 48], [167, 66], [160, 82], [142, 92], [118, 94], [102, 84]], c.main);
+      s += CE(114, 44, 11, 5, '#fff', { op: .3, rot: -20 });
+      s += teye(131, 59, 8, 9.5, c.iris) + teye(155, 57, 4.6, 8.6, c.iris, { look: .1 });
+      s += CE(165, 62, 1.4, 1.1, INK);
+      s += L([[136, 79], [148, 82], [160, 77], [166, 72]], { w: 2.2 }) + L([[136, 79], [133, 77]], { w: 1.8 }); s += '</g>';
+      return s;
+    }
+  };
+
+  SP.wartortle = {
+    pal: { main: '#8aa2e8', dark: '#6680c8', shell: '#94582f', shellRim: '#f0e2bc', belly: '#f2d68a', iris: '#5a2a24', fluff: '#eef0fb', fluff2: '#b9c0e6' },
+    gold: { main: 'g1', dark: 'g2', shell: 'g2' },
+    draw: function (c) {
+      var s = '';
+      s += S([[86, 160], [60, 174], [32, 168], [12, 146], [14, 118], [30, 104], [48, 110], [52, 128], [40, 134], [32, 124], [28, 136], [40, 150], [62, 152], [82, 142]], c.fluff);
+      s += L([[20, 128], [26, 150], [52, 162]], { color: c.fluff2, w: 3 }) + L([[34, 112], [46, 116]], { color: c.fluff2, w: 2.4 });
+      s += S([[94, 158], [90, 184], [84, 195], [108, 196], [110, 164]], c.dark);
+      s += shellBack(c, 94, 128, 28, 42);
+      s += S([[120, 158], [120, 186], [114, 196], [144, 197], [140, 164]], c.main) + K([[116, 196], [114, 199], [122, 197]], '#fff', { sw: 1.4 }) + K([[134, 197], [134, 200], [141, 197]], '#fff', { sw: 1.4 });
+      s += S([[106, 102], [96, 116], [98, 128], [110, 122]], c.dark);
+      s += plastron(c, [[110, 96], [104, 130], [110, 162], [128, 170], [144, 156], [148, 126], [140, 98], [124, 92]], 122, 146, 126);
+      s += S([[112, 48], [92, 40], [70, 34], [50, 20], [52, 8], [66, 4], [74, 14], [66, 20], [80, 22], [100, 28], [120, 38]], c.fluff);
+      s += L([[110, 42], [84, 30], [66, 16]], { color: c.fluff2, w: 2.4 });
+      s += S([[134, 40], [128, 22], [124, 6], [136, 0], [146, 6], [142, 16], [138, 10], [140, 22], [150, 36]], c.fluff);
+      s += L([[140, 34], [134, 14]], { color: c.fluff2, w: 2.2 });
+      s += S([[104, 60], [110, 44], [128, 36], [148, 38], [162, 50], [166, 64], [158, 78], [142, 86], [120, 86], [106, 78]], c.main);
+      s += teye(134, 58, 7, 8, c.iris, { brow: .4 }) + teye(156, 56, 4, 7.2, c.iris, { look: .1, brow: .3 });
+      s += CE(164, 60, 1.3, 1, INK);
+      s += L([[140, 74], [152, 77], [164, 70]], { w: 2.2 }) + K([[146, 76], [148, 81], [151, 76.5]], '#fff', { sw: 1.2 });
+      s += S([[130, 108], [148, 116], [158, 128], [150, 135], [132, 126]], c.main);
+      return s;
+    }
+  };
+
+  SP.blastoise = {
+    pal: { main: '#5a8bd4', dark: '#416eb2', shell: '#8c5230', shellRim: '#f0e2bc', belly: '#f2d68a', iris: '#6a3322', cannon: '#bcc5cf', cannonDark: '#7f8a99' },
+    gold: { main: 'g1', dark: 'g2', shell: 'g2', cannon: 'g3' },
+    draw: function (c) {
+      var s = '';
+      function cannon(x1, y1, x2, y2, w) {
+        var dx = x2 - x1, dy = y2 - y1, Ln = Math.sqrt(dx * dx + dy * dy), nx = -dy / Ln * w, ny = dx / Ln * w, ang = Math.atan2(dy, dx) * 180 / Math.PI;
+        return K([[x1 + nx, y1 + ny], [x2 + nx, y2 + ny], [x2 - nx, y2 - ny], [x1 - nx, y1 - ny]], c.cannon) +
+          L([[x1 - nx * .45, y1 - ny * .45], [x2 - nx * .45, y2 - ny * .45]], { color: '#fff', w: 2, op: .6 }) +
+          O(x2, y2, w * .55, w * 1.15, c.cannonDark, { rot: ang, sw: SW * .8 }) + CE(x2, y2, w * .3, w * .7, INK, { rot: ang });
+      }
+      s += K([[70, 170], [46, 184], [74, 188]], c.main);
+      // shell behind the body
+      s += O(84, 122, 46, 62, c.shellRim, { rot: -6, n: 14 }) + CL(oval(80, 122, 38, 54, -6, 14), c.shell, L([[48, 100], [74, 112], [80, 146], [58, 168]], { w: 2.4, op: .45 }) + L([[74, 112], [92, 80]], { w: 2.4, op: .45 }));
+      s += cannon(92, 74, 146, 40, 8.5);
+      s += S([[88, 166], [82, 186], [76, 197], [110, 198], [112, 170]], c.dark);
+      // bulky upright body
+      s += S([[96, 80], [80, 110], [78, 150], [92, 180], [122, 190], [154, 180], [168, 150], [164, 110], [148, 82]], c.main);
+      s += S([[126, 172], [124, 188], [118, 198], [158, 199], [154, 172]], c.main) + K([[120, 198], [118, 201], [126, 199]], '#fff', { sw: 1.4 }) + K([[144, 199], [145, 202], [152, 199]], '#fff', { sw: 1.4 });
+      s += plastron(c, [[110, 98], [102, 134], [108, 168], [130, 180], [152, 168], [158, 130], [150, 100], [130, 92]], 124, 152, 130);
+      // head
+      s += K([[120, 58], [120, 44], [132, 54]], c.main) + K([[134, 52], [140, 38], [146, 52]], c.main);
+      s += S([[114, 74], [118, 58], [134, 49], [156, 50], [170, 62], [170, 78], [154, 88], [130, 88]], c.main);
+      s += CE(130, 56, 9, 4, '#fff', { op: .3, rot: -20 });
+      s += teye(142, 66, 6.4, 7, c.iris, { brow: 2.4 }) + teye(162, 64, 3.6, 6.2, c.iris, { look: .1, brow: 1.6 });
+      s += CE(169, 70, 1.2, 1, INK);
+      s += L([[146, 81], [158, 83], [168, 78]], { w: 2.2 });
+      s += cannon(98, 110, 168, 108, 9);
+      s += S([[146, 118], [166, 128], [174, 148], [162, 155], [146, 136]], c.main) + L([[166, 153], [168, 148]], { w: 1.8 }) + L([[160, 154], [161, 149]], { w: 1.8 });
+      return s;
+    }
+  };
+
+  // ---- bulbasaur line (quadruped, 3/4 facing right) ----
+  function quadBody(c, k) {
+    // k: size factor (1 = bulbasaur). returns {back, front} drawing strings and head anchor
     var s = '';
-    s += S([[60, 132], [30, 118], [6, 100, 1], [20, 128], [10, 140, 1], [40, 146], [58, 152]], c.main);
-    s += L([[50, 130], [22, 116]], { color: c.line, w: 2.6 });
-    s += S([[60, 150], [54, 182], [76, 186], [80, 156]], c.dark) + S([[124, 150], [122, 182], [142, 186], [144, 152]], c.dark);
-    s += K([[64, 108], [52, 82], [78, 102]], c.dark) + K([[84, 100], [80, 76], [100, 98]], c.dark);
-    if (origin) s += K([[54, 116], [18, 70], [40, 76], [30, 50], [70, 100]], c.dark) + L([[56, 110], [26, 62]], { color: c.line, w: 2.4 });
-    s += S([[44, 128], [60, 104], [100, 96], [140, 104], [152, 130], [134, 156], [90, 162], [54, 152]], c.main);
-    s += L([[56, 124], [80, 112], [110, 112]], { color: c.line, w: 2.6 }) + L([[70, 146], [100, 150]], { color: c.line, w: 2.6 });
-    s += S([[66, 146], [60, 184], [88, 190], [92, 156]], c.main) + S([[128, 140], [126, 184], [154, 190], [154, 146]], c.main);
-    s += O(76, 166, 14, 6, c.steel, { sw: SW * .8 }) + O(141, 166, 14, 6, c.steel, { sw: SW * .8 });
-    s += K([[60, 186], [64, 194], [70, 186]], c.claw, { sw: SW * .7 }) + K([[72, 188], [77, 196], [82, 188]], c.claw, { sw: SW * .7 });
-    s += K([[128, 186], [132, 195], [138, 187]], c.claw, { sw: SW * .7 }) + K([[142, 188], [147, 196], [152, 189]], c.claw, { sw: SW * .7 });
-    s += S([[124, 120], [126, 84], [140, 52], [162, 54], [154, 92], [152, 128]], c.main);
-    s += L([[132, 112], [134, 86], [146, 60]], { color: c.line, w: 2.6 });
-    s += S([[126, 96], [148, 92], [158, 112], [150, 136], [130, 132], [124, 112]], c.steel);
-    s += K([[142, 100], [151, 113], [142, 126], [133, 113]], c.gem, { sw: SW * .8 }) + K([[142, 103], [146, 112], [142, 113]], '#fff', { sw: 0, op: .8 });
-    s += C(142, 113, 2.4, '#fff', { op: .9 });
-    s += K([[146, 46], [124, 22], [138, 34], [130, 10], [148, 30], [150, 12], [158, 40]], c.steel);
-    s += L([[134, 26], [146, 40]], { color: c.line, w: 2.2 });
-    s += S([[140, 50], [150, 36], [170, 34], [184, 44], [196, 56, 1], [178, 62], [154, 64]], c.main);
-    s += K([[170, 36], [176, 22], [180, 40]], c.steel, { sw: SW * .8 });
-    s += L([[156, 58], [176, 52], [192, 56]], { color: c.line, w: 2.2 });
-    s += K([[162, 46], [170, 42], [174, 46], [166, 50]], c.eye, { sw: SW * .5 }) + C(170, 45, 1.2, '#fff');
+    s += S([[64, 150], [60, 182], [56, 192], [80, 192], [82, 156]], c.dark) + S([[132, 148], [136, 182], [130, 192], [152, 192], [152, 154]], c.dark);
+    s += CL([[44, 152], [54, 124], [90, 112], [134, 116], [158, 134], [152, 164], [112, 174], [62, 172]], c.main,
+      M(oval(74, 150, 8, 5, 10, 8), c.spot) + M(oval(118, 162, 9, 5, -6, 8), c.spot) + M(oval(98, 134, 6, 4, 0, 8), c.spot) + M([[60, 166], [150, 160], [150, 180], [60, 180]], c.dark, { op: .35 }));
     return s;
   }
+  function quadLegs(c) {
+    var s = S([[72, 156], [70, 184], [64, 195], [94, 195], [96, 160]], c.main) + S([[132, 152], [140, 184], [134, 195], [164, 195], [160, 156]], c.main);
+    s += K([[66, 195], [64, 199], [72, 196]], '#fff', { sw: 1.3 }) + K([[78, 195], [78, 199], [85, 196]], '#fff', { sw: 1.3 });
+    s += K([[138, 195], [137, 199], [145, 196]], '#fff', { sw: 1.3 }) + K([[151, 195], [152, 199], [158, 196]], '#fff', { sw: 1.3 });
+    return s;
+  }
+  function quadHead(c, cx, cy, sc, mood) {
+    var s = '<g transform="translate(' + cx + ' ' + cy + ') scale(' + sc + ') translate(-150 -100)">';
+    s += K([[128, 82], [124, 60], [142, 74]], c.main) + K([[154, 72], [166, 54], [170, 78]], c.main);
+    s += K([[129, 79], [126, 65], [137, 75]], c.dark, { sw: 0 }) + K([[158, 72], [165, 60], [167, 76]], c.dark, { sw: 0 });
+    s += CL([[114, 104], [120, 84], [140, 72], [166, 72], [184, 84], [192, 102], [184, 118], [162, 126], [134, 124], [118, 116]], c.main,
+      M(oval(134, 82, 6, 3.5, -10, 8), c.spot) + M(oval(160, 78, 4, 3, 0, 8), c.spot) + M(oval(124, 102, 3.5, 5, 0, 8), c.spot));
+    s += CE(136, 80, 9, 3.5, '#fff', { op: .3, rot: -15 });
+    s += teye(148, 94, 8.5, 9.5, c.iris, { brow: mood || 0, pupil: '#3a1410' }) + teye(174, 92, 4.6, 8.4, c.iris, { look: .1, brow: (mood || 0) * .7, pupil: '#3a1410' });
+    s += CE(188, 102, 1.3, 1, INK);
+    s += L([[160, 114], [172, 116], [186, 110]], { w: 2.2 });
+    return s + '</g>';
+  }
+
+  SP.bulbasaur = {
+    pal: { main: '#7fd0b4', dark: '#5aaa92', spot: '#3f8a74', bulb: '#6cbc58', bulbDark: '#3f8f3e', bulbLight: '#9ed672', iris: '#c8402e' },
+    gold: { main: 'g1', dark: 'g2', spot: 'g2' },
+    draw: function (c) {
+      var s = quadBody(c);
+      s += S([[42, 132], [44, 104], [62, 80], [88, 70], [114, 78], [128, 102], [124, 128], [96, 140], [62, 142]], c.bulbDark);
+      s += CL([[48, 128], [50, 100], [66, 80], [84, 70], [88, 60, 1], [94, 70], [112, 78], [122, 100], [118, 124], [92, 134], [62, 136]], c.bulb,
+        M([[60, 96], [74, 78], [88, 66], [84, 100], [70, 124], [56, 118]], c.bulbLight, { op: .8 }) + L([[88, 64], [72, 96], [70, 134]], { w: 2, op: .5 }) + L([[88, 64], [104, 96], [104, 134]], { w: 2, op: .45 }) + L([[88, 64], [88, 136]], { w: 1.6, op: .3 }));
+      s += quadLegs(c);
+      s += quadHead(c, 144, 104, 1.22);
+      return s;
+    }
+  };
+
+  SP.ivysaur = {
+    pal: { main: '#6cbcb0', dark: '#4f9a90', spot: '#3d7a72', leaf: '#58aa48', leafDark: '#3a8638', bud: '#ee8cae', budDark: '#c9607f', iris: '#c8402e' },
+    gold: { main: 'g1', dark: 'g2', spot: 'g2', bud: 'g1' },
+    draw: function (c) {
+      var s = quadBody(c);
+      s += S([[88, 122], [62, 108], [22, 104], [2, 118], [30, 132], [68, 134]], c.leafDark) + S([[94, 120], [124, 104], [162, 100], [184, 112], [158, 126], [108, 132]], c.leafDark);
+      s += L([[86, 122], [10, 116]], { w: 1.8, op: .5 }) + L([[96, 122], [176, 108]], { w: 1.8, op: .5 });
+      s += S([[80, 116], [56, 96], [30, 74], [26, 60], [46, 62], [72, 82], [90, 110]], c.leaf) + S([[94, 114], [104, 86], [124, 62], [140, 58], [138, 76], [116, 100], [100, 118]], c.leaf);
+      s += L([[84, 112], [32, 64]], { w: 1.8, op: .5 }) + L([[96, 114], [136, 62]], { w: 1.8, op: .5 });
+      s += CL([[66, 118], [62, 92], [72, 68], [88, 48, 1], [104, 68], [114, 92], [110, 118]], c.bud, M([[88, 48], [104, 68], [114, 92], [110, 118], [92, 118]], c.budDark, { op: .5 }) + L([[88, 50], [84, 118]], { w: 1.6, op: .4 }));
+      s += S([[60, 116], [68, 98], [86, 110], [104, 98], [116, 114], [88, 126]], c.leafDark, { sw: SW * .8 });
+      s += quadLegs(c);
+      s += quadHead(c, 146, 104, 1.12, 1.6);
+      return s;
+    }
+  };
+
+  SP.venusaur = {
+    pal: { main: '#6cbcb0', dark: '#4f9a90', spot: '#3d7a72', leaf: '#4c9c44', leafDark: '#347834', petal: '#f07a8a', petalDark: '#c85468', dot: '#fff5f0', trunk: '#9a6a3e', iris: '#c8402e' },
+    gold: { main: 'g1', dark: 'g2', petal: 'g1', leaf: 'g2' },
+    draw: function (c) {
+      var s = '<g transform="translate(100 197) scale(1.06) translate(-100 -192)">' + quadBody(c);
+      s += S([[92, 120], [56, 100], [14, 100], [-2, 120], [26, 138], [72, 140]], c.leafDark) + S([[102, 118], [140, 100], [184, 102], [200, 122], [170, 138], [112, 136]], c.leafDark);
+      s += L([[90, 124], [6, 116]], { w: 1.8, op: .45 }) + L([[104, 122], [190, 114]], { w: 1.8, op: .45 }) + L([[50, 110], [44, 124]], { w: 1.4, op: .35 }) + L([[150, 108], [156, 124]], { w: 1.4, op: .35 });
+      s += K([[88, 118], [90, 96], [104, 96], [106, 120]], c.trunk) + L([[90, 106], [104, 104]], { w: 1.6, op: .5 });
+      var cx = 96, cy = 70;
+      function petal(a, len, wd, col) {
+        var ca = Math.cos(a), sa = Math.sin(a), p = function (u, v) { return [cx + ca * u - sa * v, cy + sa * u * .62 + ca * v * .62]; };
+        return CL([p(4, 0), p(len * .4, -wd), p(len, -wd * .5), p(len * 1.08, 0, 1), p(len, wd * .5), p(len * .4, wd)], col,
+          C(p(len * .72, 0)[0], p(len * .72, 0)[1], 3.2, c.dot) + C(p(len * .5, wd * .45)[0], p(len * .5, wd * .45)[1], 2.2, c.dot) + M([p(len * .3, -wd * .2), p(len, -wd * .3), p(len, wd * .1), p(len * .3, wd * .2)], c.petalDark, { op: .35 }));
+      }
+      s += petal(-2.3, 62, 22, c.petal) + petal(-0.85, 64, 22, c.petal) + petal(-1.57, 50, 20, c.petalDark);
+      s += petal(2.75, 70, 24, c.petal) + petal(0.4, 72, 24, c.petal);
+      s += O(cx, cy - 2, 11, 7, '#f6d36a');
+      s += quadLegs(c);
+      s += quadHead(c, 150, 114, .98, 3) + '</g>';
+      return s;
+    }
+  };
+
+  SP.mew = {
+    pal: { main: '#f7b6d0', dark: '#e891b4', iris: '#3a86e8', light: '#ffe2ee' },
+    gold: { main: 'g1', dark: 'g2' },
+    draw: function (c) {
+      var s = '';
+      s += T('M100 146 C 66 176, 22 166, 20 128 C 18 94, 50 88, 52 62 C 54 40, 36 30, 28 38', c.main, 4.5);
+      s += O(29, 37, 9, 6.5, c.main, { rot: -30 });
+      s += S([[104, 150], [96, 170], [90, 184, 1], [104, 180], [112, 158]], c.dark);
+      s += S([[100, 118], [92, 136], [98, 156], [112, 164], [126, 156], [128, 134], [120, 116]], c.main);
+      s += CE(110, 142, 7, 10, c.light, { op: .55 });
+      s += S([[114, 154], [116, 176], [128, 190, 1], [132, 174], [124, 152]], c.main);
+      s += S([[104, 126], [94, 134], [92, 142], [102, 138]], c.dark);
+      s += S([[120, 126], [134, 132], [140, 128], [126, 120]], c.main);
+      s += K([[94, 62], [86, 26], [116, 50]], c.main) + K([[96, 54], [91, 34], [108, 50]], c.dark, { sw: 0 });
+      s += K([[138, 50], [160, 22], [158, 64]], c.main) + K([[143, 49], [157, 30], [155, 58]], c.dark, { sw: 0 });
+      s += S([[86, 84], [90, 62], [106, 50], [128, 48], [148, 56], [160, 74], [158, 96], [144, 110], [120, 114], [98, 106]], c.main);
+      s += CE(104, 60, 11, 5, '#fff', { op: .35, rot: -25 });
+      s += teye(122, 80, 8.5, 11, c.iris, { look: .2, pupil: '#173c80' }) + teye(148, 78, 5, 10, c.iris, { look: .1, pupil: '#173c80' });
+      s += L([[136, 100], [142, 102], [148, 99]], { w: 2 });
+      return s;
+    }
+  };
+
+
+  function claws3(x, y, dir, sz) {
+    sz = sz || 1; var s = '';
+    for (var i = 0; i < 3; i++) { var cx = x + i * 6 * sz * dir; s += K([[cx - 2 * sz, y], [cx + 1.5 * sz * dir, y + 4.5 * sz], [cx + 3 * sz * dir, y]], '#fff', { sw: 1.2 }); }
+    return s;
+  }
+  SP.charmander = {
+    pal: { main: '#f4924a', dark: '#d8743a', belly: '#f9e2a0', iris: '#2a8a96' },
+    gold: { main: 'g1', dark: 'g2' },
+    draw: function (c) {
+      var s = '';
+      s += S([[98, 172], [70, 182], [44, 178], [30, 160], [32, 136], [42, 134], [46, 154], [62, 166], [92, 156]], c.main);
+      s += pflame(37, 140, .72, 4);
+      s += S([[96, 166], [90, 186], [86, 195], [114, 196], [114, 172]], c.dark) + claws3(88, 195, 1, .9);
+      s += S([[96, 118], [78, 126], [68, 136], [74, 142], [98, 134]], c.dark) + K([[68, 136], [62, 134], [66, 140]], '#fff', { sw: 1.2 }) + K([[70, 141], [65, 145], [72, 144]], '#fff', { sw: 1.2 });
+      s += CL([[104, 92], [88, 116], [82, 150], [90, 178], [118, 190], [144, 180], [154, 150], [148, 116], [134, 94]], c.main,
+        M(oval(124, 150, 21, 31, -6, 12), c.belly));
+      s += S([[124, 170], [126, 186], [120, 196], [150, 197], [144, 170]], c.main) + claws3(124, 196, 1, .95);
+      s += S([[92, 64], [98, 40], [120, 26], [148, 27], [167, 42], [173, 62], [166, 82], [146, 94], [118, 96], [100, 86]], c.main);
+      s += CE(114, 38, 12, 5, '#fff', { op: .3, rot: -20 });
+      s += teye(134, 56, 8.5, 11, c.iris, { look: .25 }) + teye(159, 54, 4.8, 10, c.iris, { look: .12 });
+      s += CE(170, 62, 1.3, 1, INK);
+      s += S([[146, 77], [166, 74], [161, 82], [151, 83]], '#b8463a', { sw: SW * .6 }) + CE(156, 80, 3.6, 1.6, '#ff9aa6');
+      s += S([[136, 118], [156, 124], [168, 130], [160, 138], [136, 132]], c.main) + K([[166, 128], [172, 126], [168, 131]], '#fff', { sw: 1.2 }) + K([[167, 133], [173, 134], [166, 136]], '#fff', { sw: 1.2 });
+      return s;
+    }
+  };
+
+  SP.charmeleon = {
+    pal: { main: '#e0533a', dark: '#bb402c', belly: '#f5d690', iris: '#2a7a8a' },
+    gold: { main: 'g1', dark: 'g2' },
+    draw: function (c) {
+      var s = '';
+      s += S([[96, 160], [66, 176], [38, 178], [20, 162], [24, 148], [36, 150], [40, 162], [62, 162], [90, 146]], c.main);
+      s += pflame(26, 150, .9, -8);
+      s += S([[94, 156], [86, 180], [82, 195], [110, 196], [110, 162]], c.dark) + claws3(84, 195, 1, .9);
+      s += S([[100, 100], [84, 112], [76, 124], [84, 128], [104, 116]], c.dark) + K([[76, 122], [70, 126], [78, 128]], '#fff', { sw: 1.2 }) + K([[78, 127], [74, 133], [82, 130]], '#fff', { sw: 1.2 });
+      s += CL([[106, 78], [90, 104], [86, 140], [96, 166], [122, 176], [142, 164], [148, 130], [138, 94], [126, 76]], c.main,
+        M([[112, 90], [134, 88], [142, 128], [130, 168], [106, 162], [100, 124]], c.belly));
+      s += S([[120, 156], [126, 180], [118, 196], [150, 197], [142, 158]], c.main) + claws3(120, 196, 1, 1);
+      s += K([[112, 46], [80, 26], [96, 46], [108, 56]], c.main);
+      s += S([[102, 60], [110, 38], [132, 28], [156, 30], [172, 40], [181, 55], [173, 68], [150, 74], [124, 76], [108, 72]], c.main);
+      s += CE(124, 36, 11, 4, '#fff', { op: .28, rot: -12 });
+      s += teye(144, 50, 6.5, 7, c.iris, { look: .3, brow: 3 }) + teye(166, 48, 3.6, 6, c.iris, { look: .15, brow: 2 });
+      s += CE(176, 52, 1.2, 1, INK);
+      s += L([[150, 66], [164, 68], [175, 63]], { w: 2.2 }) + K([[158, 67], [160, 72], [163, 67.5]], '#fff', { sw: 1.1 });
+      s += S([[130, 100], [150, 110], [164, 118], [158, 126], [132, 116]], c.main) + K([[162, 116], [170, 114], [165, 120]], '#fff', { sw: 1.2 }) + K([[164, 121], [171, 123], [163, 125]], '#fff', { sw: 1.2 });
+      return s;
+    }
+  };
+
+  SP.charizard = {
+    pal: { main: '#f08a3c', dark: '#cf6a2c', belly: '#f8dc94', wing: '#2f8a9a', iris: '#2d4f8a' },
+    gold: { main: 'g1', dark: 'g2', wing: 'g2' },
+    draw: function (c) {
+      var s = '';
+      s += CL([[100, 94], [70, 54], [34, 12, 1], [30, 50], [6, 58, 1], [28, 82], [12, 104, 1], [52, 102], [88, 120]], c.main,
+        M([[94, 96], [66, 58], [38, 20], [36, 54], [14, 60], [32, 82], [20, 100], [54, 98], [88, 114]], c.wing) +
+        L([[96, 98], [36, 18]], { w: 2.4 }) + L([[92, 104], [10, 60]], { w: 2.2, op: .7 }) + L([[90, 110], [16, 102]], { w: 2.2, op: .7 }));
+      s += S([[90, 156], [60, 172], [30, 178], [14, 168], [20, 160], [36, 166], [58, 160], [84, 140]], c.main);
+      s += pflame(17, 164, .9, -30);
+      s += CL([[126, 100], [154, 78], [186, 52, 1], [180, 80], [199, 94, 1], [174, 104], [192, 128, 1], [154, 120], [132, 124]], c.main,
+        M([[134, 102], [156, 84], [180, 62], [174, 84], [190, 96], [168, 104], [182, 122], [152, 116], [134, 120]], c.wing) +
+        L([[130, 104], [184, 56]], { w: 2.4 }) + L([[134, 108], [196, 96]], { w: 2.2, op: .7 }) + L([[134, 116], [188, 126]], { w: 2.2, op: .7 }));
+      s += S([[90, 150], [78, 178], [72, 196], [108, 197], [110, 158]], c.dark) + claws3(74, 196, 1, 1);
+      s += CL([[102, 86], [84, 112], [80, 148], [94, 174], [124, 182], [150, 170], [156, 136], [148, 100], [134, 86]], c.main,
+        M(oval(124, 140, 22, 36, -6, 12), c.belly) + L([[104, 124], [144, 122]], { w: 1.4, op: .35 }) + L([[104, 146], [146, 144]], { w: 1.4, op: .35 }));
+      s += S([[118, 150], [126, 182], [116, 197], [156, 198], [148, 154]], c.main) + claws3(118, 197, 1, 1.05);
+      s += CL([[110, 98], [110, 74], [120, 54], [148, 54], [142, 78], [140, 100]], c.main, M([[130, 62], [148, 56], [140, 82], [136, 102], [124, 102]], c.belly));
+      s += '<g transform="translate(150 50) scale(1.15) translate(-150 -38)">';
+      s += K([[132, 30], [104, 10], [126, 22]], c.belly) + K([[142, 24], [128, 0], [150, 18]], c.belly);
+      s += S([[120, 42], [130, 24], [154, 16], [176, 22], [194, 36, 1], [180, 48], [156, 54], [132, 52]], c.main);
+      s += CE(146, 24, 10, 3.5, '#fff', { op: .3, rot: -10 });
+      s += teye(156, 34, 5.4, 5.8, c.iris, { look: .3, brow: 2.4 }) + teye(174, 32, 2.8, 4.8, c.iris, { look: .2, brow: 1.6 });
+      s += CE(190, 38, 1.2, 1, INK);
+      s += L([[162, 47], [178, 47], [192, 41]], { w: 2.1 }) + '</g>';
+      s += S([[132, 112], [152, 122], [164, 134], [156, 140], [132, 128]], c.main) + K([[162, 132], [170, 130], [165, 136]], '#fff', { sw: 1.2 }) + K([[162, 137], [168, 142], [160, 141]], '#fff', { sw: 1.2 });
+      return s;
+    }
+  };
+
+  // ---- glow helper for primal markings: soft halo + bright paper strip ----
+  function glowLine(pts, col, w, o) {
+    o = o || {};
+    var d = cpath(pts, false, true);
+    return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (w * 3.2) + '" stroke-linecap="round" stroke-linejoin="round" opacity=".28">' + (o.still ? '' : '<animate attributeName="opacity" values=".18;.42;.18" dur="2.4s" repeatCount="indefinite"/>') + '</path>' +
+      '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + (w + 2.4) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + (w * .35) + '" stroke-linecap="round" opacity=".7"/>';
+  }
+
+  // ---- rayquaza: serpentine coil built from a tapered tube ----
+  function serpent(segs, w0, w1, n) {
+    var pts = [], i, k, L0 = [], R0 = [];
+    for (k = 0; k < segs.length; k++) for (i = (k ? 1 : 0); i <= n; i++) pts.push(bez(segs[k][0], segs[k][1], segs[k][2], segs[k][3], i / n));
+    var N = pts.length;
+    for (i = 0; i < N; i++) {
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1;
+      var t = i / (N - 1), w = w0 + (w1 - w0) * Math.pow(t, 0.6);
+      L0.push([pts[i][0] - dy / l * w, pts[i][1] + dx / l * w]); R0.push([pts[i][0] + dy / l * w, pts[i][1] - dx / l * w]);
+    }
+    return { pts: pts, L: L0, R: R0, outline: L0.concat(R0.reverse()) };
+  }
+  SP.rayquaza = {
+    pal: { main: '#2f8f4e', dark: '#1f6a3a', yellow: '#f2cf3a', red: '#d94a3a', fin: '#3aa25a', iris: '#f2cf3a' },
+    gold: { main: 'g2', dark: 'g2', fin: 'g1' },
+    draw: function (c) {
+      var s = '<g transform="translate(0 8) scale(.96)">';
+      var segs = [[[14, 186], [60, 200], [150, 198], [170, 160]], [[170, 160], [188, 124], [150, 102], [112, 116]], [[112, 116], [70, 132], [36, 112], [48, 80]], [[48, 80], [58, 54], [96, 46], [124, 52]]];
+      var B = serpent(segs, 4, 19, 14), P = B.pts, N = P.length, i;
+      // fins along the outer side
+      function fin(idx, len, side) {
+        var p = P[idx], q = P[Math.min(N - 1, idx + 2)], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.sqrt(dx * dx + dy * dy) || 1, nx = dy / l * side, ny = -dx / l * side;
+        var bw = 7 + idx / N * 6, base1 = [p[0] - dx / l * bw, p[1] - dy / l * bw], base2 = [p[0] + dx / l * bw, p[1] + dy / l * bw];
+        var tip = [p[0] + nx * len - dx / l * len * .5, p[1] + ny * len - dy / l * len * .5];
+        return CL([base1, [tip[0], tip[1], 1], base2], c.fin, MK([tip, [lerp(tip, base1, .3)[0], lerp(tip, base1, .3)[1]], [lerp(tip, base2, .3)[0], lerp(tip, base2, .3)[1]]], c.yellow));
+      }
+      s += fin(10, 30, -1) + fin(21, 42, -1) + fin(32, 50, -1) + fin(44, 54, -1) + fin(50, 40, 1);
+      // tail fin
+      s += K([[8, 180], [0, 160], [20, 182], [2, 200]], c.fin);
+      var inner = '';
+      for (i = 4; i < N - 2; i += 4) {
+        var a = P[i - 1], b = P[i + 1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, t = i / (N - 1), w = 3 + 12 * Math.pow(t, 0.6);
+        inner += '<g transform="translate(' + f(P[i][0]) + ' ' + f(P[i][1]) + ') rotate(' + f(ang) + ')">' + CE(0, w * .1, w * .32, w * .9, c.yellow, { sw: 1.4 }) + CE(0, w * .1, w * .12, w * .45, c.dark) + '</g>';
+      }
+      var back = [];
+      for (i = 0; i < N; i++) back.push(lerp(B.L[i], P[i], .35));
+      inner += L(back, { color: c.dark, w: 4, op: .55, nojit: 1 });
+      s += CL(B.outline.map(function (p) { return [p[0], p[1]]; }), c.main, inner, { nojit: 1 });
+      // head: long horns streaming back, jaw, mouth markings
+      s += '<g transform="translate(124 54) scale(1.2) translate(-130 -50)">';
+      s += T('M128 38 C 110 16, 86 4, 58 8', c.main, 6) + K([[60, 2], [44, 8], [60, 14]], c.yellow, { sw: SW * .7 });
+      s += T('M134 46 C 114 34, 96 24, 74 26', c.dark, 4.5) + K([[76, 21], [62, 26], [76, 31]], c.yellow, { sw: SW * .7 });
+      s += K([[136, 34], [124, 18], [142, 28]], c.fin);
+      s += CL([[114, 56], [120, 36], [146, 26], [172, 28], [198, 38, 1], [182, 47], [196, 57, 1], [168, 66], [140, 68], [120, 64]], c.main,
+        L([[150, 50], [168, 48], [194, 47]], { color: c.yellow, w: 3, nojit: 1 }) + L([[146, 58], [170, 58]], { color: c.red, w: 2.4, nojit: 1 }) +
+        M([[130, 36], [146, 32], [138, 42]], c.yellow, { op: .9 }));
+      s += aeye(156, 41, 5.5, 3.6, c.iris, { tilt: 8, ir: 2.8, pr: .55, lidw: 1.1 });
+      s += CE(190, 43, 1.1, .9, INK);
+      s += K([[136, 60], [128, 74], [142, 64]], c.fin) + K([[146, 62], [144, 76], [154, 64]], c.fin) + '</g></g>';
+      return s;
+    }
+  };
+
+  // ---- kyogre ----
+  function kyogreBody(c, primal) {
+    var s = '';
+    function mk(pts, w) { return primal ? glowLine(pts, c.mark, w * .8) : L(pts, { color: c.mark, w: w }); }
+    // far (upper) pectoral fin sweeping back
+    s += CL(primal ? [[118, 84], [96, 58], [66, 36], [30, 24], [44, 36], [22, 40], [52, 52], [36, 60], [70, 70], [92, 92]] : [[116, 84], [94, 58], [64, 38], [30, 28], [48, 44], [72, 66], [90, 90]], c.dark,
+      M([[20, 20], [66, 34], [62, 44], [30, 34]], c.fin) + mk([[108, 80], [80, 58], [52, 42]], 3));
+    // tail flukes
+    s += CL([[40, 106], [14, 88], [2, 94], [18, 112], [4, 130], [14, 136], [42, 122]], c.dark, M([[0, 84], [16, 90], [12, 100]], c.fin) + M([[0, 140], [16, 132], [14, 124]], c.fin));
+    // small rear fin
+    s += S([[74, 128], [60, 148], [46, 154], [54, 140], [62, 126]], c.dark);
+    // body
+    var inner = M([[118, 140], [150, 136], [184, 124], [200, 112], [200, 160], [118, 160]], c.belly) +
+      mk([[52, 100], [84, 92], [104, 100], [130, 90]], 3.6) + mk([[62, 120], [92, 126], [120, 118], [140, 124]], 3.4) +
+      mk([[148, 90], [162, 86], [176, 92]], 3.2) + mk([[150, 106], [164, 108], [178, 102]], 3);
+    if (!primal) inner += C(160, 130, 2.6, '#fff', { sw: 1 }) + C(170, 128, 2.2, '#fff', { sw: 1 });
+    s += CL([[30, 110], [56, 90], [104, 78], [148, 80], [176, 88], [194, 104], [192, 124], [168, 138], [118, 144], [68, 136], [38, 122]], c.main, inner);
+    s += CE(92, 86, 22, 4, '#fff', { op: .22, rot: -4 });
+    s += aeye(164, 97, 5.6, 4, c.iris, { tilt: 4, ir: 2.8, lidw: 1, pupil: '#1a2240' });
+    s += L([[150, 128], [174, 124], [192, 112]], { w: 2.2 });
+    // near (lower) pectoral fin sweeping back-down
+    s += CL(primal ? [[126, 128], [104, 156], [72, 178], [34, 192], [50, 178], [26, 176], [58, 164], [46, 156], [82, 148], [100, 126]] : [[126, 128], [104, 156], [74, 176], [36, 188], [54, 172], [80, 150], [98, 126]], c.main,
+      M([[20, 196], [60, 172], [70, 182], [30, 200]], c.fin) + mk([[116, 134], [90, 158], [58, 176]], 3));
+    return s;
+  }
+  SP.kyogre = {
+    pal: { main: '#2f63c4', dark: '#244c9c', belly: '#f2f0ea', fin: '#f4f2ec', mark: '#e0483c', iris: '#f6d64a' },
+    gold: { main: 'g2', dark: 'g2' },
+    draw: function (c) { return kyogreBody(c, false); }
+  };
+  SP.kyogre_primal = {
+    pal: { main: '#3346a8', dark: '#28307e', belly: '#d8e4f6', fin: '#c8f4ff', mark: '#6ff0ff', iris: '#ffffff' },
+    gold: { main: 'g2', dark: 'g2', fin: 'g3' },
+    draw: function (c) {
+      var s = kyogreBody(c, true);
+      s += '<g opacity=".9">' + sparkleShape(110, 40, 6, '#c8f4ff', { sw: 1.6 }) + sparkleShape(186, 160, 5, '#c8f4ff', { sw: 1.4 }) + '</g>';
+      return s;
+    }
+  };
+
+  // ---- groudon: hunched kaiju, head low and forward ----
+  function groudonBody(c, primal) {
+    var s = '';
+    function mk(pts, w) { return primal ? glowLine(pts, c.mark, w * .8) : L(pts, { color: c.mark, w: w }); }
+    // tail with spikes
+    s += K([[58, 122], [50, 104], [68, 120]], c.spike) + K([[38, 130], [26, 114], [46, 128]], c.spike) + K([[20, 140], [6, 128], [26, 138]], c.spike);
+    s += CL([[86, 118], [52, 124], [18, 138], [0, 154], [26, 154], [62, 148], [96, 146]], c.main, mk([[70, 136], [42, 140], [18, 148]], 3) + M([[0, 150], [40, 146], [30, 160], [0, 160]], c.plate));
+    // far legs
+    s += S([[88, 140], [80, 168], [74, 190], [108, 190], [108, 150]], c.dark) + K([[76, 190], [72, 195], [82, 191]], c.claw, { sw: 1.4 }) + K([[88, 191], [88, 196], [95, 191]], c.claw, { sw: 1.4 });
+    // back spikes
+    s += K([[86, 86], [70, 66], [96, 78]], c.spike) + K([[104, 74], [94, 50], [116, 68]], c.spike) + K([[124, 68], [122, 44], [136, 66]], c.spike) + K([[76, 104], [56, 92], [80, 116]], c.spike);
+    if (primal) s += K([[144, 70], [148, 50], [154, 74]], c.spike) + K([[66, 120], [44, 112], [70, 128]], c.spike);
+    // body
+    s += CL([[68, 112], [80, 84], [112, 68], [148, 72], [168, 92], [168, 124], [152, 150], [112, 158], [78, 146]], c.main,
+      mk([[84, 96], [100, 108], [96, 128], [84, 140]], 4) + mk([[112, 80], [124, 96], [114, 110]], 3.4) + mk([[104, 140], [126, 132], [140, 146]], 3.4) +
+      M([[130, 112], [166, 110], [166, 150], [130, 156]], c.belly, { op: .45 }));
+    // shoulder plate
+    s += CL([[124, 78], [150, 70], [170, 84], [166, 102], [138, 104], [124, 94]], c.plate, mk([[134, 86], [154, 82], [160, 94]], 2.6));
+    // near hind leg (big thigh) with knee plate
+    s += CL([[110, 130], [146, 126], [162, 152], [158, 178], [166, 190], [118, 190], [126, 170], [112, 152]], c.main,
+      M([[136, 140], [160, 146], [164, 164], [146, 168]], c.plate) + mk([[140, 150], [154, 160]], 2.4));
+    s += K([[120, 190], [116, 196], [128, 191]], c.claw, { sw: 1.4 }) + K([[136, 191], [136, 197], [144, 191]], c.claw, { sw: 1.4 }) + K([[152, 191], [156, 197], [160, 190]], c.claw, { sw: 1.4 });
+    // head (low, forward)
+    s += CL([[150, 92], [158, 76], [178, 70], [194, 78], [199, 96], [190, 108], [168, 108], [154, 104]], c.main,
+      M([[158, 74], [184, 70], [194, 80], [176, 84], [160, 86]], c.plate) + mk([[166, 88], [176, 92]], 2.2) + M([[170, 100], [200, 94], [200, 112], [170, 112]], c.belly, { op: .55 }));
+    s += aeye(182, 88, 4.6, 3, c.iris, { tilt: 12, ir: 2.2, lidw: 1.3, pupil: '#2a1208' });
+    s += L([[174, 104], [186, 103], [197, 98]], { w: 2 }) + K([[182, 103], [184, 107], [186, 103]], '#fff', { sw: 1 });
+    // near arm with plated forearm and big claws
+    s += CL([[140, 100], [164, 108], [180, 130], [174, 146], [158, 136], [144, 120]], c.main, M([[160, 116], [182, 128], [176, 146], [160, 134]], c.plate) + mk([[164, 124], [172, 134]], 2.2));
+    s += K([[166, 144], [170, 156], [174, 144]], c.claw, { sw: 1.4 }) + K([[174, 144], [182, 154], [182, 140]], c.claw, { sw: 1.4 }) + K([[180, 136], [192, 142], [184, 130]], c.claw, { sw: 1.4 });
+    return s;
+  }
+  SP.groudon = {
+    pal: { main: '#d8453a', dark: '#a83228', belly: '#f0b89a', plate: '#e2ddd4', spike: '#c23a30', claw: '#f2ede4', mark: '#35302e', iris: '#f6d64a' },
+    gold: { main: 'g1', dark: 'g2', plate: 'g3' },
+    draw: function (c) { return groudonBody(c, false); }
+  };
+  SP.groudon_primal = {
+    pal: { main: '#c22c24', dark: '#8c1e1a', belly: '#e8987a', plate: '#3a3234', spike: '#2e2628', claw: '#f2ede4', mark: '#ffd23a', iris: '#ffffff' },
+    gold: { main: 'g1', dark: 'g2', plate: 'g2' },
+    draw: function (c) {
+      var s = groudonBody(c, true);
+      s += '<g opacity=".9">' + sparkleShape(30, 110, 5, '#ffe28a', { sw: 1.4 }) + sparkleShape(176, 20, 6, '#ffe28a', { sw: 1.6 }) + '</g>';
+      return s;
+    }
+  };
+
+  // ---- dialga: tall steel sauropod ----
   SP.dialga = {
-    pal: { main: '#3f60a0', dark: '#2a4372', steel: '#bcc8d8', line: '#73dcff', gem: '#a8ecff', claw: '#dde2ea', eye: '#e04040' },
-    gold: { main: 'g2', dark: 'g2', steel: 'g1' },
-    draw: function (c) { return dialgaBody(c, false); }
+    pal: { main: '#3f60a0', dark: '#2a4372', steel: '#bcc8d8', fin: '#8fb0e0', line: '#73dcff', gem: '#a8ecff', claw: '#dde2ea', eye: '#e04040' },
+    gold: { main: 'g2', dark: 'g2', steel: 'g1', fin: 'g3' },
+    draw: function (c) {
+      var s = '';
+      s += CL([[64, 118], [30, 104], [2, 98], [22, 116], [6, 130], [40, 134], [68, 138]], c.main, L([[56, 120], [18, 110]], { color: c.line, w: 2.4 }));
+      s += K([[68, 108], [50, 62], [86, 98]], c.fin) + K([[86, 98], [78, 46], [104, 92]], c.fin) + K([[104, 92], [104, 50], [120, 90]], c.fin);
+      s += L([[70, 102], [56, 70]], { color: c.line, w: 2 }) + L([[88, 94], [82, 58]], { color: c.line, w: 2 }) + L([[106, 88], [106, 60]], { color: c.line, w: 2 });
+      s += S([[70, 130], [64, 170], [58, 192], [84, 192], [88, 136]], c.dark) + S([[130, 128], [136, 170], [132, 192], [154, 192], [152, 132]], c.dark);
+      s += CL([[54, 124], [66, 100], [104, 88], [140, 94], [158, 114], [150, 140], [104, 148], [66, 144]], c.main,
+        L([[64, 112], [90, 102], [120, 104]], { color: c.line, w: 2.6 }) + L([[76, 134], [112, 138]], { color: c.line, w: 2.6 }));
+      s += CL([[78, 132], [98, 130], [100, 166], [96, 194], [66, 194], [74, 168]], c.main, M([[60, 160], [110, 156], [110, 166], [60, 172]], c.steel));
+      s += K([[66, 194], [64, 199], [72, 195]], c.claw, { sw: 1.3 }) + K([[78, 195], [78, 200], [85, 195]], c.claw, { sw: 1.3 });
+      s += CL([[134, 124], [158, 126], [162, 164], [160, 194], [130, 194], [138, 164]], c.main, M([[120, 158], [170, 154], [170, 164], [120, 170]], c.steel));
+      s += K([[130, 194], [128, 199], [136, 195]], c.claw, { sw: 1.3 }) + K([[144, 195], [144, 200], [151, 195]], c.claw, { sw: 1.3 }) + K([[156, 194], [160, 199], [162, 193]], c.claw, { sw: 1.3 });
+      s += K([[132, 76], [114, 66], [134, 66]], c.steel) + K([[138, 60], [122, 48], [142, 50]], c.steel);
+      s += CL([[126, 104], [130, 72], [144, 42], [164, 42], [158, 76], [154, 106]], c.main, L([[138, 96], [142, 70], [152, 48]], { color: c.line, w: 2.4 }));
+      s += S([[134, 98], [158, 94], [166, 118], [154, 138], [134, 130]], c.steel);
+      s += K([[150, 104], [158, 116], [150, 128], [142, 116]], c.gem, { sw: SW * .8 }) + C(150, 116, 2.4, '#fff', { op: .9 });
+      s += K([[158, 28], [148, 4], [170, 22]], c.steel) + K([[150, 32], [134, 18], [154, 24]], c.steel);
+      s += S([[144, 42], [154, 28], [174, 22], [190, 30], [200, 42, 1], [182, 48], [160, 52]], c.main);
+      s += L([[156, 44], [176, 40], [196, 42]], { color: c.line, w: 2 });
+      s += K([[168, 30], [176, 28], [178, 33], [170, 35]], c.eye, { sw: SW * .5 }) + C(174, 30.5, 1.1, '#fff');
+      return s;
+    }
   };
   SP.dialga_origin = {
-    pal: { main: '#2f4684', dark: '#1f2f5c', steel: '#d4b866', line: '#7ff0ff', gem: '#c6f6ff', claw: '#e8e2c8', eye: '#ff5040' },
-    gold: { main: 'g2', dark: 'g2', steel: 'g1' },
+    pal: { main: '#2c4282', dark: '#1d2c5a', steel: '#c9d4e4', fin: '#7fa0dc', gold: '#e0b850', line: '#7ff0ff', gem: '#c6f6ff', claw: '#e8e2c8', eye: '#ff5040' },
+    gold: { main: 'g2', dark: 'g2', steel: 'g3', gold: 'g1' },
     draw: function (c) {
-      var s = dialgaBody(c, true);
-      s += K([[176, 34], [186, 14], [186, 40]], c.steel, { sw: SW * .8 });
-      s += C(142, 113, 13, 'none', { sw: 1.6, stroke: c.line, op: .8 });
+      var s = '';
+      s += CL([[82, 152], [46, 162], [8, 174], [34, 180], [84, 174]], c.main, L([[70, 162], [30, 172]], { color: c.line, w: 2.4 }));
+      s += CL([[84, 100], [48, 46], [96, 84]], c.fin, MK([[40, 30], [70, 44], [60, 60]], c.gold)) + CL([[96, 88], [74, 20], [110, 76]], c.fin, MK([[64, 10], [92, 26], [82, 40]], c.gold)) + CL([[110, 78], [108, 8], [124, 70]], c.fin, MK([[98, 0], [124, 4], [116, 26]], c.gold));
+      s += L([[88, 94], [56, 54]], { color: c.line, w: 2 }) + L([[100, 82], [80, 30]], { color: c.line, w: 2 }) + L([[112, 72], [110, 20]], { color: c.line, w: 2 });
+      s += S([[90, 150], [80, 178], [74, 196], [108, 196], [108, 156]], c.dark);
+      s += CL([[94, 80], [82, 110], [86, 150], [110, 164], [136, 152], [144, 116], [134, 84]], c.main,
+        L([[90, 112], [104, 126], [100, 146]], { color: c.line, w: 2.6 }));
+      s += CL([[104, 144], [132, 144], [140, 176], [136, 197], [102, 197], [112, 176]], c.main, M([[96, 166], [146, 162], [146, 172], [96, 178]], c.gold));
+      s += K([[104, 197], [102, 201], [110, 197]], c.claw, { sw: 1.3 }) + K([[118, 197], [118, 202], [125, 197]], c.claw, { sw: 1.3 }) + K([[132, 197], [136, 201], [138, 196]], c.claw, { sw: 1.3 });
+      s += S([[116, 92], [142, 88], [150, 114], [140, 136], [118, 128]], c.steel) + K([[134, 98], [142, 112], [134, 126], [126, 112]], c.gem, { sw: SW * .8 }) + C(134, 112, 2.4, '#fff');
+      s += C(134, 112, 13, 'none', { sw: 1.6, stroke: c.gold, op: .9 });
+      s += CL([[108, 84], [112, 56], [128, 34], [148, 36], [138, 62], [134, 88]], c.main, L([[120, 78], [124, 56], [136, 40]], { color: c.line, w: 2.4 }));
+      s += K([[146, 22], [132, -2], [162, 16]], c.steel) + K([[136, 26], [114, 8], [142, 18]], c.gold) + K([[162, 18], [170, 0], [174, 22]], c.gold);
+      s += S([[128, 36], [140, 20], [162, 14], [180, 22], [196, 34, 1], [178, 40], [152, 44]], c.main);
+      s += L([[146, 36], [168, 32], [192, 34]], { color: c.line, w: 2 });
+      s += K([[158, 22], [166, 20], [168, 25], [160, 27]], c.eye, { sw: SW * .5 }) + C(164, 22.5, 1.1, '#fff');
+      s += S([[132, 100], [158, 94], [180, 104], [178, 116], [156, 112], [136, 116]], c.main) + K([[178, 104], [190, 106], [180, 112]], c.gold, { sw: SW * .7 }) + K([[178, 112], [188, 118], [176, 117]], c.gold, { sw: SW * .7 });
+      return s;
+    }
+  };
+
+  // ---- origin palkia: quadruped with big wing fins ----
+  SP.palkia_origin = {
+    pal: { main: '#f1ebf8', dark: '#b9a2dc', stripe: '#ec6fa3', armor: '#8a6fc4', pearl: '#ff86b6', eye: '#c43c5a', claw: '#f4f0fa', wing: '#cdbbe8' },
+    gold: { main: 'g3', dark: 'g2', armor: 'g1' },
+    draw: function (c) {
+      var s = '';
+      s += CL([[96, 96], [66, 58], [26, 26], [38, 58], [8, 66], [46, 86], [22, 104], [74, 110]], c.wing, L([[90, 96], [32, 32]], { color: c.stripe, w: 2.6 }) + L([[86, 100], [14, 68]], { color: c.stripe, w: 2.2 }) + L([[82, 104], [28, 104]], { color: c.stripe, w: 2.2 }));
+      s += CL([[62, 124], [30, 130], [2, 146], [30, 150], [66, 142]], c.main, L([[48, 132], [52, 142]], { color: c.stripe, w: 3 }) + L([[24, 140], [28, 148]], { color: c.stripe, w: 3 }));
+      s += S([[70, 132], [64, 170], [58, 192], [84, 192], [88, 138]], c.dark) + S([[130, 130], [136, 170], [132, 192], [154, 192], [152, 134]], c.dark);
+      s += CL([[56, 124], [70, 102], [110, 94], [146, 100], [160, 120], [150, 142], [104, 150], [66, 144]], c.main,
+        L([[80, 110], [84, 140]], { color: c.stripe, w: 3 }) + L([[100, 104], [104, 146]], { color: c.stripe, w: 3 }) + L([[120, 104], [122, 146]], { color: c.stripe, w: 3 }));
+      s += CL([[118, 100], [140, 64], [176, 38], [168, 72], [198, 76], [164, 96], [136, 112]], c.wing, L([[130, 100], [170, 48]], { color: c.stripe, w: 2.6 }) + L([[136, 104], [190, 80]], { color: c.stripe, w: 2.2 }));
+      s += CL([[78, 134], [98, 132], [100, 166], [96, 194], [66, 194], [74, 168]], c.main, L([[70, 164], [100, 160]], { color: c.stripe, w: 3 }));
+      s += K([[66, 194], [64, 199], [72, 195]], c.claw, { sw: 1.3 }) + K([[80, 195], [80, 200], [87, 195]], c.claw, { sw: 1.3 });
+      s += CL([[134, 126], [158, 128], [162, 164], [160, 194], [130, 194], [138, 164]], c.main, L([[132, 160], [162, 156]], { color: c.stripe, w: 3 }));
+      s += K([[130, 194], [128, 199], [136, 195]], c.claw, { sw: 1.3 }) + K([[146, 195], [146, 200], [153, 195]], c.claw, { sw: 1.3 });
+      s += CL([[128, 106], [132, 74], [146, 44], [166, 44], [158, 80], [154, 110]], c.main, L([[140, 98], [144, 70], [154, 50]], { color: c.stripe, w: 2.6 }));
+      s += S([[124, 100], [140, 92], [158, 102], [156, 122], [138, 126], [124, 116]], c.armor) + C(141, 109, 9, c.pearl, {}) + C(138, 105.5, 3, '#fff');
+      s += K([[156, 34], [144, 10], [168, 28]], c.stripe, { sw: SW * .8 });
+      s += S([[146, 46], [156, 32], [176, 28], [198, 36, 1], [180, 46], [160, 52]], c.main);
+      s += L([[156, 38], [174, 34], [190, 36]], { color: c.stripe, w: 2.2 });
+      s += K([[170, 36], [178, 34], [180, 39], [172, 41]], c.eye, { sw: SW * .5 }) + C(176, 36.5, 1.1, '#fff');
       return s;
     }
   };
 
   SP.magnezone = {
-    pal: { main: '#b2bac6', dark: '#808a9a', ring: '#8f99a9', bolt: '#f2cf4a', red: '#e0483c', blue: '#4a7ee0', iris: '#2b2622' },
+    pal: { main: '#b4bcc8', dark: '#7f8999', ring: '#98a2b2', bolt: '#f2cf4a', red: '#e0483c', blue: '#4a7ee0', iris: '#2b2622' },
     gold: { main: 'g1', dark: 'g2', ring: 'g2' },
     draw: function (c) {
       var s = '';
-      function magnet(x, y, sc) {
-        var g = '<g transform="translate(' + x + ' ' + y + ') scale(' + sc + ')">';
+      function magnet(x, y, sc, rot) {
+        var g = '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + sc + ')">';
         g += T('M-11 -6 L-11 6 A11 11 0 0 0 11 6 L11 -6', c.dark, 8, { cap: 'butt' });
         g += K([[-15, -6], [-7, -6], [-7, -14], [-15, -14]], c.red, { sw: SW * .8, nojit: 1 }) + K([[7, -6], [15, -6], [15, -14], [7, -14]], c.blue, { sw: SW * .8, nojit: 1 });
         return g + '</g>';
       }
-      s += T('M100 48 L100 18', c.dark, 5) + K([[92, 18], [100, 6], [108, 18]], c.bolt, { sw: SW * .8 });
-      s += CE(100, 94, 80, 20, c.ring, { sw: SW });
-      s += T('M40 100 L62 96', c.dark, 6) + T('M160 100 L138 96', c.dark, 6);
-      s += magnet(30, 136, 1) + magnet(170, 136, 1);
-      s += O(32, 104, 17, 17, c.main) + C(32, 104, 6.5, '#fff', {}) + C(33, 104, 3.4, INK) + C(34.5, 102.5, 1.3, '#fff');
-      s += O(168, 104, 17, 17, c.main) + C(168, 104, 6.5, '#fff', {}) + C(169, 104, 3.4, INK) + C(170.5, 102.5, 1.3, '#fff');
-      s += magnet(100, 156, 1.25);
-      s += O(100, 92, 46, 44, c.main, { n: 14 });
-      s += CE(80, 66, 12, 6, '#fff', { op: .35, rot: -30 });
-      s += '<path d="M56 98 Q100 126 144 98" fill="none" stroke="' + INK + '" stroke-width="' + SW + '"/>';
-      s += CE(100, 106, 50, 12, c.ring, { sw: SW });
-      s += C(68, 106, 3, c.bolt, {}) + C(132, 106, 3, c.bolt, {}) + C(100, 117, 3, c.bolt, {});
-      s += O(100, 78, 21, 19, '#fff', { flat: 1 }) + C(104, 79, 10.5, c.iris) + C(108, 74.5, 4, '#fff') + C(100, 83, 1.8, '#fff');
-      s += C(76, 56, 4, c.bolt, {}) + C(124, 56, 4, c.bolt, {});
+      s += T('M100 70 L100 34', c.dark, 4) + C(100, 30, 6, c.bolt, {});
+      s += CE(100, 112, 94, 26, c.dark, { sw: SW });
+      s += CE(100, 112, 80, 18, c.ring, { sw: SW * .7 });
+      s += magnet(30, 150, 1.05, 20) + magnet(170, 150, 1.05, -20);
+      s += O(26, 118, 17, 15, c.main) + C(28, 117, 6, '#fff', {}) + C(29, 117, 3, INK) + C(30.5, 115.5, 1.1, '#fff');
+      s += O(174, 118, 17, 15, c.main) + C(172, 117, 6, '#fff', {}) + C(173, 117, 3, INK) + C(174.5, 115.5, 1.1, '#fff');
+      s += S([[56, 112], [60, 82], [80, 64], [100, 60], [120, 64], [140, 82], [144, 112]], c.main);
+      s += CE(84, 74, 10, 5, '#fff', { op: .35, rot: -30 });
+      s += O(100, 90, 17, 16, '#fff', { flat: 1 }) + C(103, 91, 8.5, c.iris) + C(106, 87.5, 3, '#fff');
+      s += '<path d="M8 112 A92 26 0 0 0 192 112" fill="none" stroke="' + INK + '" stroke-width="' + (SW * 2.6) + '"/><path d="M8 112 A92 26 0 0 0 192 112" fill="none" stroke="' + c.ring + '" stroke-width="' + SW * 1.2 + '"/>';
+      s += C(56, 128, 3, c.bolt, {}) + C(100, 136, 3, c.bolt, {}) + C(144, 128, 3, c.bolt, {});
+      s += K([[96, 140], [100, 160], [104, 140]], c.dark, { sw: SW * .8 });
       return s;
     }
   };
 
+  // ---- end realistic species ----
   SP._generic = {
     pal: { main: '#c8c2a8', dark: '#a59e84', eye: INK },
     gold: { main: 'g1', dark: 'g2' },
@@ -2497,7 +3050,7 @@ PP.bushArt = function (size) {
   PP.TIER_ART_IDS = TIER_ORDER.slice();
   PP.ART_TIERS = TIER_ORDER.map(function (k) { return { id: k, name: TIERS[k].ko }; });
   PP.ART_SPECIES = ['pikachu', 'squirtle', 'bulbasaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'dialga', 'magnezone'];
-  PP.ART_SPECIES_ALL = ['pikachu', 'raichu', 'squirtle', 'wartortle', 'blastoise', 'bulbasaur', 'ivysaur', 'venusaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'palkia_origin', 'dialga', 'dialga_origin', 'magnezone'];
+  PP.ART_SPECIES_ALL = ['pikachu', 'raichu', 'charmander', 'charmeleon', 'charizard', 'squirtle', 'wartortle', 'blastoise', 'bulbasaur', 'ivysaur', 'venusaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'palkia_origin', 'dialga', 'dialga_origin', 'magnezone', 'rayquaza', 'kyogre', 'kyogre_primal', 'groudon', 'groudon_primal'];
   // ================= 배틀/연출 이펙트 (종이 스타일) =================
   // PP.playFx(layerEl, { move, type, cat, from:{x,y}, to:{x,y}, crit, eff, side, ... }) -> Promise
   var FXI = '#2b2622';
@@ -2933,6 +3486,309 @@ PP.bushArt = function (size) {
     return F.done();
   };
   PP.FX_KINDS = ['faint', 'switch-in', 'ball-throw', 'evolve', 'enhance-success', 'enhance-fail', 'levelup', 'tier-up', 'gacha-open', 'heal', 'hit'];
+  // ---- extra items / ballgacha / move fx ----
+  // ================= 추가 아이템 / UI / 이펙트 =================
+  ITEM_KO['전설확정권'] = 'legendticket'; ITEM_KO['전설포켓몬확정권'] = 'legendticket';
+  ITEM_ALIAS.legendticket = 'legendticket'; ITEM_ALIAS.legendaryticket = 'legendticket';
+
+  // nicer paper balls: shaded halves, rim highlight, chunky button
+  ball = function (top, extra, id) {
+    var s = '';
+    s += O(32, 33, 25, 25, '#f6f2ea', { n: 16 });
+    s += '<path d="M7.5 33 A24.5 24.5 0 0 1 56.5 33 Z" fill="' + top + '" stroke="' + INK + '" stroke-width="' + SW + '" stroke-linejoin="round"/>';
+    s += '<path d="M12 33 A20 20 0 0 1 52 33 A24 14 0 0 0 12 33Z" fill="#000" opacity=".12"/>';
+    s += '<path d="M10 37 A23 23 0 0 0 54 37 A26 18 0 0 1 10 37Z" fill="#7a6a58" opacity=".18"/>';
+    s += (extra || '');
+    s += '<path d="M14 22 A21 21 0 0 1 30 12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".75"/><circle cx="36" cy="12.5" r="1.8" fill="#fff" opacity=".7"/>';
+    s += L([[8, 33], [56, 33]], { w: SW * 1.7, nojit: 1 });
+    s += C(32, 33, 8.5, '#f6f2ea', { sw: SW }) + C(32, 33, 4.2, '#fff', { sw: 1.4 }) + C(31, 32, 1.4, '#e8e2d8');
+    return s;
+  };
+  ITEM_DRAW.pokeball = function () { return ball('#e5483c'); };
+  ITEM_DRAW.greatball = function () {
+    return ball('#3f78dc', '<path d="M12 24 Q16 14 22 12 L24 20 Q18 22 16 28Z" fill="#e5483c" stroke="' + INK + '" stroke-width="1.8" stroke-linejoin="round"/><path d="M52 24 Q48 14 42 12 L40 20 Q46 22 48 28Z" fill="#e5483c" stroke="' + INK + '" stroke-width="1.8" stroke-linejoin="round"/>');
+  };
+  ITEM_DRAW.ultraball = function () {
+    return ball('#34343c', '<path d="M17 13 L23 11 L25 24 L39 24 L41 11 L47 13 L46 32 L40 32 L39 28 L25 28 L24 32 L18 32Z" fill="#f5cc3c" stroke="' + INK + '" stroke-width="1.6" stroke-linejoin="round"/>');
+  };
+  ITEM_DRAW.masterball = function () {
+    return ball('#7c44bf', C(17, 21, 5, '#f07fb0', { sw: 1.6 }) + C(47, 21, 5, '#f07fb0', { sw: 1.6 }) +
+      '<path d="M23 29 L25 15 L32 23 L39 15 L41 29" fill="none" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M23 29 L25 15 L32 23 L39 15 L41 29" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>');
+  };
+  // 전설 확정권: premium golden ticket, star crest, shimmer
+  ITEM_DRAW.legendticket = function (id) {
+    var tk = 'M3 12 L61 12 L61 24 A7 7 0 0 0 61 40 L61 52 L3 52 L3 40 A7 7 0 0 0 3 24Z';
+    var s = '<defs><linearGradient id="' + id + 'L" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".25" stop-color="#f3c440"/><stop offset=".5" stop-color="#fff2a6"/><stop offset=".75" stop-color="#d49a24"/><stop offset="1" stop-color="#f8d66a"/></linearGradient>' +
+      '<radialGradient id="' + id + 'R" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ff8ad0"/><stop offset=".55" stop-color="#8a4fd8"/><stop offset="1" stop-color="#3a2a8a"/></radialGradient>' +
+      '<clipPath id="' + id + 'k"><path d="' + tk + '"/></clipPath></defs>';
+    s += '<path d="' + tk + '" fill="#2a1c12" opacity=".25" transform="translate(1.5 2)"/>';
+    s += '<path d="' + tk + '" fill="url(#' + id + 'L)" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>';
+    s += '<path d="M7 16 L57 16 L57 26 A5 5 0 0 0 57 38 L57 48 L7 48 L7 38 A5 5 0 0 0 7 26Z" fill="none" stroke="#9a6a14" stroke-width="1.1" stroke-dasharray="2 2" opacity=".8"/>';
+    s += '<path d="M46 14 L46 50" stroke="' + INK + '" stroke-width="1.3" stroke-dasharray="3 3" opacity=".55"/>';
+    // wings + star medallion
+    s += '<path d="M14 30 C 8 26, 6 20, 8 16 C 12 22, 16 22, 19 25Z M36 30 C 42 26, 44 20, 42 16 C 38 22, 34 22, 31 25Z" fill="#fffaf0" stroke="' + INK + '" stroke-width="1.4" stroke-linejoin="round"/>';
+    s += C(25, 32, 11, 'url(#' + id + 'R)', { sw: 2 });
+    s += K(starPts(25, 32, 8, 3.4, 5, -90), '#ffe46a', { sw: 1.3, nojit: 1 });
+    s += '<text x="25" y="50" text-anchor="middle" font-family="Jua, sans-serif" font-size="7" fill="#5a3a08">LEGEND</text>';
+    s += '<text x="54" y="35" text-anchor="middle" font-family="Jua, sans-serif" font-size="8.5" fill="#5a3a08" transform="rotate(90 54 32)">전설</text>';
+    s += '<g clip-path="url(#' + id + 'k)"><rect x="-30" y="0" width="12" height="70" fill="#fff" opacity=".7" transform="rotate(20 32 32)"><animate attributeName="x" values="-30;-30;80" keyTimes="0;.45;1" dur="2.2s" repeatCount="indefinite"/></rect></g>';
+    s += sparkleShape(60, 8, 5.5, '#fff', { sw: 1.4 }) + sparkleShape(4, 56, 4, '#fff6b0', { sw: 1.2 });
+    return s;
+  };
+
+  // 볼 뽑기 기계 (paper capsule machine)
+  UI.ballgacha = function (o) {
+    if (typeof o === 'number') o = { size: o };
+    o = o || {};
+    var id = uid(), size = o.size || 96, s = '';
+    begin('ballgacha', 0.8, 2.6);
+    shadeOn(id, '1.4 1.8');
+    function mini(x, y, r, top, mark) {
+      return '<g transform="translate(' + x + ' ' + y + ') rotate(' + ((x * 7) % 40 - 20) + ')">' + C(0, 0, r, '#f6f2ea', { sw: 1.6 }) + '<path d="M' + (-r) + ' 0 A' + r + ' ' + r + ' 0 0 1 ' + r + ' 0Z" fill="' + top + '" stroke="' + INK + '" stroke-width="1.6"/>' + (mark || '') +
+        L([[-r, 0], [r, 0]], { w: 1.6, nojit: 1 }) + C(0, 0, r * .3, '#fff', { sw: 1.2 }) + '</g>';
+    }
+    // legs / base
+    s += K([[22, 92], [78, 92], [84, 118], [16, 118]], '#e5483c');
+    s += K([[16, 118], [84, 118], [86, 124], [14, 124]], '#a8323a');
+    s += K([[40, 98], [60, 98], [60, 112], [40, 112]], '#3a3440', { sw: 2 }) + mini(50, 108, 5, '#f5cc3c');
+    s += K([[64, 98], [74, 98], [74, 104], [64, 104]], '#f2d08a', { sw: 1.6 });
+    // crank
+    s += T('M80 100 L92 100', '#cfd6df', 3) + C(93, 100, 4.5, '#f5cc3c', { sw: 2 });
+    // collar
+    s += K([[18, 80], [82, 80], [80, 94], [20, 94]], '#f2d08a');
+    s += L([[24, 87], [76, 87]], { w: 1.4, op: .4 });
+    // glass dome with balls
+    var dome = '<circle cx="50" cy="52" r="37"/>';
+    s += '<clipPath id="' + id + 'g">' + dome + '</clipPath>';
+    s += '<circle cx="50" cy="52" r="37" fill="#dff2fa" opacity=".85"/>';
+    s += '<g clip-path="url(#' + id + 'g)">' + mini(26, 74, 8, '#e5483c') + mini(44, 76, 8, '#3f78dc') + mini(62, 74, 8, '#34343c', '<path d="M-5 -6 L-2 -1 L2 -1 L5 -6" fill="none" stroke="#f5cc3c" stroke-width="2"/>') + mini(78, 72, 7, '#e5483c') +
+      mini(34, 60, 8, '#7c44bf') + mini(52, 60, 8, '#e5483c') + mini(70, 58, 7, '#3f78dc') + mini(42, 45, 7, '#e5483c') + mini(60, 44, 7, '#34343c') + mini(26, 48, 6, '#3f78dc') + '</g>';
+    s += '<circle cx="50" cy="52" r="37" fill="none" stroke="' + INK + '" stroke-width="' + SW + '"/>';
+    s += '<path d="M24 52 A28 28 0 0 1 44 30" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>';
+    s += K([[16, 80], [84, 80], [82, 94], [18, 94]], '#f2d08a') + L([[24, 87], [76, 87]], { w: 1.4, op: .4 }) + K([[38, 84], [62, 84], [62, 91], [38, 91]], '#e5483c', { sw: 1.4 });
+    // cap
+    s += K([[40, 11], [60, 11], [62, 18], [38, 18]], '#e5483c', { sw: 2.2 });
+    s += sparkleShape(88, 20, 6, '#fff3a8', { sw: 1.6 });
+    var d = shadeOff();
+    return svgOpen(100, 128, size, Math.round(size * 1.28), ' class="pp-ballgacha"') + '<defs>' + d + paperFilter(id + 'f', { edge: 1.8, dx: 2.5, dy: 3, freq: 1.0, shadow: .3 }) + '</defs><g filter="url(#' + id + 'f)">' + s + '</g></svg>';
+  };
+
+  // ---------- 이펙트: 새 모양 ----------
+  FD.feather = 'M50 2 C 72 22, 74 62, 52 98 L48 98 C 30 66, 28 24, 50 2Z';
+  FD.crescent = 'M6 74 C 22 24, 72 4, 96 26 C 66 22, 36 40, 22 86Z';
+  FD.rock = 'M12 62 L22 26 L54 10 L86 26 L92 64 L66 90 L28 88Z';
+  FD.ash = 'M20 30 L46 18 L60 34 L82 30 L74 58 L84 76 L52 82 L30 70 L14 54Z';
+  FD.blade = 'M50 0 L66 70 L50 100 L34 70Z';
+  var _shapeSvg = shapeSvg;
+  shapeSvg = function (kind, fill, o) {
+    if (kind === 'feather') return psvg(pshape(FD.feather, fill, 3.5, '<path d="M50 8 L50 96 M50 40 L36 30 M50 56 L64 44 M50 70 L38 62" stroke="' + FXI + '" stroke-width="2.4" fill="none" opacity=".55"/>'));
+    if (kind === 'ash') return psvg(pshape(FD.ash, fill, 3, '<path d="M20 30 L46 18 L60 34 L82 30" fill="none" stroke="#ff8a3c" stroke-width="4" opacity=".9"/>'));
+    if (kind === 'rock') return psvg(pshape(FD.rock, fill, 4, '<path d="M30 40 L50 50 L70 36 M50 50 L48 78" fill="none" stroke="' + FXI + '" stroke-width="2.6" opacity=".4"/>'));
+    return _shapeSvg(kind, fill, o);
+  };
+  function psvgN(body) { return psvg(body).replace('<svg ', '<svg preserveAspectRatio="none" '); }
+  // ground crack strip under a point
+  Fx.prototype.crack = function (at, w, delay, col) {
+    var pts = 'M0 50', x = 0;
+    while (x < 100) { x += 6 + Math.random() * 8; pts += ' L' + f(Math.min(100, x)) + ' ' + f(50 + (Math.random() - .5) * 40); }
+    var br = 'M30 50 L' + f(26 + rnd(-6, 6)) + ' 20 M62 50 L' + f(66 + rnd(-6, 6)) + ' 84';
+    var el = this.add(psvgN('<path d="' + pts + '" fill="none" stroke="' + FXI + '" stroke-width="9" stroke-linejoin="miter"/><path d="' + pts + '" fill="none" stroke="' + (col || '#ffb04a') + '" stroke-width="3.5" stroke-linejoin="miter"/><path d="' + br + '" stroke="' + FXI + '" stroke-width="4" fill="none"/>'), at.x, at.y, w, w * .3, 5);
+    return this.anim(el, [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: .3 }, { transform: 'scaleX(1)', opacity: 1, offset: .8 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 900, delay: delay || 0, easing: 'ease-out' });
+  };
+  // big paper wave sweeping from A toward B
+  Fx.prototype.bigWave = function (A, B, cols, delay) {
+    var self = this;
+    cols.forEach(function (cl, i) {
+      var w = Math.min(self.w * .6, 380) * (1 - i * .14), h = self.h * (0.5 - i * .07);
+      var el = self.add(psvgN(pshape('M0 100 C 6 70, 24 52, 46 40 C 62 30, 80 18, 94 30 C 102 38, 96 54, 84 50 C 76 46, 80 36, 88 38 C 92 60, 96 80, 100 100Z', cl, 4, '<path d="M14 78 C 26 60, 44 48, 62 40 M70 34 C 78 28, 86 28, 90 32" stroke="#fff" stroke-width="4" fill="none" opacity=".75" stroke-linecap="round"/>')), A.x, B.y + 40 + i * 14, w, h, 9 + i, true);
+      el.style.transformOrigin = '50% 100%';
+      self.anim(el, [{ transform: 'translateX(-30%) scaleY(.1)', opacity: 0 }, { transform: 'translateX(0) scaleY(1)', opacity: 1, offset: .35 }, { transform: 'translateX(' + f((B.x - A.x) * .9) + 'px) scaleY(1.05)', opacity: 1, offset: .75 }, { transform: 'translateX(' + f(B.x - A.x) + 'px) scaleY(.3)', opacity: 0 }], { duration: 1000, delay: (delay || 0) + i * 90, easing: 'ease-in-out' });
+    });
+  };
+  Fx.prototype.slash = function (at, col, n, delay, len) {
+    for (var i = 0; i < n; i++) {
+      var ang = -40 + i * (60 / Math.max(1, n - 1)), cut = this.add(psvg('<path d="M0 46 L100 40 L100 60 L0 54Z" fill="' + FXI + '"/><path d="M2 48 L100 44 L100 56 L2 52Z" fill="' + col + '"/><path d="M10 49 L96 48 L96 51 L10 51Z" fill="#fff" opacity=".8"/>'), at.x + (i - (n - 1) / 2) * 14, at.y, len || 180, 22, 11);
+      this.anim(cut, [{ transform: 'rotate(' + ang + 'deg) scaleX(0)', opacity: 1 }, { transform: 'rotate(' + ang + 'deg) scaleX(1)', opacity: 1, offset: .3 }, { transform: 'rotate(' + ang + 'deg) scaleX(1.1) scaleY(.2)', opacity: 0 }], { duration: 520, delay: (delay || 0) + i * 90 });
+    }
+  };
+
+  var FIRE_C = ['#ff8a3c', '#ffc04a', '#e8452c'];
+  function fireBurnt(F, B, delay) {
+    F.burst(B, 'ash', ['#3a2a20', '#5a3e2a', '#2b2622'], 8, 80, 18, delay, 300);
+    F.rise(B, 'flame', '#ff8a3c', 6, 44, 36, delay); F.rise(B, 'flame', '#ffd04a', 4, 30, 24, delay + 60);
+    F.flash('#ffb060', .3, delay);
+  }
+  function quake(F, A, B, o) {
+    var shakeEl = o.shakeEl || F.layer.parentElement;
+    for (var q = 0; q < 3; q++) (function (q) { setTimeout(function () { PP.fxShake(shakeEl, 14 - q * 3, 300); }, (q * 260) * F.k); })(q);
+    F.crack({ x: B.x, y: B.y + 70 }, 240, 0); F.crack({ x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 + 80 }, 300, 120); F.crack({ x: A.x + 40, y: A.y + 60 }, 200, 240, '#ffd04a');
+    F.burst({ x: B.x, y: B.y + 50 }, 'rock', ['#b9905a', '#8a6a42', '#d6b47a'], 9, 90, 24, 200, 200);
+  }
+  function wind(F, A, B, delay) {
+    for (var i = 0; i < F.n(4); i++) {
+      var r = F.add(psvg('<path d="M10 60 C 20 20, 80 20, 86 50 C 90 74, 60 80, 52 62 C 46 50, 60 42, 66 52" fill="none" stroke="' + FXI + '" stroke-width="10" stroke-linecap="round"/><path d="M10 60 C 20 20, 80 20, 86 50 C 90 74, 60 80, 52 62 C 46 50, 60 42, 66 52" fill="none" stroke="#eef4ff" stroke-width="5" stroke-linecap="round"/>'), B.x + rnd(-40, 40), B.y + rnd(-30, 30), 90, 60, 10);
+      F.anim(r, [{ transform: 'rotate(0) scale(.3)', opacity: 0 }, { transform: 'rotate(180deg) scale(1)', opacity: 1, offset: .4 }, { transform: 'rotate(420deg) scale(1.3)', opacity: 0 }], { duration: 760, delay: (delay || 0) + i * 110 });
+    }
+  }
+
+  function extraFx(F, o) {
+    var A = o.from || { x: F.w * .3, y: F.h * .7 }, B = o.to || { x: F.w * .7, y: F.h * .3 };
+    var type = o.type || 'normal', mv = String(o.move || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (o.cat === 'status') return -1;
+    // ---- fire ----
+    if (mv === 'flamethrower' || mv === 'ember' || mv === 'firespin' || mv === 'heatwave' || mv === 'mysticalfire' || mv === 'blastburn' || mv === 'inferno' || (type === 'fire' && o.cat === 'special' && mv !== 'fireblast' && mv !== 'eruption' && mv !== 'overheat')) {
+      var big = mv !== 'ember';
+      for (var i = 0; i < F.n(big ? 12 : 5); i++) F.fly(A, { x: B.x + rnd(-18, 18), y: B.y + rnd(-16, 16) }, 'flame', FIRE_C[i % 3], (big ? 26 : 20) + i * 1.5, i * 32, { arc: rnd(-26, 8), grow: true, duration: 380 });
+      fireBurnt(F, B, 380);
+      return 420;
+    }
+    if (mv === 'fireblast') {
+      F.fly(A, B, 'flame', '#ff8a3c', 50, 0, { arc: -30, grow: true, duration: 420 });
+      for (var k = 0; k < 5; k++) {
+        var ang = -90 + k * 72, arm = F.add(shapeSvg('flame', k % 2 ? '#ffc04a' : '#ff6a2c'), B.x, B.y, 46, 60, 10);
+        F.anim(arm, [{ transform: 'rotate(' + (ang + 90) + 'deg) translateY(0) scale(.2)', opacity: 0 }, { transform: 'rotate(' + (ang + 90) + 'deg) translateY(-46px) scale(1.2)', opacity: 1, offset: .4 }, { transform: 'rotate(' + (ang + 90) + 'deg) translateY(-70px) scale(.8)', opacity: 0 }], { duration: 700, delay: 400 });
+      }
+      F.ring(B, '#ff8a3c', 110, 420, { w: 8 }); fireBurnt(F, B, 480);
+      return 520;
+    }
+    if (mv === 'eruption' || mv === 'overheat' || mv === 'sacredfire' || mv === 'magmastorm') {
+      F.ring(A, '#ff6a2c', 80, 0, { w: 7, dash: '16 8', rot: 90 }); F.rise(A, 'flame', '#ff8a3c', 8, 50, 34, 0);
+      for (var e = 0; e < F.n(8); e++) F.fly({ x: A.x + rnd(-30, 30), y: A.y - 20 }, { x: B.x + rnd(-40, 40), y: B.y + rnd(-20, 20) }, e % 2 ? 'rock' : 'flame', e % 2 ? '#5a3e2a' : '#ff8a3c', rnd(22, 34), 200 + e * 60, { arc: -140, spin: 300, duration: 560 });
+      fireBurnt(F, B, 700);
+      return 760;
+    }
+    if (type === 'fire') { // physical fire (flare blitz, fire fang, fire punch…)
+      F.ring(A, '#ff8a3c', 70, 0, { w: 6 }); F.rise(A, 'flame', '#ff8a3c', 4, 36, 28, 0);
+      F.slash(B, '#ffb04a', mv === 'firefang' ? 2 : 1, 160, 140);
+      fireBurnt(F, B, 200);
+      return 260;
+    }
+    // ---- ground ----
+    if (mv === 'precipiceblades') {
+      quake(F, A, B, o);
+      for (var p = 0; p < F.n(7); p++) {
+        var bx = B.x + (p - 3) * 26, bl = F.add(psvgN(pshape(FD.blade, p % 2 ? '#e85a3a' : '#7a4a32', 4, '<path d="M50 8 L50 92" stroke="#ffd04a" stroke-width="5" opacity=".9"/>')), bx, B.y + 10, 62, 150, 9);
+        bl.style.transformOrigin = '50% 100%';
+        F.anim(bl, [{ transform: 'scaleY(0) rotate(' + ((p - 3) * 6) + 'deg)', opacity: 1 }, { transform: 'scaleY(1.1) rotate(' + ((p - 3) * 6) + 'deg)', opacity: 1, offset: .35 }, { transform: 'scaleY(1) rotate(' + ((p - 3) * 6) + 'deg)', opacity: 1, offset: .8 }, { transform: 'scaleY(.2)', opacity: 0 }], { duration: 1200, delay: 200 + Math.abs(p - 3) * 60 });
+      }
+      F.flash('#ff9a4a', .35, 300);
+      return 520;
+    }
+    if (mv === 'earthquake' || mv === 'bulldoze' || mv === 'magnitude' || mv === 'fissure' || mv === 'landswrath' || mv === 'stomp') {
+      quake(F, A, B, o);
+      return 420;
+    }
+    if (mv === 'earthpower' || mv === 'mudslap' || mv === 'mudshot' || mv === 'mudbomb' || (type === 'ground' && o.cat === 'special')) {
+      F.crack({ x: B.x, y: B.y + 60 }, 220, 0);
+      for (var ep = 0; ep < F.n(5); ep++) {
+        var col = F.add(psvgN(pshape('M30 100 L36 20 L50 0 L64 20 L70 100Z', ep % 2 ? '#ffb04a' : '#d6a85a', 4)), B.x + (ep - 2) * 24, B.y + 10, 30, 120, 9);
+        col.style.transformOrigin = '50% 100%';
+        F.anim(col, [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: .4 }, { transform: 'scaleY(1.1)', opacity: 0 }], { duration: 700, delay: 300 + ep * 50 });
+      }
+      F.burst(B, 'rock', ['#8a6a42', '#d6b47a'], 8, 80, 18, 380, 200);
+      return 420;
+    }
+    if (type === 'ground') { quake(F, A, B, o); return 380; }
+    // ---- flying ----
+    if (mv === 'airslash' || mv === 'aircutter' || mv === 'aerialace' || mv === 'airslash') {
+      for (var c2 = 0; c2 < F.n(4); c2++) F.fly(A, { x: B.x + rnd(-14, 14), y: B.y + rnd(-14, 14) }, 'crescent', c2 % 2 ? '#eef4ff' : '#cfd8ff', 54, c2 * 80, { arc: (c2 % 2 ? -50 : 30), spin: 720, duration: 400 });
+      F.slash(B, '#eef4ff', 2, 380, 150);
+      F.burst(B, 'feather', ['#ffffff', '#cfd8ff'], 6, 70, 22, 380, 400);
+      return 420;
+    }
+    if (mv === 'hurricane' || mv === 'gust' || mv === 'twister' || mv === 'aeroblast' || mv === 'bleakwindstorm') {
+      wind(F, A, B, 0);
+      for (var h = 0; h < F.n(6); h++) F.ring(B, h % 2 ? '#eef4ff' : '#a9b8f0', 60 + h * 16, h * 80, { w: 5, dash: '30 12', rot: 300, skew: 20, duration: 700 });
+      F.burst(B, 'feather', ['#ffffff', '#cfd8ff', '#a9b8f0'], 10, 100, 22, 250, 800);
+      return 520;
+    }
+    if (mv === 'dragonascent' || mv === 'bravebird' || mv === 'skyattack' || mv === 'fly' || mv === 'bounce') {
+      var top = { x: B.x - 60, y: -40 }, dcol = mv === 'dragonascent' ? '#5fe08a' : '#eef4ff';
+      F.beam(top, B, dcol, 200, { h: 50, duration: 460 });
+      F.beam({ x: top.x - 30, y: top.y }, { x: B.x - 20, y: B.y }, '#ffffff', 260, { h: 22, duration: 420 });
+      F.ring(B, dcol, 120, 520, { w: 8 }); F.ring(B, '#fff', 80, 580, { w: 5 });
+      F.burst(B, mv === 'dragonascent' ? 'scale' : 'feather', [dcol, '#ffffff', '#ffd84a'], 12, 110, 24, 560, 500);
+      F.flash('#ffffff', .5, 520);
+      return 600;
+    }
+    if (type === 'flying') {
+      F.fly(A, B, 'feather', '#ffffff', 34, 0, { arc: -30, spin: 360 });
+      F.slash(B, '#eef4ff', 2, 300, 140);
+      F.burst(B, 'feather', ['#ffffff', '#cfd8ff'], 7, 70, 20, 320, 400);
+      return 360;
+    }
+    // ---- dragon ----
+    if (mv === 'dragonpulse' || mv === 'dracometeor' || mv === 'dragonenergy' || mv === 'dynamaxcannon') {
+      if (mv === 'dracometeor') {
+        for (var m = 0; m < F.n(6); m++) F.fly({ x: B.x - 200 + m * 30, y: -30 }, { x: B.x + rnd(-40, 40), y: B.y + rnd(-20, 20) }, 'rock', m % 2 ? '#7a66f0' : '#ff8a5a', 34, m * 90, { arc: 0, spin: 400, duration: 420 });
+        F.flash('#c8b8ff', .4, 500);
+        return 640;
+      }
+      F.beam(A, B, '#8a6ef8', 0, { h: 50 });
+      for (var dp = 0; dp < 4; dp++) F.ring({ x: A.x + (B.x - A.x) * (dp + 1) / 5, y: A.y + (B.y - A.y) * (dp + 1) / 5 }, dp % 2 ? '#c8b8ff' : '#7a66f0', 50 + dp * 10, 60 + dp * 70, { w: 6, duration: 420 });
+      F.burst(B, 'scale', ['#7a66f0', '#c8b8ff', '#ffffff'], 12, 100, 24, 380, 400);
+      return 420;
+    }
+    if (mv === 'outrage' || mv === 'dragonrush' || mv === 'scaleshot') {
+      F.ring(A, '#ff5a3c', 80, 0, { w: 8, dash: '18 8', rot: 180 }); F.rise(A, 'flame', '#c84ad8', 5, 40, 30, 0);
+      for (var r = 0; r < 3; r++) { F.comic(B, '', r % 2 ? '#c84ad8' : '#ff6a3c', 90, 240 + r * 150); F.burst(B, 'scale', ['#7a66f0', '#ff6a3c', '#ffffff'], 6, 80, 22, 240 + r * 150, 300); }
+      return 560;
+    }
+    if (mv === 'dragonbreath') {
+      for (var db = 0; db < F.n(7); db++) F.fly(A, { x: B.x + rnd(-20, 20), y: B.y + rnd(-20, 20) }, 'puff', db % 2 ? '#8ae0a0' : '#9a86f8', rnd(30, 44), db * 45, { arc: rnd(-20, 10), grow: true });
+      F.burst(B, 'spark', ['#ffd83a', '#ffffff'], 6, 60, 16, 380);
+      return 400;
+    }
+    if (type === 'dragon' && o.cat === 'physical' && mv !== 'dragonclaw') { F.slash(B, '#a898ff', 3, 100); F.burst(B, 'scale', ['#7a66f0', '#a898ff'], 8, 80, 22, 200, 400); return 260; }
+    if (mv === 'dragonclaw') { F.slash(B, '#a898ff', 3, 0, 170); F.burst(B, 'scale', ['#7a66f0', '#a898ff', '#ffffff'], 8, 80, 22, 200, 400); return 260; }
+    // ---- water ----
+    if (mv === 'originpulse') {
+      for (var op2 = 0; op2 < F.n(6); op2++) F.beam(A, { x: B.x + (op2 - 2.5) * 24, y: B.y + rnd(-20, 20) }, op2 % 2 ? '#6ff0ff' : '#3f86d8', op2 * 70, { h: 26, duration: 520 });
+      F.ring(A, '#6ff0ff', 90, 0, { w: 6, dash: '10 6' });
+      F.bigWave(A, B, ['#2f63c4', '#5fa8f0', '#c8f4ff'], 380);
+      F.flash('#c8f4ff', .4, 500);
+      return 720;
+    }
+    if (mv === 'surf' || mv === 'waterspout' || mv === 'muddywater' || mv === 'wavecrash') {
+      if (mv === 'waterspout') {
+        var sp = F.add(psvgN(pshape('M30 100 C 34 60, 20 30, 40 10 C 50 0, 60 6, 64 14 C 80 40, 66 70, 70 100Z', '#5fa8f0', 4, '<path d="M44 90 C 44 60, 36 40, 46 20" stroke="#fff" stroke-width="5" fill="none" opacity=".7"/>')), A.x, A.y - 60, 60, 150, 9);
+        sp.style.transformOrigin = '50% 100%';
+        F.anim(sp, [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: .5 }, { transform: 'scaleY(1.1)', opacity: 0 }], { duration: 600 });
+        for (var w2 = 0; w2 < F.n(8); w2++) F.fly({ x: A.x, y: A.y - 120 }, { x: B.x + rnd(-40, 40), y: B.y + rnd(-20, 20) }, 'drop', w2 % 2 ? '#8ec8ff' : '#3f86d8', rnd(22, 32), 300 + w2 * 50, { arc: -100, face: true, angOff: 90, duration: 520 });
+        F.burst(B, 'drop', ['#5fa8f0', '#cfe9ff'], 10, 80, 18, 760);
+        return 780;
+      }
+      F.bigWave(A, B, mv === 'muddywater' ? ['#8a6a42', '#b9905a', '#e8d6a8'] : ['#2f63c4', '#5fa8f0', '#cfe9ff'], 0);
+      F.burst(B, 'drop', ['#5fa8f0', '#cfe9ff'], 10, 80, 18, 700);
+      return 720;
+    }
+    // ---- rock ----
+    if (type === 'rock') {
+      for (var rk = 0; rk < F.n(5); rk++) F.fly({ x: B.x + rnd(-60, 60), y: -30 }, { x: B.x + rnd(-24, 24), y: B.y + rnd(-14, 14) }, 'rock', rk % 2 ? '#b9a066' : '#8a7a52', rnd(26, 36), rk * 70, { arc: 0, spin: 300, duration: 380 });
+      F.burst(B, 'rock', ['#b9a066', '#e8d6a8'], 8, 70, 16, 420, 200);
+      return 440;
+    }
+    return -1;
+  }
+  var _moveFx = moveFx;
+  moveFx = function (F, o) { var r = extraFx(F, o); return r >= 0 ? r : _moveFx(F, o); };
+
+  // 볼 뽑기 연출: machine shakes, capsule ball drops, pops open
+  SPECIAL_FX['ballgacha-open'] = function (F, o) {
+    var at = o.at || { x: F.w / 2, y: F.h / 2 }, sz = Math.min(170, F.h * .6);
+    var m = F.add(PP.uiArt('ballgacha', { size: sz }), at.x, at.y - 10, sz, sz * 1.28, 10, true);
+    F.anim(m, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1) rotate(0)', opacity: 1, offset: .12 }, { transform: 'rotate(-4deg)', offset: .2 }, { transform: 'rotate(4deg)', offset: .28 }, { transform: 'rotate(-3deg)', offset: .36 }, { transform: 'rotate(0)', opacity: 1, offset: .85 }, { transform: 'rotate(0)', opacity: 0 }], { duration: 2000 });
+    var bh = PP.itemArt(o.ball || o.item && /ball$/.test(o.item) && o.item || 'pokeball', 56), b = F.add(bh, at.x, at.y + sz * .38, 56, 56, 12, true);
+    F.anim(b, [{ transform: 'translateY(-10px) scale(.3)', opacity: 0, offset: 0 }, { transform: 'translateY(-10px) scale(.3)', opacity: 0, offset: .3 }, { transform: 'translateY(20px) scale(1)', opacity: 1, offset: .42 }, { transform: 'translateY(4px) scale(1.05,.9)', opacity: 1, offset: .5 }, { transform: 'translateY(-60px) scale(1.3) rotate(360deg)', opacity: 1, offset: .68 }, { transform: 'translateY(-60px) scale(1.6)', opacity: 0, offset: .75 }, { opacity: 0 }], { duration: 2200 });
+    F.flash('#ffffff', .6, 1600);
+    var card = o.item ? PP.itemArt(o.item, 90) : psvg(pshape(FD.spark, '#ffe08a', 4));
+    var cd = F.add(card, at.x, at.y + sz * .38 - 60, 90, 90, 14, true);
+    F.anim(cd, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(.2)', opacity: 0, offset: .72 }, { transform: 'scale(1.3) rotate(-8deg)', opacity: 1, offset: .82 }, { transform: 'scale(1.15) rotate(0)', opacity: 1, offset: .96 }, { transform: 'scale(1.15)', opacity: 0 }], { duration: 2300 });
+    F.burst({ x: at.x, y: at.y + sz * .38 - 60 }, 'spark', ['#fff6b0', '#ffffff', '#ffd84a'], 14, 110, 20, 1650, 200);
+  };
+  PP.FX_KINDS.push('ballgacha-open');
+
+  // ---- end extras ----
 })();
 
 </script>
@@ -3282,7 +4138,7 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
 .authbox{max-width:440px;margin:6vh auto 0}
 .authbox label{font-family:'Jua';font-size:17px;display:block;margin:10px 0 4px}
 .err{color:#b03020;font-family:'Jua';min-height:24px;margin-top:8px}
-.starters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.starters{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .starters button{background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:6px;cursor:pointer;box-shadow:3px 4px 0 var(--ink);font-family:'Jua';font-size:18px;color:var(--ink)}
 .starters button svg{width:100%;height:auto}
 .starters button.sel{background:#fff3c4;transform:rotate(-2deg) scale(1.04)}
@@ -3309,6 +4165,74 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
   .result-title{font-size:44px}
   .mute{width:38px;height:38px;font-size:17px}
 }
+
+/* ---------- 메인 메뉴: PC 전용 레이아웃 (900px 이상) — 모바일은 .m-mob 그대로 ---------- */
+.m-desk{display:none}
+@keyframes dkin{from{opacity:0}to{opacity:1}}
+@media (min-width:900px){
+  #scr-main .m-mob{display:none}
+  #scr-main .m-desk{display:grid}
+  body.onmain .chatbtn,body.onmain .mute{display:none}
+  #scr-main.on{animation:none}
+  #scr-main .m-desk{animation:dkin .3s ease-out}
+}
+.m-desk{position:fixed;inset:0;z-index:5;grid-template-columns:minmax(340px,36%) 1fr;grid-template-rows:auto 1fr auto;
+  gap:6px 48px;padding:26px clamp(32px,4vw,72px) 20px;overflow:hidden;isolation:isolate}
+.dk-bg{position:absolute;inset:-24px;z-index:-2;filter:blur(5px) saturate(.75);opacity:.6;pointer-events:none}
+.dk-bg svg{width:100%;height:100%;display:block}
+.dk-dim{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(214,186,140,.92) 0,rgba(214,186,140,.7) 34%,rgba(214,186,140,.25) 70%,rgba(43,36,32,.18) 100%),
+  radial-gradient(ellipse at 50% 120%,rgba(43,36,32,.35),transparent 60%)}
+.dk-logo{grid-column:1;grid-row:1;align-self:start}
+.dk-logo .logo{font-size:clamp(56px,5.2vw,84px);margin:0}
+.dk-logo .logo[aria-label]{width:min(460px,30vw)!important}
+.dk-top{grid-column:2;grid-row:1;justify-self:end;align-self:start;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;
+  background:rgba(255,250,240,.82);border:2px solid var(--ink);border-radius:20px;padding:5px 8px 5px 16px;box-shadow:2px 3px 0 var(--ink);transform:rotate(.6deg)}
+.dk-top .nm{font-family:'Jua';font-size:20px}
+.dk-top .rec{font-size:16px;color:var(--ink2)}
+.dk-mute{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font-size:18px;cursor:pointer}
+.dk-left{grid-column:1;grid-row:2;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 0 6px 4px;scrollbar-width:none}
+.dk-menu{position:relative;margin:6px 0 0 16px;padding-left:34px;display:flex;flex-direction:column;gap:clamp(0px,.6vh,8px)}
+.dk-menu::before{content:'';position:absolute;left:9px;top:-6px;bottom:-6px;width:2px;background:var(--ink);opacity:.55;border-radius:2px}
+.dk-item{position:relative;display:flex;align-items:baseline;gap:14px;background:none;border:0;padding:clamp(2px,.55vh,7px) 10px;text-align:left;cursor:pointer;
+  font-family:'Jua';font-size:clamp(22px,3.3vh,33px);color:var(--ink2);letter-spacing:1px;transition:transform .16s ease,color .16s;width:fit-content;max-width:100%}
+.dk-item::before{content:'';position:absolute;left:-31px;top:50%;width:11px;height:11px;margin-top:-7px;border:2px solid var(--ink);background:var(--paper2);transform:rotate(45deg);transition:all .16s}
+.dk-item small{font-family:'Gaegu';font-size:clamp(15px,2vh,18px);color:var(--ink);opacity:0;transition:opacity .16s;white-space:nowrap}
+.dk-item.sel{color:#fff7e0;-webkit-text-stroke:1.6px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);transform:translateX(12px) rotate(-1.2deg)}
+.dk-item.sel::before{background:var(--red,#e0533d);width:15px;height:15px;margin-top:-9px;left:-33px;box-shadow:2px 2px 0 var(--ink)}
+.dk-item.sel small{opacity:.85;-webkit-text-stroke:0;text-shadow:none}
+.dk-item .dot{position:absolute;right:-6px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--red,#e0533d);border:2px solid var(--ink);display:none}
+.dk-item .dot.on{display:block}
+.dk-item .cnt{font-family:'Jua';font-size:14px;background:var(--red,#e0533d);color:#fff;border:2px solid var(--ink);border-radius:10px;padding:0 6px;-webkit-text-stroke:0;text-shadow:none;display:none}
+.dk-item .cnt.on{display:inline-block}
+.dk-sep{height:0;border-top:2px dashed var(--ink2);opacity:.5;width:170px;margin:clamp(6px,1.4vh,16px) 0 clamp(2px,.6vh,8px) 10px}
+.dk-right{grid-column:2;grid-row:2;min-height:0;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:10px}
+.dk-news{width:min(700px,100%);transform:rotate(.8deg);margin:0;padding:18px 22px 14px}
+.dk-news h3{margin:0 0 4px;font-size:16px;color:var(--ink2);font-family:'Jua'}
+.dk-slides{position:relative;overflow:hidden;height:clamp(230px,34vh,330px)}
+.dk-slide{position:absolute;inset:0;display:grid;grid-template-columns:1fr minmax(180px,44%);gap:14px;align-items:center;opacity:0;transform:translateX(30px);transition:opacity .45s,transform .45s;pointer-events:none}
+.dk-slide.on{opacity:1;transform:none;pointer-events:auto}
+.dk-slide .tag{display:inline-block;font-family:'Jua';font-size:15px;background:#fff3c4;border:2px solid var(--ink);border-radius:8px;padding:0 8px;transform:rotate(-2deg)}
+.dk-slide .ttl{font-family:'Jua';font-size:clamp(26px,3.6vh,36px);line-height:1.15;margin:8px 0 6px}
+.dk-slide p{margin:0 0 10px;font-size:19px;line-height:1.35}
+.dk-slide .pics{display:flex;align-items:flex-end;justify-content:center;gap:0}
+.dk-slide .pics svg{width:100%;height:auto;max-height:clamp(150px,24vh,240px)}
+.dk-slide .pics>div{flex:1;min-width:0}
+.dk-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}
+.dk-arrow{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font-family:'Jua';font-size:20px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);color:var(--ink)}
+.dk-arrow:hover{background:#fff3c4}
+.dk-dots{display:flex;gap:8px}
+.dk-dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--paper2);cursor:pointer;display:block}
+.dk-dots i.on{background:var(--ink)}
+.dk-hide{font-family:'Jua';font-size:17px;display:flex;align-items:center;gap:6px;cursor:pointer;background:rgba(255,250,240,.75);border:2px solid var(--ink);border-radius:10px;padding:2px 10px}
+.dk-hide input{width:18px;height:18px;accent-color:#2b2420}
+.dk-bottom{grid-column:1/-1;grid-row:3;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dk-pill{font-family:'Jua';font-size:17px;border:2px solid var(--ink);background:rgba(255,250,240,.85);border-radius:22px;padding:6px 16px;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:8px}
+.dk-pill:hover{background:#fff3c4}
+.dk-keys{font-family:'Jua';font-size:16px;color:var(--ink);display:flex;gap:18px;align-items:center;opacity:.85}
+.dk-keys kbd{font-family:'Jua';border:2px solid var(--ink);border-bottom-width:3px;border-radius:6px;padding:0 6px;background:var(--paper);font-size:14px}
+.help h4{margin:12px 0 2px;font-family:'Jua'}
+.help p{margin:0;line-height:1.4}
 </style>
 </head>
 <body>
@@ -3351,9 +4275,11 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
 
 <!-- 메인 -->
 <section class="screen" id="scr-main">
+ <div class="m-mob">
   <div class="row">
     <div class="logo">포켓<span>페이퍼</span></div>
     <div class="spacer"></div>
+    <button class="btn small ghost" id="m-acct" style="display:none;margin-right:6px">⚙ 계정</button>
     <button class="btn small ghost" id="m-logout">로그아웃</button>
   </div>
   <div class="statbar">
@@ -3375,12 +4301,45 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
     <button class="btn" data-go="enhance" style="background:#f3cfa8">강화 · 진화<small>더 강하게!</small></button>
     <button class="btn" data-go="quest" style="background:#ffe9a8" id="m-quest">퀘스트<small>오늘의 할 일</small><span class="dot" id="q-dot"></span></button>
   </div>
+ </div>
+ <div class="m-desk" id="m-desk">
+  <div class="dk-bg" id="dk-bg"></div><div class="dk-dim"></div>
+  <div class="dk-logo"><div class="logo">포켓<span>페이퍼</span></div></div>
+  <div class="dk-top"><span class="nm" id="dk-name"></span><span class="coin"><i></i><span class="coins" id="dk-coins">0</span></span><span id="dk-tier"></span><span class="rec" id="dk-rec"></span><button class="dk-mute" id="mute3" aria-label="소리 켜기/끄기">🔊</button></div>
+  <nav class="dk-left" aria-label="메인 메뉴">
+    <div class="dk-menu" id="dk-menu">
+      <button class="dk-item" data-dk="normal">일반전<small>매칭 · 이기면 코인</small></button>
+      <button class="dk-item" data-dk="ranked">경쟁전<small>점수로 티어 올리기</small></button>
+      <button class="dk-item" data-dk="gacha">뽑기<small>아이템 · 볼 · 포켓몬 얻기</small></button>
+      <button class="dk-item" data-dk="mons">내 포켓몬<small>팀 편성 · 상세</small></button>
+      <button class="dk-item" data-dk="bag">가방<small>아이템 사용</small></button>
+      <button class="dk-item" data-dk="enhance">강화 · 진화<small>더 강하게!</small></button>
+      <button class="dk-item" data-dk="quest">퀘스트<small>오늘의 할 일</small><span class="dot" id="dk-qdot"></span></button>
+      <button class="dk-item" data-dk="chat">채팅<small>전체 채팅</small><span class="cnt" id="dk-chat"></span></button>
+      <button class="dk-item" data-dk="account">계정<small>내 정보 · 로그아웃</small></button>
+      <div class="dk-sep"></div>
+      <button class="dk-item" data-dk="help">? 도움말<small>처음이라면 여기!</small></button>
+    </div>
+  </nav>
+  <div class="dk-right">
+    <div class="card lined tape dk-news" id="dk-news">
+      <h3>📢 새 소식</h3>
+      <div class="dk-slides" id="dk-slides"></div>
+      <div class="dk-nav"><button class="dk-arrow" id="dk-prev" aria-label="이전 소식">◀</button><div class="dk-dots" id="dk-dots"></div><button class="dk-arrow" id="dk-next" aria-label="다음 소식">▶</button></div>
+    </div>
+    <label class="dk-hide"><input type="checkbox" id="dk-hide"> 다시 보지 않기</label>
+  </div>
+  <div class="dk-bottom">
+    <button class="dk-pill" id="dk-pill"></button>
+    <div class="dk-keys"><span>🖱 선택</span><span><kbd>↑</kbd><kbd>↓</kbd> 이동</span><span><kbd>Enter</kbd> 열기</span><span><kbd>Esc</kbd> 뒤로</span></div>
+  </div>
+ </div>
 </section>
 
 <!-- 뽑기 -->
 <section class="screen" id="scr-gacha">
   <div class="topnav"><button class="btn small" data-back>← 뒤로</button><h2>뽑기</h2><div class="spacer"></div><span class="coin"><i></i><span class="coins">0</span></span></div>
-  <div class="tabs" id="g-tabs"><button class="tab on" data-g="normal">일반 뽑기</button><button class="tab" data-g="special">스페셜 뽑기</button><button class="tab" data-g="mon">포켓몬 얻기</button></div>
+  <div class="tabs" id="g-tabs"><button class="tab on" data-g="normal">일반 뽑기</button><button class="tab" data-g="special">스페셜 뽑기</button><button class="tab" data-g="ball">볼 뽑기</button><button class="tab" data-g="mon">포켓몬 얻기</button></div>
   <div class="machines" id="g-machines"></div>
 </section>
 
@@ -3515,36 +4474,17 @@ const typeChip = t => `<span class="chip" style="background:${PP.TYPE_COLOR[t] |
 const enhTag = m => m && (m.enh | 0) > 0 ? `<span class="enh">+${m.enh | 0}</span>` : '';
 const monName = m => esc(sp(m.species).name) + enhTag(m);
 
-// ---------- sound ----------
-let muted = false; try { muted = localStorage.getItem('pokepaper_mute') === '1'; } catch (e) {}
-let actx = null;
-function tone(f, d = .08, type = 'square', vol = .06, slide = 0, delay = 0) {
-  if (muted) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const t0 = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t0); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t0 + d);
-    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
-    o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + d + .02);
-  } catch (e) {}
-}
+// ---------- sound (sfx.js: PP.sfx) ----------
+const snd = (name, o) => { try { if (typeof PP.sfx === 'function') PP.sfx(name, o); } catch (e) {} };
 const SFX = {
-  click: () => tone(520, .05, 'triangle', .05),
-  hit: () => { tone(180, .12, 'sawtooth', .07, -120); },
-  big: () => { tone(140, .18, 'sawtooth', .09, -100); tone(90, .2, 'square', .05, -40, .05); },
-  heal: () => { tone(660, .08, 'sine', .06); tone(880, .1, 'sine', .06, 0, .08); },
-  faint: () => tone(400, .5, 'triangle', .07, -330),
-  coin: () => { tone(988, .06, 'square', .04); tone(1319, .12, 'square', .04, 0, .06); },
-  tear: () => tone(1200, .25, 'sawtooth', .03, -900),
-  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .14, 'square', .05, 0, i * .12)),
-  lose: () => [392, 330, 262].forEach((f, i) => tone(f, .2, 'triangle', .06, 0, i * .18)),
-  shake: () => tone(300, .08, 'square', .05, 80),
-  type: () => tone(700 + Math.random() * 120, .015, 'square', .015),
+  click: () => snd('click'), hit: () => snd('hit'), big: () => snd('hit_super'), heal: () => snd('heal'), faint: () => snd('faint'),
+  coin: () => snd('coin'), tear: () => snd('tear'), win: () => snd('win'), lose: () => snd('lose'), shake: () => snd('ball_shake'), type: () => snd('type'),
 };
-const muteIcon = () => { $('mute').textContent = $('mute2').textContent = muted ? '🔇' : '🔊'; };
+const isMuted = () => typeof PP.sfx === 'function' && PP.sfx.isMuted();
+const muteIcon = () => { $('mute').textContent = $('mute2').textContent = $('mute3').textContent = isMuted() ? '🔇' : '🔊'; $('mute').title = isMuted() ? '효과음 켜기' : '효과음 끄기'; };
 muteIcon();
-$('mute').onclick = $('mute2').onclick = () => { muted = !muted; muteIcon(); try { localStorage.setItem('pokepaper_mute', muted ? '1' : '0'); } catch (e) {} };
-document.addEventListener('click', e => { if (e.target.closest('.btn,.mvbtn')) SFX.click(); });
+$('mute').onclick = $('mute2').onclick = $('mute3').onclick = e => { e.stopPropagation(); if (typeof PP.sfx === 'function') { PP.sfx.toggle(); snd('click'); } muteIcon(); };
+document.addEventListener('click', e => { const t = e.target.closest('.btn,.mvbtn,.tab'); if (t && !t.classList.contains('tab')) SFX.click(); });
 
 // ---------- 조사 (은/는 …) ----------
 function fixJosa(str) {
@@ -3576,8 +4516,9 @@ function confirmBox(msg, yes = '확인', no = '취소') {
 
 let current = '';
 function show(id) {
+  if (id !== current && current) snd(id === 'battle' ? 'switch' : 'page');
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 'scr-' + id));
-  current = id; window.scrollTo(0, 0); document.body.classList.toggle('inbattle', id === 'battle');
+  current = id; window.scrollTo(0, 0); document.body.classList.toggle('inbattle', id === 'battle'); document.body.classList.toggle('onmain', id === 'main');
   document.body.classList.toggle('online', id === 'battle' && !!(B && B.online));
   if (typeof chatOnScreen === 'function') chatOnScreen(id);
   document.querySelectorAll('.coins').forEach(c => c.textContent = save ? save.coins : 0);
@@ -3602,6 +4543,7 @@ function fixSave(s) {
   if (!s.team.length && s.mons.length) s.team = [s.mons[0].uid];
   for (const k in s.bag) if (!(s.bag[k] > 0) || !PP.ITEMS[k]) delete s.bag[k];
   if (!s.pid) s.pid = 'p' + Math.random().toString(36).slice(2, 12);
+  if (!s.owner && isReservedName(s.name)) s.name = '트레이너';
   return s.mons.length ? s : null;
 }
 function loadLocal() { try { const raw = localStorage.getItem(SAVE_KEY); return raw ? fixSave(JSON.parse(raw)) : null; } catch (e) { return null; } }
@@ -3614,11 +4556,12 @@ function persist() {
 }
 async function cloudSave() {
   clearTimeout(cloudT); cloudT = null;
-  if (!account.user || !sb || !save) return;
+  if (!account.user || !sb || !save) return false;
   try {
     const { error } = await sb.from('pokepaper_saves').upsert({ user_id: account.user.id, data: save, updated_at: new Date().toISOString() });
-    if (error) console.warn('cloud save', error.message);
-  } catch (e) { console.warn('cloud save', e); }
+    if (error) { console.warn('cloud save', error.message); return false; }
+    return true;
+  } catch (e) { console.warn('cloud save', e); return false; }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && cloudT) cloudSave(); });
 async function cloudLoad() {
@@ -3674,15 +4617,87 @@ async function authSubmit(signup) {
   } catch (e) { auMsg('연결 오류: ' + (e.message || e)); }
   finally { $('au-login').disabled = $('au-signup').disabled = false; }
 }
+// ---------- 예약 닉네임 · 운영자 ----------
+const OWNER_NICK = '김네모';
+const normNick = n => String(n == null ? '' : n).replace(/\s+/g, '').normalize('NFC');
+const isReservedName = n => normNick(n) === OWNER_NICK;
+// 운영자 = pokepaper_profiles(가입 때 DB 트리거가 정하는 유일 닉네임, 사용자는 수정 불가)의 닉네임이 정확히 김네모일 때만.
+// user_metadata는 사용자가 직접 바꿀 수 있으므로 운영자 판정에 절대 쓰지 않음.
+const isOwner = () => !!(account.user && account.profileNick === OWNER_NICK);
+async function loadProfileNick(user) {
+  try {
+    const { data, error } = await sb.from('pokepaper_profiles').select('nickname').eq('id', user.id).maybeSingle();
+    if (error) throw error;
+    return data && typeof data.nickname === 'string' ? data.nickname : null;
+  } catch (e) { console.warn('profile', e); return null; }
+}
+const ownerBadge = name => name === OWNER_NICK ? ' <span title="운영자">👑</span>' : '';
+const GUEST_BACKUP_KEY = 'pokepaper_save_guest_backup' + (SLOT && SLOT !== '1' ? '_' + SLOT : '');
+function backupGuest(g) { try { if (g) localStorage.setItem(GUEST_BACKUP_KEY, JSON.stringify(g)); } catch (e) {} }
+function loadGuestBackup() { try { const r = localStorage.getItem(GUEST_BACKUP_KEY); return r ? fixSave(JSON.parse(r)) : null; } catch (e) { return null; } }
+function saveSummary(x, title) {
+  const lead = x.mons.find(m => m.uid === x.team[0]) || x.mons[0];
+  return `<div class="card" style="margin:6px 0;padding:8px 12px;flex:1;min-width:200px"><div class="jua small muted">${title}</div>
+    <div class="row" style="align-items:center;gap:8px">${lead ? `<div style="width:56px">${PP.art(lead.species, { size: 56 })}</div>` : ''}
+    <div><div class="jua" style="font-size:20px">${esc(x.name || '트레이너')}</div>
+    <div class="small">코인 ${x.coins | 0} · 포켓몬 ${x.mons.length}마리 · ${TIERS[tierOf(x.rankPts | 0)]} ${x.rankPts | 0}점 · ${x.wins | 0}승 ${x.losses | 0}패</div></div></div></div>`;
+}
+function choose(html, buttons, lock = true) {   // buttons: [[value, label, cls]]
+  return new Promise(res => {
+    const box = modal(html + `<div class="row" style="justify-content:flex-end;flex-wrap:wrap;margin-top:10px">${buttons.map(([v, l, c]) => `<button class="btn ${c || ''}" data-ch="${v}">${l}</button>`).join('')}</div>`, { lock });
+    box.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { modalLocked = false; modalOnClose = null; closeModal(); res(b.dataset.ch); });
+  });
+}
+// 게스트 기록 → 계정. cloud: 계정의 클라우드 저장(없으면 null). 돌려주는 값: 쓸 save 또는 null(새로 시작)
+async function offerGuestTransfer(guest, cloud) {
+  if (!cloud) {
+    const c = await choose(`<h3>게스트 기록을 이 계정으로 옮길까요?</h3><p>이 기기에 게스트로 하던 기록이 있어요.</p>${saveSummary(guest, '게스트 기록')}
+      <p class="small muted">옮기지 않아도 게스트 기록은 이 기기에 보관돼요.</p>`, [['new', '새로 시작'], ['move', '옮기기', 'green']]);
+    return c === 'move' ? guest : null;
+  }
+  const c = await choose(`<h3>어떤 기록을 쓸까요?</h3><p>이 계정에는 이미 기록이 있어요. 하나만 고를 수 있어요.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">${saveSummary(cloud, '이 계정의 기록')}${saveSummary(guest, '게스트 기록')}</div>
+    <p class="small err">게스트 기록을 고르면 계정의 기존 기록이 게스트 기록으로 바뀌어요. (예전 계정 기록은 이 기기에 백업만 남아요)</p>`,
+    [['cloud', '계정 기록 유지', 'green'], ['guest', '게스트 기록으로 바꾸기', 'red']]);
+  if (c !== 'guest') return cloud;
+  const sure = await choose(`<h3>정말 바꿀까요?</h3>${saveSummary(cloud, '사라지는 기록 (계정)')}<p class="err jua">위 계정 기록이 게스트 기록으로 덮어써져요!</p>`, [['no', '취소'], ['yes', '바꾸기', 'red']]);
+  if (sure !== 'yes') return cloud;
+  try { localStorage.setItem('pokepaper_save_cloud_backup_' + account.user.id, JSON.stringify(cloud)); } catch (e) {}
+  return guest;
+}
+function showLoadError(user, nickHint, err) {
+  auMsg('');
+  const box = modal(`<h3>저장을 불러오지 못했어요</h3><p>서버에서 계정 기록을 읽는 중에 문제가 생겼어요${err ? ` (${esc(String(err.message || err).slice(0, 80))})` : ''}.</p>
+    <p class="small">기록이 없는 게 아니라 <b>못 읽은 것</b>이라서, 기존 기록을 지키려고 새로 시작은 막아 두었어요. 잠시 뒤 다시 시도해 주세요.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="le-out">로그아웃</button><button class="btn green" id="le-retry">다시 시도</button></div>`, { lock: true });
+  box.querySelector('#le-retry').onclick = () => { modalLocked = false; closeModal(); onLoggedIn(user, nickHint); };
+  box.querySelector('#le-out').onclick = async () => { modalLocked = false; closeModal(); try { await sb.auth.signOut(); } catch (e) {} account.user = null; save = null; show('auth'); };
+}
 async function onLoggedIn(user, nickHint) {
-  account.user = user; account.guest = false;
-  account.nick = (user.user_metadata && user.user_metadata.nickname) || nickHint || '트레이너';
+  account.user = user; account.guest = false; account.profileNick = null;
   auMsg('저장 불러오는 중…');
-  let s = null, ok = true;
-  try { s = await cloudLoad(); } catch (e) { ok = false; console.warn('cloud load', e); }
-  if (!s) { const loc = loadLocal(); if (loc && loc.owner === user.id) s = loc; }   // offline cache
-  if (s) { save = s; save.owner = user.id; save.name = account.nick; persist(); auMsg(''); goMain(); }
-  else { if (!ok) toast('클라우드 저장을 불러오지 못했어요. 새로 시작해요.'); auMsg(''); startOnboarding(account.nick); }
+  account.profileNick = await loadProfileNick(user);   // 실패하면 null → 표시만 메타데이터로, 운영자 아님
+  account.nick = account.profileNick || (user.user_metadata && user.user_metadata.nickname) || nickHint || '트레이너';
+  const local = loadLocal();
+  const guest = local && !local.owner ? local : null;
+  if (guest) backupGuest(guest);   // 무엇을 고르든 게스트 기록은 따로 보관
+  let cloud = null;
+  try { cloud = await cloudLoad(); }
+  catch (e) {
+    console.warn('cloud load', e);
+    if (local && local.owner === user.id) { save = local; save.name = account.nick; ownerSetup(); persist(); auMsg(''); goMain(); toast('서버 기록을 못 읽어서 이 기기에 저장된 기록으로 시작해요'); return; }
+    return showLoadError(user, nickHint, e);   // 실패를 "기록 없음"으로 보지 않음
+  }
+  if (!cloud && local && local.owner === user.id) cloud = local;   // 업로드 전에 끊긴 이 기기 캐시
+  auMsg('');
+  let s = cloud;
+  if (guest && guest.mons.length) s = await offerGuestTransfer(guest, cloud);
+  if (s) {
+    const moved = s === guest;
+    save = s; save.owner = user.id; save.name = account.nick;
+    ownerSetup(); persist(); goMain();
+    if (moved) { const ok = await cloudSave(); toast(ok ? '게스트 기록을 계정으로 옮겼어요!' : '옮겼어요. 서버 저장은 연결되면 다시 시도해요'); if (!ok) persist(); }
+  } else startOnboarding(account.nick);
 }
 $('au-login').onclick = () => authSubmit(false);
 $('au-signup').onclick = () => authSubmit(true);
@@ -3690,11 +4705,25 @@ $('au-pw').addEventListener('keydown', e => { if (e.key === 'Enter') authSubmit(
 $('au-guest').onclick = () => {
   account.user = null; account.guest = true;
   const loc = loadLocal();
-  if (loc && !loc.owner) { save = loc; goMain(); } else startOnboarding(null);
+  if (loc && !loc.owner) { save = loc; goMain(); return; }
+  const bk = loadGuestBackup();   // 계정 기록이 이 기기 저장칸을 쓰는 중이면 게스트 백업에서 이어서
+  if (bk && !bk.owner) { save = bk; persist(); goMain(); toast('게스트 기록을 이어서 해요'); return; }
+  startOnboarding(null);
 };
+function guestToAccount() {
+  if (account.user) return toast('이미 계정으로 로그인되어 있어요');
+  choose(`<h3>게스트 기록 계정으로 옮기기</h3>${save ? saveSummary(save, '지금 게스트 기록') : ''}
+    <p>로그인하거나 회원가입하면 이 기록을 계정으로 옮길지 물어봐요. 계정에 이미 기록이 있으면 어느 쪽을 쓸지 고를 수 있어요.</p>`,
+    [['no', '취소'], ['go', '로그인 / 회원가입 하러 가기', 'blue']], false).then(c => {
+    if (c !== 'go') return;
+    if (save) { persist(); backupGuest(save); }
+    account.guest = false; save = null; auMsg('로그인하거나 회원가입하면 게스트 기록을 옮길 수 있어요'); show('auth');
+  });
+}
+$('m-acct').onclick = () => openAccount();
 $('m-logout').onclick = async () => {
   if (account.user) { if (cloudT) await cloudSave(); try { await sb.auth.signOut(); } catch (e) {} }
-  account.user = null; account.guest = false; save = null; auMsg(''); show('auth');
+  account.user = null; account.profileNick = null; account.guest = false; save = null; auMsg(''); show('auth');
 };
 
 // ---------- onboarding ----------
@@ -3704,7 +4733,7 @@ function startOnboarding(fixedName) {
   $('st-name').value = fixedName || '';
   starterPick = null; $('st-msg').textContent = '';
   const box = $('st-starters'); box.innerHTML = '';
-  ['pikachu', 'squirtle', 'bulbasaur'].forEach(id => {
+  ['pikachu', 'charmander', 'squirtle', 'bulbasaur'].forEach(id => {
     if (!PP.SPECIES[id]) return;
     const b = document.createElement('button');
     b.innerHTML = PP.art(id, { size: 120 }) + `<div>${esc(sp(id).name)}</div><div class="types">${sp(id).types.map(typeChip).join('')}</div>`;
@@ -3714,8 +4743,9 @@ function startOnboarding(fixedName) {
   $('st-go').onclick = () => {
     const name = fixedName || $('st-name').value.trim();
     if (!name) return $('st-msg').textContent = '이름을 적어 줘!';
+    if (!fixedName && isReservedName(name)) return $('st-msg').textContent = '사용할 수 없는 닉네임이에요';
     if (!starterPick) return $('st-msg').textContent = '파트너를 골라 줘!';
-    save = newSave(name, starterPick); persist(); SFX.win(); goMain();
+    save = newSave(name, starterPick); ownerSetup(); persist(); SFX.win(); goMain();
     toast(`${esc(sp(starterPick).name)}와(과) 함께 모험 시작!`);
   };
   show('start');
@@ -3730,13 +4760,15 @@ function tierBadge(pts) {
 }
 function goMain() {
   if (!save) return show('auth');
-  $('m-name').innerHTML = esc(save.name) + (account.user ? '' : ' <span class="chip">게스트</span>');
+  $('m-name').innerHTML = esc(save.name) + (isOwner() ? ownerBadge(save.name) : '') + (account.user ? '' : ' <span class="chip">게스트</span>');
+  $('m-name').style.cursor = 'pointer'; $('m-name').onclick = openAccount; $('m-acct').style.display = '';
   $('m-coins').textContent = save.coins;
   $('m-tier').innerHTML = tierBadge(save.rankPts);
   $('m-record').textContent = `${save.wins}승 ${save.losses}패`;
   $('m-logout').textContent = account.user ? '로그아웃' : '처음 화면';
   $('m-team').innerHTML = teamMons().map(m => `<div class="mini">${PP.art(m.species, { size: 72 })}<div class="jua">${monName(m)}</div><div>Lv${m.level}</div></div>`).join('') || '<span class="muted">팀이 비어 있어요</span>';
   qDot();
+  renderDesk();
   show('main');
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
@@ -3749,7 +4781,13 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
 // ---------- gacha ----------
 const MON_GACHA_PRICE = 60;
 let gachaTab = 'normal';
-document.querySelectorAll('#g-tabs .tab').forEach(t => t.onclick = () => { gachaTab = t.dataset.g; openGacha(); });
+document.querySelectorAll('#g-tabs .tab').forEach(t => t.onclick = () => { if (gachaTab !== t.dataset.g) snd('tab'); gachaTab = t.dataset.g; openGacha(); });
+function uiArtSafe(name, size) {   // art.js 그림이 없으면 '' (대체 그림 사용)
+  if (typeof PP.uiArt !== 'function') return '';
+  try { const a = PP.uiArt(name, { size, width: size, height: size }); return typeof a === 'string' && a.indexOf('<svg') >= 0 ? a : ''; } catch (e) { return ''; }
+}
+const GACHA_SEAL = { normal: '?', special: '★', ball: '●' };
+const GACHA_BTN = { normal: 'yellow', special: 'purple', ball: 'red' };
 function speciesOdds() {
   const base = Array.isArray(PP.WILD_LIST) && PP.WILD_LIST.length ? PP.WILD_LIST : Object.keys(PP.SPECIES);
   const ids = base.filter(id => PP.SPECIES[id] && !PP.SPECIES[id].evolvedOnly && (PP.SPECIES[id].rarity | 0) > 0);
@@ -3767,6 +4805,7 @@ function openGacha() {
       <p class="small">덤불 3개 중 하나를 골라 튀어나온 야생 포켓몬과 배틀! 볼을 던져 잡아 보자. (레벨은 내 팀 평균 근처 · 입장료는 잡든 못 잡든 사용돼요)</p>
       <button class="btn green" id="g-mon" style="font-size:22px" ${save.coins < MON_GACHA_PRICE ? 'disabled' : ''}>덤불 뒤지기 · ${MON_GACHA_PRICE}코인</button>
       ${save.coins < MON_GACHA_PRICE ? '<div class="small err">코인이 부족해요</div>' : ''}
+      ${(save.bag.legend_ticket | 0) > 0 ? `<div class="ticket" style="margin-top:10px;justify-content:center;flex-wrap:wrap">${PP.itemArt('legend_ticket', 40)}<button class="btn purple" id="g-legend" style="font-size:20px">전설 확정권 사용 (보유 ${save.bag.legend_ticket})</button><div class="small" style="width:100%">코인 대신 확정권 1장! 덤불 3개 모두 전설의 포켓몬 — 배틀해서 볼로 잡아야 해요.</div></div>` : ''}
       <details style="margin-top:10px;text-align:left" open><summary class="jua">포켓몬별 출현 확률</summary>
       <table class="odds">${speciesOdds().map(([id, q]) => `<tr><td>${esc(sp(id).name)}${sp(id).legendary ? ' <span class="chip" style="background:#f3e0ff">전설</span>' : ''}</td><td>${(q * 100).toFixed(q < .01 ? 2 : 1)}%</td></tr>`).join('')}</table></details>`;
     box.appendChild(div);
@@ -3774,6 +4813,13 @@ function openGacha() {
       if (save.coins < MON_GACHA_PRICE) return toast('코인이 부족해요');
       save.coins -= MON_GACHA_PRICE; qAdd('gachas', 1); persist();
       openBushes('wild');
+    };
+    const lg = $('g-legend');
+    if (lg) lg.onclick = async () => {
+      if (!((save.bag.legend_ticket | 0) > 0)) return toast('전설 확정권이 없어요');
+      if (!(await confirmBox('전설 확정권 1장을 써서 덤불을 뒤질까요? 덤불 3개 모두 전설의 포켓몬이 숨어 있어요!', '사용!'))) return;
+      bagAdd('legend_ticket', -1); qAdd('gachas', 1); persist();
+      openBushes('wild', { legend: true });
     };
     show('gacha');
     return;
@@ -3784,10 +4830,12 @@ function openGacha() {
     const sorted = [...G.pool].sort((a, b) => b[1] - a[1]);
     const div = document.createElement('div');
     div.className = 'card machine tape'; div.style.marginTop = '0';
-    div.innerHTML = `<h3>${kind === 'normal' ? '일반 뽑기' : '스페셜 뽑기'}</h3>
-      <div class="envelope ${kind === 'special' ? 'sp' : ''}" style="width:150px;height:100px;margin:6px auto 12px;animation:none"><div class="body"></div><div class="strip"></div><div class="seal">${kind === 'normal' ? '?' : '★'}</div></div>
+    const machineArt = kind === 'ball' ? uiArtSafe('ballgacha', 150) : '';
+    div.innerHTML = `<h3>${esc(G.name || (kind === 'normal' ? '일반 뽑기' : '스페셜 뽑기'))}</h3>
+      ${machineArt ? `<div style="width:150px;margin:6px auto 12px">${machineArt}</div>` : `<div class="envelope ${kind === 'special' ? 'sp' : ''}" style="width:150px;height:100px;margin:6px auto 12px;animation:none"><div class="body"></div><div class="strip"></div><div class="seal">${GACHA_SEAL[kind] || '?'}</div></div>`}
+      ${kind === 'ball' ? '<p class="small">야생 포켓몬을 잡을 볼을 뽑아요. 마스터볼은 1%!</p>' : ''}
       <div class="row" style="justify-content:center">
-        <button class="btn ${kind === 'normal' ? 'yellow' : 'purple'}" data-n="1">1회 · ${G.price}코인</button>
+        <button class="btn ${GACHA_BTN[kind] || 'yellow'}" data-n="1">1회 · ${G.price}코인</button>
         <button class="btn" data-n="10">10연 · ${G.price * 10}코인</button>
       </div>
       <details style="margin-top:10px;text-align:left"><summary class="jua">확률표 보기</summary>
@@ -3810,18 +4858,19 @@ function doGacha(kind, n) {
   for (let i = 0; i < n; i++) { const id = PP.rollGacha(kind); got.push(id); bagAdd(id, 1); }
   qAdd('gachas', n);
   persist();
+  snd('gacha_roll');
   const fx = $('gfx');
   const first = n === 1 ? got[0] : got.find(id => isRare(kind, id)) || got[0];
   fx.innerHTML = `<div class="envelope ${kind === 'special' ? 'sp' : ''}" id="env"><div class="body"></div>
     <div class="reveal">${isRare(kind, first) ? '<div class="burst"></div>' : ''}<div style="position:relative;z-index:1">${PP.itemArt(first, 64)}</div><div class="jua" style="position:relative;z-index:1">${n === 1 ? esc(itemName(first)) : n + '개!'}</div></div>
-    <div class="strip"></div><div class="seal">${kind === 'normal' ? '?' : '★'}</div></div>
+    <div class="strip"></div><div class="seal">${GACHA_SEAL[kind] || '?'}</div></div>
     <p class="jua" style="color:#fff;font-size:22px;text-shadow:2px 2px 0 #000" id="env-hint">봉투를 눌러서 뜯어!</p>`;
   fx.classList.add('on');
   const env = $('env'); let opened = false;
   const open = () => {
     if (opened) return; opened = true; SFX.tear(); env.classList.add('open'); $('env-hint').textContent = '';
     setTimeout(() => {
-      SFX.coin();
+      snd(got.some(id => isRare(kind, id)) ? 'gacha_rare' : 'gacha_reveal');
       const list = n === 1 ? got : got;
       const res = document.createElement('div');
       env.style.display = 'none'; $('env-hint').style.display = 'none';
@@ -3839,19 +4888,19 @@ function doGacha(kind, n) {
 }
 
 // ---------- bag ----------
-const KIND_KO = { heal: '회복', revive: '부활', pp: 'PP 회복', cure: '상태 회복', levelup: '레벨업', ball: '볼', hold: '지닌 물건' };
+const KIND_KO = { heal: '회복', revive: '부활', pp: 'PP 회복', cure: '상태 회복', levelup: '레벨업', ball: '볼', hold: '지닌 물건', enhance: '강화', legend: '전설' };
 function openBag() {
   const ids = Object.keys(save.bag).filter(k => save.bag[k] > 0);
-  const order = ['heal', 'revive', 'cure', 'pp', 'levelup', 'ball', 'hold'];
+  const order = ['heal', 'revive', 'cure', 'pp', 'levelup', 'ball', 'hold', 'enhance', 'legend'];
   ids.sort((a, b) => order.indexOf((PP.ITEMS[a] || {}).kind) - order.indexOf((PP.ITEMS[b] || {}).kind));
   $('bag-list').innerHTML = ids.length ? '' : '<p class="muted">가방이 비어 있어요. 뽑기에서 아이템을 얻어 봐!</p>';
   for (const id of ids) {
     const it = PP.ITEMS[id] || {};
     const d = document.createElement('div'); d.className = 'item';
     const usable = it.kind !== 'ball';
-    const toEnh = it.kind === 'enhance';
-    d.innerHTML = `${PP.itemArt(id, 48)}<div style="flex:1"><div class="jua">${esc(it.name || id)} <span class="chip">${KIND_KO[it.kind] || ''}</span></div><div class="d">${esc(it.desc || '')}</div></div><div class="center"><div class="cnt">×${save.bag[id]}</div>${usable ? `<button class="btn small green">${it.kind === 'hold' ? '장착' : toEnh ? '강화하러' : '사용'}</button>` : ''}</div>`;
-    if (usable) d.querySelector('button').onclick = () => toEnh ? (enhTab = 'enh', enhUseTicket = true, openEnhance()) : pickMonFor(id, () => openBag());
+    const toEnh = it.kind === 'enhance', toLeg = it.kind === 'legend';
+    d.innerHTML = `${PP.itemArt(id, 48)}<div style="flex:1"><div class="jua">${esc(it.name || id)} <span class="chip">${KIND_KO[it.kind] || ''}</span></div><div class="d">${esc(it.desc || '')}</div></div><div class="center"><div class="cnt">×${save.bag[id]}</div>${usable ? `<button class="btn small green">${it.kind === 'hold' ? '장착' : toEnh ? '강화하러' : toLeg ? '쓰러 가기' : '사용'}</button>` : ''}</div>`;
+    if (usable) d.querySelector('button').onclick = () => toEnh ? (enhTab = 'enh', enhUseTicket = true, openEnhance()) : toLeg ? (gachaTab = 'mon', openGacha()) : pickMonFor(id, () => openBag());
     $('bag-list').appendChild(d);
   }
   show('bag');
@@ -3888,7 +4937,7 @@ function useItemOn(m, itemId) {
     if (m.level > lv && !/레벨|Lv/.test(r.msg || '')) msg += `<br>${monName(m)}의 레벨이 ${m.level}이(가) 되었다!`;
     if (learned.length && !/배웠/.test(r.msg || '')) msg += '<br>' + learned.map(x => `${monName(m)}은(는) ${esc((PP.MOVES[x] || {}).name || x)}을(를) 배웠다!`).join('<br>');
     modal(`<div class="center">${PP.art(m.species, { size: 120 })}<p class="jua" style="font-size:20px">${msg}</p><button class="btn green" id="ok1">좋아!</button></div>`).querySelector('#ok1').onclick = closeModal;
-    SFX.heal();
+    snd(m.level > lv ? 'levelup' : 'heal');
   } else toast(esc((r && r.msg) || '효과가 없다…'));
 }
 
@@ -3981,7 +5030,7 @@ function openEnhance(uid) {
   show('enhance');
 }
 let enhTab = 'enh';
-document.querySelectorAll('#scr-enhance .tab').forEach(t => t.onclick = () => { enhTab = t.dataset.tab; openEnhance(); });
+document.querySelectorAll('#scr-enhance .tab').forEach(t => t.onclick = () => { if (enhTab !== t.dataset.tab) snd('tab'); enhTab = t.dataset.tab; openEnhance(); });
 function renderEvoPanel() {
   const m = monByUid(enhSel), P = $('enh-panel');
   if (!m) { P.innerHTML = '<p>포켓몬을 골라 줘!</p>'; return; }
@@ -4017,9 +5066,9 @@ function renderEvoPanel() {
       <div class="evofx" id="evofx"><div class="glow"></div><div class="a">${PP.art(fromSp, { size: 200 })}</div><div class="b">${PP.art(m.species, { size: 200 })}</div><div class="fxlayer" id="evo-layer"></div></div>
       <div id="evo-after" style="min-height:90px"></div></div>`, { lock: true });
     await sleep(300); $('evofx').classList.add('go');
-    for (let i = 0; i < 6; i++) tone(500 + i * 90, .12, 'triangle', .05, 0, i * .3);
+    snd('evolve');
     artFx($('evo-layer'), { move: 'evolve', from: fromSp, to: m.species });
-    await sleep(2400); SFX.win();
+    await sleep(2400); snd('levelup');
     $('evo-t').textContent = `축하해! ${sp(fromSp).name}은(는) ${sp(m.species).name}(으)로 진화했다!`;
     $('evo-after').innerHTML = learned.map(x => `<div class="jua">${esc((PP.MOVES[x] || {}).name || x)}을(를) 배웠다!</div>`).join('') + '<button class="btn green" id="evo-ok" style="margin-top:8px">좋아!</button>';
     $('evo-t').textContent = fixJosa($('evo-t').textContent);
@@ -4069,14 +5118,14 @@ function renderEnhPanel(anim) {
     qAdd('enhances', 1);
     persist();
     $('anvil').classList.add('go');
-    for (let i = 0; i < 3; i++) { setTimeout(() => tone(900 - i * 60, .06, 'square', .06), 230 + i * 350); }
+    for (let i = 0; i < 3; i++) { setTimeout(() => snd('hammer'), 230 + i * 350); }
     await sleep(1100);
-    if (await artFx($('anvil'), { move: r.ok ? 'enhance-success' : 'enhance-fail' })) { r.ok ? SFX.win() : SFX.lose(); }
+    if (await artFx($('anvil'), { move: r.ok ? 'enhance-success' : 'enhance-fail' })) { snd(r.ok ? 'enhance_ok' : 'enhance_fail'); }
     else if (r.ok) {
       const sp_ = $('spark');
       sp_.innerHTML = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2; return `<i style="--x:${Math.cos(a) * 110}px;--y:${Math.sin(a) * 110}px"></i>`; }).join('');
-      SFX.win();
-    } else SFX.lose();
+      snd('enhance_ok');
+    } else snd('enhance_fail');
     await sleep(500);
     modal(`<div class="center"><div class="result-title ${r.ok ? '' : 'lose'}" style="font-size:44px">${r.ok ? '강화 성공!' : '강화 실패…'}</div>${PP.art(m.species, { size: 120 })}<p class="jua" style="font-size:20px">${esc(r.msg || '')}</p><button class="btn green" id="ok2">확인</button></div>`).querySelector('#ok2').onclick = () => { closeModal(); openEnhance(); };
   };
@@ -4114,7 +5163,7 @@ function qAdd(stat, n = 1) {
   persist(); qDot();
 }
 const qDone = q => { const d = QUESTS.find(x => x.id === q.id); return !!d && (save.quest.cnt[d.stat] || 0) >= d.goal; };
-function qDot() { if (!save) return; ensureQuests(); $('q-dot').classList.toggle('on', save.quest.list.some(q => !q.claimed && qDone(q))); }
+function qDot() { if (!save) return; ensureQuests(); const on = save.quest.list.some(q => !q.claimed && qDone(q)); $('q-dot').classList.toggle('on', on); $('dk-qdot').classList.toggle('on', on); }
 function openQuests(stampIdx) {
   ensureQuests();
   const ms = 86400e3 - ((Date.now() + 9 * 3600e3) % 86400e3);
@@ -4135,7 +5184,7 @@ function openQuests(stampIdx) {
       q.claimed = true; save.coins += q.reward; persist(); SFX.coin(); qDot();
       toast(`퀘스트 완료! 코인 +${q.reward}`);
       openQuests(i);
-      tone(160, .15, 'square', .08, -60, .05);
+      snd('stamp');
     };
     box.appendChild(w);
   });
@@ -4149,7 +5198,7 @@ function countUp(el, to) {
   const iv = setInterval(() => {
     const k = Math.min(1, (Date.now() - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
     el.textContent = v;
-    if (v !== lastN && v % 3 === 0) tone(1100 + (v % 7) * 30, .03, 'square', .025);
+    if (v !== lastN && v % 3 === 0) snd('tick');
     lastN = v;
     if (k >= 1) { clearInterval(iv); el.textContent = to; SFX.coin(); }
   }, 30);
@@ -4186,12 +5235,19 @@ function makeAiTeam(n, base, noLegend) {
 
 // ---------- bushes ----------
 let bushMode = 'wild';
-function openBushes(mode) {
+function legendPicks() {   // 전설 확정권: LEGEND_LIST에서 서로 다른 3마리 (부족하면 중복 허용)
+  const L = (Array.isArray(PP.LEGEND_LIST) && PP.LEGEND_LIST.length ? PP.LEGEND_LIST : Object.keys(PP.SPECIES).filter(id => PP.SPECIES[id].legendary && !PP.SPECIES[id].evolvedOnly)).slice();
+  const out = [];
+  for (let i = 0; i < 3; i++) { const pool = L.filter(id => !out.includes(id)); const src = pool.length ? pool : L; out.push(src[rint(0, src.length - 1)]); }
+  return out;
+}
+function openBushes(mode, opt = {}) {
   bushMode = mode;
   const base = teamAvg();
-  const picks = [0, 1, 2].map(() => { const id = randSpecies(false); return { id, level: levelFor(id, base) }; });
+  const ids = opt.legend ? legendPicks() : [0, 1, 2].map(() => randSpecies(false));
+  const picks = ids.map(id => ({ id, level: levelFor(id, base) }));
   $('bush-title').textContent = mode === 'wild' ? '포켓몬 얻기' : mode === 'gacha' ? '포켓몬 뽑기' : '승리 보상!';
-  $('bush-msg').textContent = mode === 'wild' ? '덤불 하나를 골라 봐! 무엇이 숨어 있을까?' : mode === 'gacha' ? '덤불 하나를 골라 봐! 어떤 포켓몬이 나올까?' : '이겼다! 덤불 하나를 골라 포켓몬을 데려가자!';
+  $('bush-msg').textContent = opt.legend ? '전설의 기운이 느껴진다…! 덤불 하나를 골라 봐!' : mode === 'wild' ? '덤불 하나를 골라 봐! 무엇이 숨어 있을까?' : mode === 'gacha' ? '덤불 하나를 골라 봐! 어떤 포켓몬이 나올까?' : '이겼다! 덤불 하나를 골라 포켓몬을 데려가자!';
   $('bush-back').style.display = 'none';   // 입장료를 냈으니 뒤로 가기 없음
   $('bush-after').innerHTML = '';
   const box = $('bushes'); box.innerHTML = '';
@@ -4200,14 +5256,14 @@ function openBushes(mode) {
     const b = document.createElement('button'); b.className = 'bush';
     b.innerHTML = `<div class="who"><div class="burst" style="display:none"></div><div style="position:relative">${PP.art(p.id, { size: 120 })}</div></div><div class="shk">${PP.bushArt(160)}</div><div class="lbl"></div>`;
     b.onclick = async () => {
-      if (chosen) return; chosen = true; SFX.shake();
+      if (chosen) return; chosen = true; snd('rustle');
       b.classList.add('chosen');
       await sleep(1500);
       b.classList.add('show'); b.querySelector('.lbl').innerHTML = `${esc(sp(p.id).name)} Lv${p.level}`;
       if (mode === 'wild') {
         $('bush-msg').textContent = `앗! 야생 ${sp(p.id).name}이(가) 튀어나왔다!`;
         $('bush-msg').textContent = fixJosa($('bush-msg').textContent);
-        SFX.big();
+        snd('appear');
         await sleep(1100);
         const wild = PP.makeMon(p.id, p.level); wild.hp = wild.maxHp;
         startLocalBattle({ kind: 'wild', mode: 'wild', oppTeam: [wild], oppName: '야생 ' + sp(p.id).name, ai: 'easy' });
@@ -4320,10 +5376,10 @@ async function playEvent(e) {
   if (!B || B.dead) return;
   const V = B.view;
   switch (e.t) {
-    case 'text': await say(e.msg); break;
+    case 'text': if (/맞지 않았다|효과가 없는/.test(e.msg || '')) snd('miss'); await say(e.msg); break;
     case 'move': {
       const P = pos(e.side), el = $('sp-' + P), M = PP.MOVES[e.move] || {};
-      el.classList.remove('lunge'); void el.offsetWidth; el.classList.add('lunge'); tone(600, .06, 'triangle', .05);
+      el.classList.remove('lunge'); void el.offsetWidth; el.classList.add('lunge'); snd('attack', { type: M.type, cat: M.cat, move: e.move });
       const d = e._dmg || {};
       const fx = battleFx({ move: e.move, type: M.type, cat: M.cat, from: spriteCenter(P), to: spriteCenter(P === 'me' ? 'op' : 'me'), crit: !!d.crit, eff: d.eff == null ? 1 : d.eff, side: P === 'me' ? 0 : 1 });
       await sleep(330); el.classList.remove('lunge');
@@ -4333,13 +5389,14 @@ async function playEvent(e) {
     case 'damage': {
       const S = V.sides[e.side], m = S.team[S.active]; if (m) { m.hp = e.hp; if (e.maxHp) m.maxHp = e.maxHp; }
       const el = $('sp-' + pos(e.side)); el.classList.remove('hit', 'flash'); void el.offsetWidth;
-      el.classList.add(e.eff > 1 ? 'flash' : 'hit'); (e.eff > 1 || e.crit) ? SFX.big() : SFX.hit();
+      el.classList.add(e.eff > 1 ? 'flash' : 'hit');
+      if (e.reason && e.reason !== 'move') snd('hit_weak'); else { snd(e.eff > 1 ? 'hit_super' : e.eff < 1 ? 'hit_weak' : 'hit'); if (e.crit) snd('crit'); }
       if (e.eff > 1) { $('arena').animate([{ filter: 'brightness(1.6)' }, { filter: 'none' }], 300); }
       setHp(e.side); await sleep(620); el.classList.remove('hit', 'flash'); break;
     }
     case 'heal': { const S = V.sides[e.side], m = S.team[S.active]; if (m) { m.hp = e.hp; if (e.maxHp) m.maxHp = e.maxHp; } SFX.heal(); setHp(e.side); floaty(pos(e.side), '+HP', '#2f8a2f'); await sleep(500); break; }
-    case 'status': { const S = V.sides[e.side], m = S.team[S.active]; if (m) m.status = e.status || null; renderInfo(e.side); if (e.status) floaty(pos(e.side), STATUS_KO[e.status] || e.status, '#7b3fa0'); await sleep(350); break; }
-    case 'stat': { const up = e.change > 0; floaty(pos(e.side), `${STAT_KO[e.stat] || e.stat} ${(up ? '▲' : '▼').repeat(Math.min(3, Math.abs(e.change)))}`, up ? '#c0392b' : '#2a5db0'); tone(up ? 500 : 400, .2, 'sine', .05, up ? 300 : -200); await sleep(450); break; }
+    case 'status': { const S = V.sides[e.side], m = S.team[S.active]; if (m) m.status = e.status || null; renderInfo(e.side); snd(e.status ? 'status' : 'cure', { status: e.status }); if (e.status) floaty(pos(e.side), STATUS_KO[e.status] || e.status, '#7b3fa0'); await sleep(350); break; }
+    case 'stat': { const up = e.change > 0; floaty(pos(e.side), `${STAT_KO[e.stat] || e.stat} ${(up ? '▲' : '▼').repeat(Math.min(3, Math.abs(e.change)))}`, up ? '#c0392b' : '#2a5db0'); snd(up ? 'statup' : 'statdown'); await sleep(450); break; }
     case 'faint': {
       const S = V.sides[e.side], m = S.team[S.active]; if (m) m.hp = 0; SFX.faint();
       const P = pos(e.side), fx = battleFx({ move: 'faint', to: spriteCenter(P), from: spriteCenter(P), side: P === 'me' ? 0 : 1 });
@@ -4348,7 +5405,7 @@ async function playEvent(e) {
     case 'switch': {
       const el = $('sp-' + pos(e.side)); el.classList.add('out'); await sleep(300);
       V.sides[e.side].active = e.index; renderSprite(e.side); renderInfo(e.side);
-      const el2 = $('sp-' + pos(e.side)); el2.classList.add('out'); void el2.offsetWidth; el2.classList.remove('out'); tone(700, .1, 'triangle', .05, 200);
+      const el2 = $('sp-' + pos(e.side)); el2.classList.add('out'); void el2.offsetWidth; el2.classList.remove('out'); snd('switch');
       const P = pos(e.side), fx = battleFx({ move: 'switch-in', to: spriteCenter(P), from: spriteCenter(P), side: P === 'me' ? 0 : 1 });
       await sleep(380); await fx; break;
     }
@@ -4364,12 +5421,12 @@ async function ballAnim(e) {
   void ball.offsetWidth;
   const tx = tr.left - ar.left + tr.width / 2 - 22, ty = tr.top - ar.top + tr.height * .55;
   ball.style.left = tx + 'px'; ball.style.top = (ty - 40) + 'px';
-  tone(300, .5, 'sine', .04, 500); await sleep(650);
-  $('sp-op').classList.add('caught'); tone(1000, .15, 'square', .04, -600); await sleep(400);
+  snd('ball_throw'); await sleep(650);
+  $('sp-op').classList.add('caught'); snd('ball_open'); await sleep(400);
   ball.style.transition = 'top .3s ease-in'; ball.style.top = ty + 'px'; await sleep(450);
   for (let i = 0; i < Math.min(3, e.shakes | 0); i++) { ball.classList.remove('wig'); void ball.offsetWidth; ball.classList.add('wig'); SFX.shake(); await sleep(800); }
-  if (e.caught) { SFX.win(); ball.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], 400); floaty('op', '★ 잡았다! ★', '#c0392b'); await sleep(900); }
-  else { tone(200, .2, 'sawtooth', .05, 300); ball.remove(); $('sp-op').classList.remove('caught'); await sleep(400); }
+  if (e.caught) { snd('ball_caught'); ball.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], 400); floaty('op', '★ 잡았다! ★', '#c0392b'); await sleep(900); }
+  else { snd('ball_break'); ball.remove(); $('sp-op').classList.remove('caught'); await sleep(400); }
   if (e.caught) B.ballEl = ball; else ball.remove();
 }
 async function playEvents(evs) {
@@ -4574,6 +5631,7 @@ function finishBattle(ctx, r) {
   const exps = applyExp(ctx);
   persist();
   win || caughtMon ? SFX.win() : SFX.lose();
+  if (exps.some(x => x.to > x.from)) setTimeout(() => snd('levelup'), 900);
   const title = caughtMon ? '포획 성공!' : win ? '승리!' : r.winner == null ? '도망쳤다' : '패배…';
   const oldT = tierOf(oldPts), newT = tierOf(save.rankPts);
   let html = `<div class="result-title ${win || caughtMon ? '' : 'lose'}">${title}</div>`;
@@ -4886,17 +5944,18 @@ function chatRecv(room, p, mine) {
   if (!msg.text) return;
   const log = CHAT.logs[room]; log.push(msg); if (log.length > 50) log.shift();
   const visible = CHAT.open && CHAT.tab === room;
+  if (!mine && !msg.sys && !CHAT.muted) snd('chat');
   if (visible) chatRender(); else if (!mine && !CHAT.muted) { CHAT.unread++; chatBadge(); if (room === 'battle') toastChat(msg); }
 }
 function toastChat(msg) { const t = $('toast'); t.textContent = `💬 ${msg.name}: ${msg.text}`; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
-function chatBadge() { const u = $('chat-unread'); u.textContent = CHAT.unread > 99 ? '99+' : CHAT.unread; u.classList.toggle('on', CHAT.unread > 0); }
+function chatBadge() { const u = $('chat-unread'), d = $('dk-chat'); u.textContent = d.textContent = CHAT.unread > 99 ? '99+' : CHAT.unread; u.classList.toggle('on', CHAT.unread > 0); d.classList.toggle('on', CHAT.unread > 0); }
 function chatRender() {
   const box = $('chat-log'); box.textContent = '';
   const log = CHAT.logs[CHAT.tab];
   if (!log.length) { const d = document.createElement('div'); d.className = 'note sys'; d.textContent = CHAT.tab === 'battle' ? '상대에게 인사해 보자!' : '아직 메시지가 없어요'; box.appendChild(d); }
   for (const m of log) {
     const d = document.createElement('div'); d.className = 'note' + (m.me ? ' me' : '') + (m.sys ? ' sys' : '');
-    if (!m.sys) { const w = document.createElement('span'); w.className = 'who'; w.textContent = `${m.name} · ${TIERS[m.tier]}`; d.appendChild(w); }
+    if (!m.sys) { const w = document.createElement('span'); w.className = 'who'; w.textContent = `${m.name} · ${TIERS[m.tier]}`; /* 채팅엔 보낸 사람 id가 없어 👑 표시 안 함 */ d.appendChild(w); }
     d.appendChild(document.createTextNode(m.text));
     box.appendChild(d);
   }
@@ -4942,7 +6001,7 @@ function chatBattle(sendFn, oppName) {   // called when an online battle starts 
 $('chat-btn').onclick = () => chatOpen(!CHAT.open);
 $('chat-x').onclick = () => chatOpen(false);
 $('chat-mute').onclick = () => { CHAT.muted = !CHAT.muted; try { localStorage.setItem('pokepaper_chatmute', CHAT.muted ? '1' : '0'); } catch (e) {} if (CHAT.muted) { CHAT.unread = 0; chatBadge(); } chatRender(); };
-document.querySelectorAll('#chat-panel .tab').forEach(t => t.onclick = () => { CHAT.tab = t.dataset.c; chatRender(); });
+document.querySelectorAll('#chat-panel .tab').forEach(t => t.onclick = () => { if (CHAT.tab !== t.dataset.c) snd('tab'); CHAT.tab = t.dataset.c; chatRender(); });
 $('chat-form').onsubmit = e => { e.preventDefault(); if (chatSend($('chat-input').value)) $('chat-input').value = ''; };
 $('chat-emotes').innerHTML = EMOTES.map(x => `<button type="button">${esc(x)}</button>`).join('');
 $('chat-emotes').querySelectorAll('button').forEach(b => b.onclick = () => chatSend(b.textContent));
@@ -4960,6 +6019,184 @@ if (typeof PP.uiArt === 'function') {
     const logo = PP.uiArt('logo', { size: 360 });
     if (logo) document.querySelectorAll('.logo').forEach(l => { l.innerHTML = logo; l.setAttribute('aria-label', '포켓페이퍼'); l.style.cssText = 'width:min(360px,70vw);-webkit-text-stroke:0;text-shadow:none'; });
   } catch (e) {}
+}
+
+
+// ---------- 메인 메뉴 (PC 레이아웃) ----------
+const isDesk = () => window.matchMedia('(min-width:900px)').matches;
+const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n1';
+const NEWS = [
+  { tag: '새 포켓몬', ttl: '레쿠쟈 · 가이오가 · 그란돈 등장!', txt: '하늘·바다·대지의 전설 포켓몬이 덤불에 숨었어요. 가이오가·그란돈은 400코인으로 원시회귀!', pics: ['rayquaza', 'kyogre', 'groudon'], go: 'mon', btn: '포켓몬 얻으러 가기' },
+  { tag: '새 포켓몬', ttl: '파이리 등장 + 리자몽 진화', txt: '이제 파이리를 첫 파트너로 고를 수 있어요. 코인을 모아 리자드(50) → 리자몽(150)으로 진화!', pics: ['charmander', 'charmeleon', 'charizard'], go: 'evo', btn: '진화하러 가기' },
+  { tag: '뽑기', ttl: '볼 뽑기 & 전설 확정권 출시', txt: '볼 뽑기 30코인 — 마스터볼 1%! 스페셜 뽑기에서 전설 확정권(1%)을 얻으면 덤불 3개가 모두 전설!', items: ['pokeball', 'masterball', 'legend_ticket'], go: 'ball', btn: '뽑으러 가기' },
+];
+let dkSel = 0, newsIdx = 0, newsT = null, newsHover = false;
+const dkItems = () => [...document.querySelectorAll('#dk-menu .dk-item')];
+function dkSelect(i, sound = true) {
+  const it = dkItems(); if (!it.length) return;
+  i = (i + it.length) % it.length;
+  if (i !== dkSel && sound) snd('tick');
+  dkSel = i; it.forEach((b, j) => b.classList.toggle('sel', j === i));
+}
+function dkOpen(key) {
+  snd('click');
+  if (key === 'chat') return chatOpen(true);
+  if (key === 'account') return openAccount();
+  if (key === 'help') return openHelp();
+  const b = document.querySelector(`#scr-main .m-mob [data-go="${key}"]`); if (b) b.click();
+}
+function openAccount() {
+  const box = modal(`<h3>계정</h3><div class="row" style="align-items:center;gap:12px">${save && save.mons[0] ? `<div style="width:90px">${PP.art((monByUid(save.team[0]) || save.mons[0]).species, { size: 90 })}</div>` : ''}
+    <div><div class="jua" style="font-size:24px">${esc(save.name)}${isOwner() ? ownerBadge(save.name) : ''} ${account.user ? '' : '<span class="chip">게스트</span>'}</div>
+    <div>${tierBadge(save.rankPts)}</div><div class="small">${save.wins}승 ${save.losses}패 · 포켓몬 ${save.mons.length}마리 · 코인 ${save.coins}</div>
+    <div class="small muted">${account.user ? '로그인되어 있어요. 저장이 계정에 보관돼요.' : '게스트 — 이 기기에만 저장돼요.'}</div></div></div>
+    ${account.user ? '' : '<div class="center" style="margin-top:10px"><button class="btn blue" id="ac-move">게스트 기록 계정으로 옮기기</button></div>'}
+    ${isOwner() ? '<div class="center" style="margin-top:8px"><button class="btn purple" id="ac-admin">👑 관리자</button></div>' : ''}
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="ac-x">닫기</button><button class="btn red" id="ac-out">${account.user ? '로그아웃' : '처음 화면'}</button></div>`);
+  box.querySelector('#ac-x').onclick = closeModal;
+  const mv = box.querySelector('#ac-move'); if (mv) mv.onclick = () => { closeModal(); guestToAccount(); };
+  const ad = box.querySelector('#ac-admin'); if (ad) ad.onclick = () => { closeModal(); openAdmin(); };
+  box.querySelector('#ac-out').onclick = () => { closeModal(); $('m-logout').click(); };
+}
+function openHelp() {
+  const box = modal(`<h3>도움말</h3><div class="help">
+    <h4>⚔ 배틀</h4><p>3대3 턴제 배틀이에요. 기술을 고르면 스피드·우선도 순서로 공격해요. 타입 상성(효과가 굉장했다!), 같은 타입 기술 1.5배, 급소, 상태이상, 능력치 랭크가 있어요. 교체나 가방도 한 턴을 써요.</p>
+    <h4>🏆 일반전 · 경쟁전</h4><p>일반전은 이기면 코인을 많이 받아요. 경쟁전은 성과에 따라 점수가 오르내리고, 100점마다 티어가 올라가요 (브론즈 → 포켓챔피언).</p>
+    <h4>🎁 뽑기</h4><p>일반 뽑기(회복약·사탕), 스페셜 뽑기(지닌 물건·확정권), 볼 뽑기(몬스터볼~마스터볼). 포켓몬 얻기는 덤불을 골라 야생 포켓몬과 배틀하고 볼로 잡아요.</p>
+    <h4>🔨 강화 · 진화</h4><p>코인으로 +10까지 강화해 능력치를 올려요. 진화는 정해진 코인만 모으면 바로!</p>
+    <h4>📝 퀘스트</h4><p>매일 밤 12시(한국 시간)에 새 퀘스트 3개. 끝내면 코인 보상!</p>
+    <h4>⌨ 조작 (PC)</h4><p>↑/↓ 로 메뉴 이동, Enter 로 열기, Esc 로 뒤로 가기.</p></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn green" id="hp-ok">알겠어!</button></div>`);
+  box.querySelector('#hp-ok').onclick = closeModal;
+}
+function newsHidden() { try { return localStorage.getItem(NEWS_KEY) === NEWS_VER; } catch (e) { return false; } }
+function newsShow(i) {
+  newsIdx = (i + NEWS.length) % NEWS.length;
+  document.querySelectorAll('#dk-slides .dk-slide').forEach((s, j) => s.classList.toggle('on', j === newsIdx));
+  document.querySelectorAll('#dk-dots i').forEach((d, j) => d.classList.toggle('on', j === newsIdx));
+}
+function newsGo(n) {
+  if (n.go === 'mon' || n.go === 'ball') { gachaTab = n.go; openGacha(); }
+  else if (n.go === 'evo') { enhTab = 'evo'; openEnhance(); }
+}
+function renderDesk() {
+  if (!save) return;
+  $('dk-name').innerHTML = esc(save.name) + (isOwner() ? ownerBadge(save.name) : '') + (account.user ? '' : ' <span class="chip">게스트</span>');
+  $('dk-coins').textContent = save.coins;
+  $('dk-tier').innerHTML = tierBadge(save.rankPts);
+  $('dk-rec').textContent = `${save.wins}승 ${save.losses}패`;
+  const lead = monByUid(save.team[0]) || save.mons[0];
+  $('dk-pill').innerHTML = `👤 ${esc(save.name)} · ${lead ? esc(sp(lead.species).name) + ' Lv' + lead.level : ''} · 계정`;
+  if (!$('dk-slides').children.length) {
+    $('dk-slides').innerHTML = NEWS.map((n, i) => `<div class="dk-slide" data-i="${i}"><div><span class="tag">${esc(n.tag)}</span><div class="ttl">${esc(n.ttl)}</div><p>${esc(n.txt)}</p><button class="btn yellow small" data-news="${i}">${esc(n.btn)} →</button></div>
+      <div class="pics">${(n.pics || []).map(id => `<div>${PP.art(id, { size: 160 })}</div>`).join('')}${(n.items || []).map(id => `<div style="max-width:110px">${PP.itemArt(id, 100)}</div>`).join('')}</div></div>`).join('');
+    $('dk-dots').innerHTML = NEWS.map((_, i) => `<i data-i="${i}" title="${i + 1}번 소식"></i>`).join('');
+    $('dk-slides').querySelectorAll('[data-news]').forEach(b => b.onclick = () => newsGo(NEWS[+b.dataset.news]));
+    $('dk-dots').querySelectorAll('i').forEach(d => d.onclick = () => { snd('page'); newsShow(+d.dataset.i); });
+  }
+  newsShow(newsIdx);
+  const hid = newsHidden();
+  $('dk-hide').checked = hid; $('dk-news').style.display = hid ? 'none' : '';
+  dkSelect(dkSel, false);
+}
+// 배경: art.js의 하늘 그림(있으면)을 흐리게
+(function () {
+  if (typeof PP.uiArt !== 'function') return;
+  try { let bg = PP.uiArt('sky-bg', { width: 1600, height: 900 }); if (bg) { if (!/preserveAspectRatio/.test(bg.slice(0, 300))) bg = bg.replace('<svg', '<svg preserveAspectRatio="xMidYMid slice"'); $('dk-bg').innerHTML = bg; } } catch (e) {}
+})();
+dkItems().forEach((b, i) => {
+  b.addEventListener('mouseenter', () => dkSelect(i));
+  b.addEventListener('focus', () => dkSelect(i, false));
+  b.onclick = () => { dkSelect(i, false); dkOpen(b.dataset.dk); };
+});
+$('dk-pill').onclick = () => { snd('click'); openAccount(); };
+$('dk-prev').onclick = () => { snd('page'); newsShow(newsIdx - 1); };
+$('dk-next').onclick = () => { snd('page'); newsShow(newsIdx + 1); };
+$('dk-news').addEventListener('mouseenter', () => newsHover = true);
+$('dk-news').addEventListener('mouseleave', () => newsHover = false);
+$('dk-hide').onchange = () => { try { localStorage.setItem(NEWS_KEY, $('dk-hide').checked ? NEWS_VER : ''); } catch (e) {} snd('tick'); $('dk-news').style.display = $('dk-hide').checked ? 'none' : ''; };
+newsT = setInterval(() => { if (current === 'main' && isDesk() && !newsHover && !document.hidden && !$('modal').classList.contains('on')) newsShow(newsIdx + 1); }, 6000);
+// 키보드: ↑/↓ 이동, Enter 열기, Esc 뒤로
+const ESC_BACK = ['gacha', 'bag', 'mons', 'enhance', 'quest'];
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tg = e.target, typing = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable);
+  if (e.key === 'Escape') {
+    if ($('modal').classList.contains('on')) { if (!modalLocked) { e.preventDefault(); closeModal(); } return; }
+    if ($('gfx').classList.contains('on')) return;
+    if (CHAT.open) { e.preventDefault(); chatOpen(false); return; }
+    if (typing) return;
+    if (ESC_BACK.includes(current) && save) { e.preventDefault(); snd('click'); goMain(); }
+    return;
+  }
+  if (typing || current !== 'main' || !isDesk() || $('modal').classList.contains('on') || CHAT.open) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); dkSelect(dkSel + (e.key === 'ArrowDown' ? 1 : -1)); dkItems()[dkSel].focus({ preventScroll: false }); }
+  else if (e.key === 'Enter' && !(tg && tg.closest && tg.closest('button,a,label') && !tg.classList.contains('dk-item'))) { e.preventDefault(); dkOpen(dkItems()[dkSel].dataset.dk); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (!newsHidden()) { snd('page'); newsShow(newsIdx + (e.key === 'ArrowRight' ? 1 : -1)); } }
+});
+
+
+// ---------- 운영자(김네모) 전용 ----------
+const SETUP_MOVES = ['swordsdance', 'nastyplot', 'dragondance', 'calmmind', 'shellsmash', 'bulkup'];
+function bestMoves(id) {   // 그 종이 100레벨까지 배우는 기술 중 좋은 4개 (자속·위력·명중, 타입 다양하게 + 능력 올리기 1개)
+  const S = PP.SPECIES[id], ids = [...new Set(S.learnset.map(e => e[1]))].filter(m => PP.MOVES[m] && m !== 'struggle');
+  const score = m => { const M = PP.MOVES[m]; if (M.cat === 'status') return -1; if (M.recharge || M.charge) return 20;
+    const pw = M.powerFn ? (M.powerFn === 'hpscale' ? 140 : 80) : M.power; return pw * (S.types.includes(M.type) ? 1.5 : 1) * (M.acc ? M.acc / 100 : 1.05) * (M.recoil ? .9 : 1) * (M.rampage ? .95 : 1); };
+  const atk = ids.filter(m => score(m) > 0).sort((a, b) => score(b) - score(a));
+  const pick = [], types = new Set();
+  for (const m of atk) { if (pick.length >= 3) break; const t = PP.MOVES[m].type; if (types.has(t)) continue; pick.push(m); types.add(t); }
+  const setup = ids.find(m => SETUP_MOVES.includes(m));
+  if (setup) pick.push(setup);
+  for (const m of atk) { if (pick.length >= 4) break; if (!pick.includes(m)) pick.push(m); }
+  for (const m of ids) { if (pick.length >= 4) break; if (!pick.includes(m)) pick.push(m); }
+  return pick.slice(0, 4).map(m => ({ id: m, pp: PP.MOVES[m].pp, maxPp: PP.MOVES[m].pp }));
+}
+function maxMon(id, level = 100, enh = 0) {
+  const m = PP.makeMon(id, level);
+  m.ivs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
+  m.enh = Math.min(enh, (PP.ENHANCE && PP.ENHANCE.max) || 10); m.exp = PP.expAt(id, m.level);
+  if (level >= 100) m.moves = bestMoves(id);
+  PP.recalc(m); m.hp = m.maxHp; m.status = null;
+  return m;
+}
+function ownerRefill() {
+  save.coins = Math.max(save.coins | 0, 999999);
+  for (const id of Object.keys(PP.ITEMS)) save.bag[id] = Math.max(save.bag[id] | 0, 99);
+}
+function ownerSetup() {   // 로그인할 때마다: 코인·아이템 채우기 + 모든 종 Lv100 (강화 +0, 이미 Lv100인 종은 그대로)
+  if (!save || !isOwner()) return;
+  ownerRefill();
+  for (const id of PP.SPECIES_LIST) {
+    const have = save.mons.filter(m => m.species === id);
+    if (have.some(m => m.level >= 100)) continue;
+    if (have.length) {   // 가진 것 중 하나를 최대로
+      const m = have[0], g = maxMon(id);
+      m.level = 100; m.exp = g.exp; m.ivs = g.ivs; m.moves = g.moves; PP.recalc(m); m.hp = m.maxHp; m.status = null;
+    } else { const m = maxMon(id); while (save.mons.some(x => x.uid === m.uid)) m.uid = 'm' + Math.random().toString(36).slice(2, 10); save.mons.push(m); }
+  }
+  if (!save.team.length) save.team = save.mons.slice(0, 3).map(m => m.uid);
+}
+function openAdmin() {
+  if (!isOwner()) return;
+  const opts = PP.SPECIES_LIST.map(id => `<option value="${id}">${esc(sp(id).name)}</option>`).join('');
+  const box = modal(`<h3>👑 관리자</h3>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn yellow" id="ad-fill">코인·아이템 채우기</button><button class="btn" id="ad-quest">오늘 퀘스트 초기화</button></div>
+    <h4 class="jua" style="margin:12px 0 4px">포켓몬 추가</h4>
+    <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><select class="input" id="ad-sp" style="width:auto">${opts}</select>
+      <label class="jua">Lv <input class="input" id="ad-lv" type="number" min="1" max="100" value="100" style="width:80px"></label>
+      <button class="btn green" id="ad-add">추가</button></div>
+    <h4 class="jua" style="margin:12px 0 4px">랭크 점수 (티어 테스트)</h4>
+    <div class="row" style="gap:8px;align-items:center"><input class="input" id="ad-pts" type="number" min="0" max="5000" value="${save.rankPts | 0}" style="width:110px"><button class="btn blue" id="ad-setpts">설정</button><span class="small muted">0 브론즈 · 100 실버 · … · 600+ 포켓챔피언</span></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="ad-x">닫기</button></div>`);
+  const done = msg => { persist(); goMain(); toast(msg); };
+  box.querySelector('#ad-x').onclick = closeModal;
+  box.querySelector('#ad-fill').onclick = () => { ownerRefill(); done('코인 999,999 · 아이템 99개씩!'); };
+  box.querySelector('#ad-quest').onclick = () => { save.quest = null; ensureQuests(); done('오늘 퀘스트를 새로 뽑았어요'); };
+  box.querySelector('#ad-add').onclick = () => {
+    const id = box.querySelector('#ad-sp').value, lv = clamp(+box.querySelector('#ad-lv').value | 0 || 100, 1, 100);
+    const m = maxMon(id, lv, 0); addMon(m); persist(); toast(`${esc(sp(id).name)} Lv${lv} 추가!`);
+  };
+  box.querySelector('#ad-setpts').onclick = () => { save.rankPts = clamp(+box.querySelector('#ad-pts').value | 0, 0, 5000); done(`랭크 점수 ${save.rankPts}점`); };
 }
 
 // ---------- boot ----------

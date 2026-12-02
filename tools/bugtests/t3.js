@@ -1,4 +1,4 @@
-globalThis.window = globalThis; require(__dirname + '/../pp/engine.js'); const PP = globalThis.PP;
+const PP = require('./load').load('engine.js');
 const txt = ev => ev.filter(e => e.t === 'text').map(e => e.msg).join(' | ');
 function mk(sp, lv, mv) { const m = PP.makeMon(sp, lv); if (mv) m.moves = mv.map(id => ({ id, pp: PP.MOVES[id].pp, maxPp: PP.MOVES[id].pp })); return m; }
 const id = n => Object.keys(PP.MOVES).find(k => PP.MOVES[k].name === n);
