@@ -1970,7 +1970,7 @@ function startMatch(mode) {
   mmCleanup();
   Object.assign(MM, { on: true, mode, start: Date.now(), offer: null, busy: false, ready: false, room: null });
   $('mt-title').textContent = mode === 'ranked' ? '경쟁전 상대 찾는 중…' : '일반전 상대 찾는 중…';
-  $('mt-info').innerHTML = `${esc(save.name)} · ${TIERS[myTier()]} ${mode === 'ranked' ? '(±3 티어까지)' : ''}`;
+  $('mt-info').innerHTML = `${esc(save.name)} · ${TIERS[myTier()]}`;
   $('mt-status').textContent = sb ? '매칭 서버 연결 중…' : '매칭 서버에 연결할 수 없어요';
   $('mt-ai').style.display = (!sb && mode !== 'ranked') ? '' : 'none';
   if (!sb && mode === 'ranked') $('mt-status').textContent = '매칭 서버에 연결할 수 없어요. 경쟁전은 실제 플레이어와만 할 수 있어요.';
@@ -2000,7 +2000,7 @@ function mmTick(noTime) {
   if (sec >= 12 && MM.mode !== 'ranked') $('mt-ai').style.display = '';
   if (!MM.busy) mmSend('seek', { id: CLIENT_ID, mode: MM.mode, tier: myTier(), name: save.name });
 }
-function compatible(p) { return p && p.id !== CLIENT_ID && p.mode === MM.mode && (MM.mode !== 'ranked' || Math.abs((p.tier | 0) - myTier()) <= 3); }
+function compatible(p) { return p && p.id !== CLIENT_ID && p.mode === MM.mode; }   // 경쟁전도 티어 상관없이 매칭 (사용자 결정)
 function onSeek(p) {
   if (!MM.on || MM.busy || !compatible(p)) return;
   if (CLIENT_ID < p.id && (!MM.offer || Date.now() - MM.offer.at > 3000)) {
