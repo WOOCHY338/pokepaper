@@ -55,7 +55,8 @@
 - 2026-12-02 복구해 준 기록: 노건(피카츄41·거북왕45·이상해꽃46, 코인 900), 우~흥(거북왕51×2·이상해씨53, 코인 +630).
 
 ## 남은 일 / 알려진 문제
-- **진행 중이던 것 (이 커밋 시점에 덜 끝났을 수 있음 — 먼저 확인)**: 운영자 판정을 `pokepaper_profiles` 기준으로 바꾸기, **모든 종 기술표를 원작(SV)과 똑같이**, **등급별 강화 한도 + 120% 환불** (`PP.ENHANCE.maxFor` / `PP.enhanceTier`), 볼 뽑기 탭에 `PP.playFx('ballgacha-open')` 연결. 커밋 시점에 `PP.ENHANCE.maxFor`는 아직 없었음.
+- 완료: 운영자 판정은 `pokepaper_profiles` 기준, 등급별 강화 한도 + 120% 환불(`PP.enhanceTier`/`PP.ENHANCE.maxFor`/`PP.enhanceRefund`, 메인 진입 시 자동), 볼 뽑기 연출, U8·E5 엔진 버그.
+- **진행 중**: 모든 종 기술표를 원작(SV, PokeAPI+Serebii 대조)과 똑같이 — 데이터는 시스템 에이전트 scratchpad에만 있음(새 효과·AI·옛 저장 정리·진화 기술 남음). 그다음 **모든 화면을 PC 메인 메뉴 느낌으로 통일**(맨 마지막, 시작 전에 커밋·푸시).
 - 버그 목록은 `src/BUGS.md` (테스트: `node tools/bugtests/run_all.js`, 온라인: `node tools/bugtests/serve.js` → `/tools/bugtests/online.html#timer|hostsilent|finaldrop|cloudfail`). 안 고친 주요 것: O1 호스트 조용히 끊기면 양쪽 승리, O2 마지막 결과 유실 시 진 쪽 승리, E5 경쟁전 1턴 기권 손해 적음, U8 고정 턴에 볼/기권 무시, U9~U11. (O3는 고침)
 - 버그 담당 2단계(전체 재테스트 + 온라인 버그 수정) 아직 안 함. 진짜 서버로 탭 2개 매칭 테스트 안 함.
 - 그림: 24종 전부 실제 비율로 다시 그림(공식 아트와 비교). 레쿠쟈는 S자 포즈. 대문자·분화·역린·유성군·대지의힘 이펙트는 화면 확인 안 함.

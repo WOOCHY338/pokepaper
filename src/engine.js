@@ -329,10 +329,29 @@ PP.ENHANCE = {
   rate: function (enh) { enh = enh | 0; return enh >= 10 ? 0 : ENH_RATE[Math.max(0, enh)]; },
   shards: function (enh) { enh = enh | 0; return enh >= 10 ? 0 : ENH_SHARD[Math.max(0, enh)]; }
 };
+/* 강화 한도 (등급별): 일반 +5 · 희귀 +7 · 전설 +10. 진화형은 처음 종(진화 전)의 희귀도로 판단, 전설은 legendary면 모두 */
+PP.ENHANCE_TIERS = { normal:{ max:5, name:'일반' }, rare:{ max:7, name:'희귀' }, legend:{ max:10, name:'전설' } };
+PP.enhanceTier = function (speciesId) {
+  var sp = PP.SPECIES[speciesId]; if (!sp) return 'normal';
+  if (sp.legendary) return 'legend';
+  var base = speciesId, guard = 0;
+  while (PP.EVOLUTIONS_FROM && PP.EVOLUTIONS_FROM[base] && guard++ < 5) base = PP.EVOLUTIONS_FROM[base];
+  return (PP.SPECIES[base].rarity | 0) >= 3 ? 'rare' : 'normal';
+};
+PP.ENHANCE.maxFor = function (speciesId) { return Math.min(PP.ENHANCE.max, PP.ENHANCE_TIERS[PP.enhanceTier(speciesId)].max); };
+// 한도를 넘은 강화를 한도로 내리고 환불 계산 (코인 = 1.2 × 그 단계들의 강화 비용 합, 기력의조각은 100%). 한도 안이면 null.
+PP.enhanceRefund = function (mon) {
+  var cap = PP.ENHANCE.maxFor(mon.species), e = mon.enh | 0;
+  if (e <= cap) return null;
+  var cost = 0, shards = 0;
+  for (var k = cap; k < e; k++) { cost += PP.ENHANCE.cost(k); shards += ENH_SHARD[Math.min(9, k)] | 0; }
+  mon.enh = cap; PP.recalc(mon);
+  return { from:e, to:cap, coins:Math.round(1.2 * cost), shards:shards, shardItem:PP.ENHANCE.shardItem };
+};
 PP.tryEnhance = function (mon, rand, opt) {
   rand = rand || Math.random; opt = opt || {};
-  var e = mon.enh | 0, nm = monName(mon);
-  if (e >= PP.ENHANCE.max) return { ok:false, enh:e, msg: J(nm, '은는') + ' 이미 최대 강화(+' + PP.ENHANCE.max + ')다!' };
+  var e = mon.enh | 0, nm = monName(mon), cap = PP.ENHANCE.maxFor(mon.species);
+  if (e >= cap) return { ok:false, enh:e, capped:true, msg: '이 포켓몬은 +' + cap + '까지만 강화할 수 있어요' };
   if (opt.ticket || rand() < PP.ENHANCE.rate(e)) {
     mon.enh = e + 1; PP.recalc(mon);
     return { ok:true, enh:mon.enh, ticket:!!opt.ticket, msg: (opt.ticket ? '확정강화권 사용! ' : '') + '강화 성공! ' + nm + ' +' + mon.enh + '!' };
@@ -551,7 +570,7 @@ function sanitizeMon(m) {
   var oldHp = m.hp, oldMax = m.maxHp;
   var o = { uid: String(m.uid == null ? '' : m.uid).replace(/[^0-9a-zA-Z_-]/g, '').slice(0, 32) || 'm0',
     species:m.species, level:clampInt(m.level, 1, 100, 5), exp:0, hp:null, maxHp:0, stats:null, moves:[], status:null, item:null,
-    ivs:{}, enh:clampInt(m.enh, 0, PP.ENHANCE.max, 0) };
+    ivs:{}, enh:clampInt(m.enh, 0, PP.ENHANCE.maxFor(m.species), 0) };
   ['hp','atk','def','spa','spd','spe'].forEach(function (k) { o.ivs[k] = clampInt(m.ivs && m.ivs[k], 0, 31, 0); });
   o.exp = Math.max(PP.expAt(o.species, o.level), Math.min(o.level < 100 ? PP.expAt(o.species, o.level + 1) - 1 : PP.expAt(o.species, 100), clampInt(m.exp, 0, 1e9, 0)));
   if (typeof m.nick === 'string' && m.nick) o.nick = m.nick.replace(/[<>&"'`]/g, '').slice(0, 12);
@@ -759,9 +778,9 @@ PP.validActions = function (b, side) {
 
 function normAction(b, s, a) {
   var m = act(b, s), ls = lockedSlot(b, s);
-  if (ls != null) return { type:'move', slot:ls, locked:true };
   a = a || {};
-  if (a.type === 'forfeit' || a.type === 'run' || a.type === 'ball') return a;
+  if (a.type === 'forfeit' || a.type === 'run' || a.type === 'ball') return a;   // 기술이 고정된 턴에도 기권·도망·볼은 됨 (BUG-U8)
+  if (ls != null) return { type:'move', slot:ls, locked:true };
   if (a.type === 'item' && PP.ITEMS[a.item]) return { type:'item', item:a.item, target:(a.target == null ? b.sides[s].active : a.target) };
   if (a.type === 'switch' && switchTargets(b, s).indexOf(a.index) >= 0) return { type:'switch', index:a.index };
   if (!hasPP(m)) return { type:'move', slot:0, struggle:true };
@@ -1122,6 +1141,7 @@ PP.performance = function (b, side) {
   var hp = 0, max = 0, al = 0;
   A.team.forEach(function (m) { hp += m.hp; max += m.maxHp; if (m.hp > 0) al++; });
   var ko = F.team.filter(function (m) { return m.hp <= 0; }).length;
+  if (b.over && b.reason === 'forfeit' && b.winner != null && b.winner !== side) { hp = 0; al = 0; }   // 기권한 쪽은 전멸한 것으로 계산 (BUG-E5)
   var p = 0.4 * (max ? hp / max : 0) + 0.25 * (A.team.length ? al / A.team.length : 0) + 0.35 * (F.team.length ? ko / F.team.length : 0);
   return Math.round(Math.max(0, Math.min(1, p)) * 1000) / 1000;
 };
@@ -1280,6 +1300,7 @@ PP.evolve = function (mon, to) {
   var from = monName(mon);
   var oldMax = mon.maxHp, oldHp = mon.hp;
   mon.species = to;
+  if ((mon.enh | 0) > PP.ENHANCE.maxFor(to)) mon.enh = PP.ENHANCE.maxFor(to);   // (같은 계열은 등급이 같아 실제로는 안 일어남)
   PP.recalc(mon);
   mon.hp = oldHp > 0 ? Math.max(1, Math.min(mon.maxHp, oldHp + Math.max(0, mon.maxHp - oldMax))) : 0;
   var learned = [], oldIds = PP.SPECIES[PP.EVOLUTIONS_FROM[to] || to].learnset.map(function (e) { return e[1]; });
