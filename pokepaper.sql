@@ -1,6 +1,4 @@
--- 포켓페이퍼: Supabase → SQL Editor → 붙여넣고 Run (한 번만).
--- 계정은 찬찬배틀과 분리됨: 포켓페이퍼 계정 이메일은 '...@pokepaper.app' 으로 끝나고,
--- 닉네임은 pokepaper_profiles 에만 들어감 (찬찬배틀 profiles 에는 안 생김).
+-- 포켓페이퍼 (새 Supabase 프로젝트용): SQL Editor → New query → 전체 붙여넣고 Run (한 번만).
 
 -- ── 닉네임 (중복 금지) ──
 create table if not exists public.pokepaper_profiles (
@@ -26,14 +24,13 @@ create policy "pp own insert" on public.pokepaper_saves for insert to authentica
 drop policy if exists "pp own update" on public.pokepaper_saves;
 create policy "pp own update" on public.pokepaper_saves for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
--- ── 가입 트리거: 포켓페이퍼 계정이면 pokepaper_profiles, 아니면 기존 찬찬배틀 profiles (원래 동작 그대로) ──
-create or replace function public.handle_new_user() returns trigger
+-- ── 가입하면 닉네임 자동 등록 (닉네임이 겹치면 가입 실패 → 게임에서 '이미 있는 닉네임이에요') ──
+create or replace function public.pp_handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if new.email like '%@pokepaper.app' then
-    insert into public.pokepaper_profiles (id, nickname) values (new.id, new.raw_user_meta_data->>'nickname');
-  else
-    insert into public.profiles (id, nickname) values (new.id, new.raw_user_meta_data->>'nickname');
-  end if;
+  insert into public.pokepaper_profiles (id, nickname) values (new.id, new.raw_user_meta_data->>'nickname');
   return new;
 end $$;
+drop trigger if exists pp_on_auth_user_created on auth.users;
+create trigger pp_on_auth_user_created after insert on auth.users
+  for each row execute function public.pp_handle_new_user();
