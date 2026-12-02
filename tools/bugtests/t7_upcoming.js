@@ -25,7 +25,7 @@ test('새 포켓몬 8종 데이터', () => {
     ok(s.id === id && /[가-힣]/.test(s.name), id + ' id/이름');
     ok(s.types.length && s.types.every(t => PP.TYPES.includes(t)), id + ' 타입 ' + s.types);
     ok(['hp', 'atk', 'def', 'spa', 'spd', 'spe'].every(k => s.base[k] > 0), id + ' 종족값');
-    ok(s.learnset.length && s.learnset.every(([lv, m]) => lv >= 1 && lv <= 100 && PP.MOVES[m]), id + ' learnset 기술 없음');
+    ok(s.learnset.length && s.learnset.every(([lv, m]) => lv >= 0 && lv <= 100 && PP.MOVES[m]), id + ' learnset 기술 없음');
     ok(PP.SPECIES_LIST.includes(id), id + ' SPECIES_LIST 에 없음');
     for (const lv of [1, 5, 10, 50, 100]) {
       const m = PP.makeMon(id, lv, seeded(lv));

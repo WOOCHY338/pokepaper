@@ -16,13 +16,13 @@ const slp = {}; for (let i = 0; i < 300; i++) { b = PP.newBattle({ sides: [{ nam
   while (b.sides[1].team[0].status === 'slp' && n < 10) { PP.resolveTurn(b, [{ type: 'move', slot: 0 }, { type: 'move', slot: 0 }]); n++; } slp[n] = (slp[n] || 0) + 1; }
 console.log('sleep turns from 수면가루:', JSON.stringify(slp));
 // magnet rise vs ground
-b = PP.newBattle({ sides: [{ name: 'A', team: [mk('magnezone', 50, [id('자기부상')])] }, { name: 'B', team: [mk('palkia', 50, [id('대지의힘')])] }], seed: 1 });
+b = PP.newBattle({ sides: [{ name: 'A', team: [mk('magnezone', 50, [id('전자부유')])] }, { name: 'B', team: [mk('palkia', 50, [id('대지의힘')])] }], seed: 1 });
 ev = PP.resolveTurn(b, [{ type: 'move', slot: 0 }, { type: 'move', slot: 0 }]); console.log('magnet rise:', txt(ev));
 // aura sphere never misses vs double team spam
 b = PP.newBattle({ sides: [{ name: 'A', team: [mk('lucario', 50, [id('파동탄')])] }, { name: 'B', team: [mk('mew', 100, [id('망각술')])] }], seed: 3 });
 b.sides[1].stages.eva = 6; let miss = 0; for (let i = 0; i < 20; i++) { ev = PP.resolveTurn(b, [{ type: 'move', slot: 0 }, { type: 'move', slot: 0 }]); if (/빗나|맞지/.test(txt(ev))) miss++; } console.log('aura sphere misses vs +6 eva:', miss);
 // spacial rend crit rate
-let crit = 0, n = 0; for (let i = 0; i < 400; i++) { b = PP.newBattle({ sides: [{ name: 'A', team: [mk('palkia', 50, [id('아공절단')])] }, { name: 'B', team: [mk('mew', 100, [id('망각술')])] }], seed: i + 1 });
+let crit = 0, n = 0; for (let i = 0; i < 400; i++) { b = PP.newBattle({ sides: [{ name: 'A', team: [mk('palkia', 50, [id('공간절단')])] }, { name: 'B', team: [mk('mew', 100, [id('망각술')])] }], seed: i + 1 });
   ev = PP.resolveTurn(b, [{ type: 'move', slot: 0 }, { type: 'move', slot: 0 }]); const d = ev.find(e => e.t === 'damage' && e.side === 1); if (d) { n++; if (d.crit) crit++; } } console.log('spacial rend crit', crit / n);
 // shell smash, protect consecutive, recover, extremespeed priority
 b = PP.newBattle({ sides: [{ name: 'A', team: [mk('squirtle', 50, [id('방어')])] }, { name: 'B', team: [mk('mew', 50, [id('막치기')])] }], seed: 2 });

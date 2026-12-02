@@ -758,6 +758,7 @@ function fixSave(s) {
   s.coins = Math.max(0, s.coins | 0); s.bag = s.bag && typeof s.bag === 'object' ? s.bag : {};
   s.rankPts = Math.max(0, s.rankPts | 0); s.wins |= 0; s.losses |= 0;
   s.mons = s.mons.filter(m => m && PP.SPECIES[m.species]);
+  if (typeof PP.fixMoves === 'function') s.mons.forEach(m => { try { PP.fixMoves(m, true); } catch (e) {} });   // 원작 기술 목록으로 바뀐 기술 정리
   const uids = new Set(s.mons.map(m => m.uid));
   s.team = (Array.isArray(s.team) ? s.team : []).filter(u => uids.has(u)).slice(0, 3);
   if (!s.team.length && s.mons.length) s.team = [s.mons[0].uid];

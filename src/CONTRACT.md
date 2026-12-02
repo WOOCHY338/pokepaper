@@ -148,3 +148,10 @@ localStorage `pokepaper_save` (JSON): { name, coins, mons:[mon...], team:[uid,..
 - 볼 뽑기 결과 연출: `PP.playFx(layer, {move:'ballgacha-open', item, ball})` (`PP.FX_KINDS`에 있을 때만, 없으면 봉투).
 - 엔진 버그 수정: BUG-U8(기술 고정 턴에도 기권·도망·볼 처리), BUG-E5(기권한 쪽 성과는 전멸로 계산).
 
+**원작 기술 목록 (2026-12-02, 시스템 담당)**
+- 모든 종의 `learnset` = 9세대(스칼렛·바이올렛 + DLC) 레벨업 목록 그대로 (출처 PokeAPI `scarlet-violet` level-up, Serebii SV로 대조). **레벨 0 = 진화할 때 배우는 기술**, 1 = 처음부터. 원시·오리진폼은 원래 종과 같음.
+- `PP.evolve`: 레벨 0 기술과 현재 레벨 기술을 배움(칸이 꽉 차면 가장 오래된 기술과 교체). `makeMon`/`gainExp`/공격기 2개 규칙은 그대로.
+- `PP.legalMoves(id)` (진화 전 종 포함), `PP.fixMoves(mon, strict)` — 없는 기술 제거(strict면 그 종이 못 배우는 기술도) 후 그 레벨까지 배운 기술로 채움. `sanitizeMon`은 strict 아님(없는 기술만), UI `fixSave`는 strict.
+- 새 기술 52개 + 이름 공식명으로: 드래곤클로, 본러시, 전자부유(←자기부상), HP회복(←자기재생), 공간절단(←아공절단).
+- battle 새 필드: `field{weather,wTurns,terrain,tTurns}`, `lastMoveUsed`, side `future`, screens `safeguard`·`mist`. volatile: `bound`, `lastHit`, `disabled`, `imprison`, `lockOn`, `aquaRing`, `insomnia`, `quickGuard`, `semiInv`, `types`, `tfBackup`. damage `reason`에 `'bind'` 추가. 변신은 배틀이 끝나거나 교체·기절·포획 때 원래대로.
+
