@@ -4584,6 +4584,42 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
 .dk-keys kbd{font-family:'Jua';border:2px solid var(--ink);border-bottom-width:3px;border-radius:6px;padding:0 6px;background:var(--paper);font-size:14px}
 .help h4{margin:12px 0 2px;font-family:'Jua'}
 .help p{margin:0;line-height:1.4}
+
+/* ---------- 모든 화면 공통 종이 스타일 (제목 · 카드) ---------- */
+.topnav h2{font-family:'Jua';color:#fff7e0;-webkit-text-stroke:1.6px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);letter-spacing:1px;transform:rotate(-1deg)}
+#modal-box h3{font-family:'Jua';color:#fff7e0;-webkit-text-stroke:1.3px var(--ink);paint-order:stroke fill;text-shadow:2px 2px 0 var(--ink);letter-spacing:1px}
+#dk-sbg,#dk-sinfo,#dk-skeys{display:none}
+/* ---------- PC(900px 이상): 메인 메뉴와 같은 화면 틀 ---------- */
+@media (min-width:900px){
+  body:not(.inbattle):not(.onmain) #dk-sbg{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  body.dkshell #dk-sinfo{display:flex;position:fixed;top:16px;right:28px;z-index:30;transform:rotate(.6deg)}
+  body.dkshell #dk-skeys{display:flex;position:fixed;right:30px;bottom:14px;z-index:30}
+  body.dkshell .mute{display:none}
+  body.dkshell #res-box,body.dkshell #scr-match>.card{margin-top:96px!important}
+  body:not(.inbattle):not(.onmain) #app{position:relative;z-index:1;max-width:1260px;padding:22px clamp(32px,4vw,72px) 70px}
+  body.dkshell .topnav{margin:4px 0 18px;padding-right:min(520px,40vw);min-height:64px}
+  body.dkshell .topnav .coin,body.dkshell .topnav .spacer{display:none}
+  body.dkshell .topnav h2{font-size:clamp(40px,3.8vw,58px);-webkit-text-stroke:2.6px var(--ink);text-shadow:5px 5px 0 var(--ink);transform:rotate(-2deg);letter-spacing:2px}
+  body.dkshell .topnav [data-back]{background:none;border:0;box-shadow:none;font-family:'Jua';font-size:20px;color:var(--ink2);padding:4px 8px;min-height:0;order:2;align-self:flex-end;margin-bottom:6px}
+  body.dkshell .topnav [data-back]:hover{color:var(--ink);transform:translateX(-4px)}
+  body.dkshell .topnav h2{order:1}
+  /* 탭이 있는 화면: 왼쪽 ◇ 목록 + 오른쪽 내용 */
+  #scr-gacha.on,#scr-enhance.on{display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:40px;align-items:start}
+  #scr-gacha>.topnav,#scr-enhance>.topnav{grid-column:1/-1}
+  #scr-gacha>.tabs,#scr-enhance>.tabs{grid-column:1;grid-row:2/span 20}
+  #scr-gacha>*:not(.topnav):not(.tabs),#scr-enhance>*:not(.topnav):not(.tabs){grid-column:2}
+  .screen .tabs{flex-direction:column;gap:clamp(4px,1vh,12px);margin:10px 0 0 16px;padding-left:34px;align-items:flex-start}
+  .screen .tabs::before{content:'';position:absolute;left:9px;top:-6px;bottom:-6px;width:2px;background:var(--ink);opacity:.55;border-radius:2px}
+  .screen .tab{position:relative;border:0;background:none;border-radius:0;font-size:clamp(22px,3vh,30px);color:var(--ink2);padding:4px 10px;min-height:0;text-align:left;letter-spacing:1px;transition:transform .16s,color .16s}
+  .screen .tab::before{content:'';position:absolute;left:-31px;top:50%;width:11px;height:11px;margin-top:-7px;border:2px solid var(--ink);background:var(--paper2);transform:rotate(45deg);transition:all .16s}
+  .screen .tab.on,.screen .tab:hover{color:#fff7e0;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);transform:translateX(12px) rotate(-1.2deg);background:none}
+  .screen .tab.on::before{background:var(--red,#e0533d);width:15px;height:15px;margin-top:-9px;left:-33px;box-shadow:2px 2px 0 var(--ink)}
+  .machines{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  body.dkshell .card{transform:rotate(-.3deg)}
+  body.dkshell .card.lined{transform:rotate(.4deg)}
+  #modal-box h3{font-size:30px}
+  .chatpanel{box-shadow:6px 7px 0 var(--ink)}
+}
 </style>
 </head>
 <body>
@@ -4767,6 +4803,9 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
 </section>
 
 </div>
+<div id="dk-sbg" aria-hidden="true"><div class="dk-bg" id="dk-sbg-art"></div><div class="dk-dim"></div></div>
+<div class="dk-top" id="dk-sinfo"><span class="nm" id="dk-s-name"></span><span class="coin"><i></i><span class="coins">0</span></span><span id="dk-s-tier"></span><button class="dk-mute" id="mute4" aria-label="소리 켜기/끄기">🔊</button></div>
+<div class="dk-keys" id="dk-skeys"></div>
 <div id="modal"><div class="card lined tape" id="modal-box"></div></div>
 <div id="gfx"></div>
 <div id="toast"></div>
@@ -4832,9 +4871,9 @@ const SFX = {
   coin: () => snd('coin'), tear: () => snd('tear'), win: () => snd('win'), lose: () => snd('lose'), shake: () => snd('ball_shake'), type: () => snd('type'),
 };
 const isMuted = () => typeof PP.sfx === 'function' && PP.sfx.isMuted();
-const muteIcon = () => { $('mute').textContent = $('mute2').textContent = $('mute3').textContent = isMuted() ? '🔇' : '🔊'; $('mute').title = isMuted() ? '효과음 켜기' : '효과음 끄기'; };
+const muteIcon = () => { $('mute').textContent = $('mute2').textContent = $('mute3').textContent = $('mute4').textContent = isMuted() ? '🔇' : '🔊'; $('mute').title = isMuted() ? '효과음 켜기' : '효과음 끄기'; };
 muteIcon();
-$('mute').onclick = $('mute2').onclick = $('mute3').onclick = e => { e.stopPropagation(); if (typeof PP.sfx === 'function') { PP.sfx.toggle(); snd('click'); } muteIcon(); };
+$('mute').onclick = $('mute2').onclick = $('mute3').onclick = $('mute4').onclick = e => { e.stopPropagation(); if (typeof PP.sfx === 'function') { PP.sfx.toggle(); snd('click'); } muteIcon(); };
 document.addEventListener('click', e => { const t = e.target.closest('.btn,.mvbtn,.tab'); if (t && !t.classList.contains('tab')) SFX.click(); });
 
 // ---------- 조사 (은/는 …) ----------
@@ -4872,6 +4911,7 @@ function show(id) {
   current = id; window.scrollTo(0, 0); document.body.classList.toggle('inbattle', id === 'battle'); document.body.classList.toggle('onmain', id === 'main');
   document.body.classList.toggle('online', id === 'battle' && !!(B && B.online));
   if (typeof chatOnScreen === 'function') chatOnScreen(id);
+  if (typeof shellUpdate === 'function') shellUpdate(id);
   document.querySelectorAll('.coins').forEach(c => c.textContent = save ? save.coins : 0);
 }
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { if (!b.dataset.custom) goMain(); }));
@@ -6517,6 +6557,34 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (!newsHidden()) { snd('page'); newsShow(newsIdx + (e.key === 'ArrowRight' ? 1 : -1)); } }
 });
 
+
+
+// ---------- PC 공통 화면 틀 (메인 외 화면) ----------
+const SHELL_SCREENS = ['gacha', 'bag', 'mons', 'enhance', 'quest', 'bush', 'match', 'result'];
+const TAB_SCREENS = { gacha: '#g-tabs .tab', enhance: '#scr-enhance .tabs .tab' };
+function shellUpdate(id) {
+  const on = SHELL_SCREENS.includes(id) && !!save;
+  document.body.classList.toggle('dkshell', on);
+  if (!on) return;
+  $('dk-s-name').innerHTML = esc(save.name) + (isOwner() ? ownerBadge(save.name) : '') + (account.user ? '' : ' <span class="chip">게스트</span>');
+  $('dk-s-tier').innerHTML = tierBadge(save.rankPts);
+  const back = ['gacha', 'bag', 'mons', 'enhance', 'quest'].includes(id);
+  $('dk-skeys').innerHTML = `<span>🖱 선택</span>${TAB_SCREENS[id] ? '<span><kbd>↑</kbd><kbd>↓</kbd> 메뉴 이동</span>' : ''}${back ? '<span><kbd>Esc</kbd> 뒤로</span>' : ''}`;
+}
+(function () {
+  if (typeof PP.uiArt !== 'function') return;
+  try { let bg = PP.uiArt('sky-bg', { width: 1600, height: 900 }); if (bg) { if (!/preserveAspectRatio/.test(bg.slice(0, 300))) bg = bg.replace('<svg', '<svg preserveAspectRatio="xMidYMid slice"'); $('dk-sbg-art').innerHTML = bg; } } catch (e) {}
+})();
+document.querySelectorAll('.screen .tab').forEach(t => t.addEventListener('mouseenter', () => { if (isDesk() && !t.classList.contains('on')) snd('tick'); }));
+document.addEventListener('keydown', e => {   // 탭 화면: ↑/↓ 로 왼쪽 메뉴 이동
+  if (!isDesk() || !TAB_SCREENS[current] || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT')) return;
+  if ($('modal').classList.contains('on') || $('gfx').classList.contains('on') || CHAT.open) return;
+  const tabs = [...document.querySelectorAll(TAB_SCREENS[current])].filter(t => t.offsetParent !== null);
+  const i = tabs.findIndex(t => t.classList.contains('on'));
+  const nx = tabs[(i + (e.key === 'ArrowDown' ? 1 : -1) + tabs.length) % tabs.length];
+  if (nx) { e.preventDefault(); nx.click(); }
+});
 
 // ---------- 운영자(김네모) 전용 ----------
 const SETUP_MOVES = ['swordsdance', 'nastyplot', 'dragondance', 'calmmind', 'shellsmash', 'bulkup'];

@@ -155,3 +155,4 @@ localStorage `pokepaper_save` (JSON): { name, coins, mons:[mon...], team:[uid,..
 - 새 기술 52개 + 이름 공식명으로: 드래곤클로, 본러시, 전자부유(←자기부상), HP회복(←자기재생), 공간절단(←아공절단).
 - battle 새 필드: `field{weather,wTurns,terrain,tTurns}`, `lastMoveUsed`, side `future`, screens `safeguard`·`mist`. volatile: `bound`, `lastHit`, `disabled`, `imprison`, `lockOn`, `aquaRing`, `insomnia`, `quickGuard`, `semiInv`, `types`, `tfBackup`. damage `reason`에 `'bind'` 추가. 변신은 배틀이 끝나거나 교체·기절·포획 때 원래대로.
 
+- (2026-12-02, 시스템 담당) **PC 공통 화면 틀**(≥900px, 메인·배틀 제외): 흐린 하늘 배경 `#dk-sbg`, 오른쪽 위 정보 막대 `#dk-sinfo`(이름·코인·티어·🔊 `#mute4`), 오른쪽 아래 키 안내 `#dk-skeys`, 큰 로고풍 제목. 뽑기·강화는 탭이 왼쪽 세로 ◇ 메뉴(↑/↓ 이동, 마우스 올리면 tick), 내용은 오른쪽 카드. `shellUpdate(id)`가 `show()`에서 호출(body.dkshell). 모바일은 구조 그대로, 제목·모달 제목만 같은 글꼴 스타일.
