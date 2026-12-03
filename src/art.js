@@ -12,7 +12,36 @@
   var INK = '#2b2622';
   var CREAM = '#fbf5e6';
   var _n = 0;
-  function uid() { _n++; return 'ppa' + _n.toString(36); }
+  // id 끝의 '_' = 경계 표시 (캐시가 id를 새로 바꿔 끼울 때 'ppa1f' 같은 모호함 방지)
+  function uid() { _n++; return 'ppa' + _n.toString(36) + '_'; }
+  var STILL = false;   // 작은 그림: 불꽃·빛 애니메이션 끔 (필터 매 프레임 재계산 방지)
+  // ---------- 그림 캐시 ----------
+  // 같은 인자 → 같은 SVG (시드 지터라 결정적). 결과를 틀로 저장하고, 부를 때마다 id만 새로 매겨서 돌려줌
+  // (같은 id가 문서에 두 번 들어가면 숨긴 화면의 defs를 참조하는 문제가 생기므로 id는 매번 새로).
+  var MEMO = {}, MEMO_N = 0, MEMO_MAX = 300;
+  function memoize(fn, keyOf) {
+    return function () {
+      var key = keyOf.apply(null, arguments);
+      if (key == null) return fn.apply(this, arguments);
+      key += '|' + (PP.ART_LITE ? 1 : 0);
+      var t = MEMO[key], i, out;
+      if (t) {
+        var base = _n; _n += t.ids; out = t.parts[0];
+        for (i = 1; i < t.parts.length; i += 2) out += 'ppa' + (base + t.parts[i]).toString(36) + '_' + t.parts[i + 1];
+        return out;
+      }
+      var n0 = _n; out = fn.apply(this, arguments);
+      var cnt = _n - n0, parts = out.split(/ppa([0-9a-z]+)_/), ok = true;
+      for (i = 1; i < parts.length; i += 2) { var v = parseInt(parts[i], 36) - n0; if (!(v >= 1 && v <= cnt)) { ok = false; break; } parts[i] = v; }
+      if (ok) { if (MEMO_N >= MEMO_MAX) { MEMO = {}; MEMO_N = 0; } MEMO[key] = { parts: parts, ids: cnt }; MEMO_N++; }
+      return out;
+    };
+  }
+  PP.artCacheClear = function () { MEMO = {}; MEMO_N = 0; };
+  // 움직이는 그림(<animate>)은 자기 레이어로 분리 → 매 프레임 다시 그릴 때 주변의 필터 그림들까지 같이 다시 그리지 않음
+  function animLayer(svg) {
+    return svg.indexOf('<animate') < 0 ? svg : svg.replace('style="overflow:visible"', 'style="overflow:visible;will-change:transform"');
+  }
 
   // ---------- deterministic jitter ----------
   var R = Math.random, J = 1, SW = 3.2;
@@ -307,7 +336,7 @@
     g += '<g transform="translate(0 -3) scale(.68)">' + K(outer, cols[1], { noshadow: 1, sw: SW * 1.1 }) + '</g>';
     g += '<g transform="translate(0 -3) scale(.38)">' + K(outer, cols[2], { sw: 0 }) + '</g>';
     SW = sw0;
-    if (!o.still) g += '<animateTransform attributeName="transform" type="skewX" values="0;6;-5;3;0" dur="1.2s" repeatCount="indefinite"/>';
+    if (!o.still && !STILL) g += '<animateTransform attributeName="transform" type="skewX" values="0;6;-5;3;0" dur="1.2s" repeatCount="indefinite"/>';
     return g + '</g></g>';
   }
   function bez(p0, p1, p2, p3, t) {
@@ -646,7 +675,7 @@
   function glowLine(pts, col, w, o) {
     o = o || {};
     var d = cpath(pts, false, true);
-    return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (w * 3.2) + '" stroke-linecap="round" stroke-linejoin="round" opacity=".28">' + (o.still ? '' : '<animate attributeName="opacity" values=".18;.42;.18" dur="2.4s" repeatCount="indefinite"/>') + '</path>' +
+    return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (w * 3.2) + '" stroke-linecap="round" stroke-linejoin="round" opacity=".28">' + (o.still || STILL ? '' : '<animate attributeName="opacity" values=".18;.42;.18" dur="2.4s" repeatCount="indefinite"/>') + '</path>' +
       '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + (w + 2.4) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + (w * .35) + '" stroke-linecap="round" opacity=".7"/>';
@@ -1019,17 +1048,22 @@
     var id = uid(), c = {}, k;
     for (k in pal) c[k] = pal[k];
     if (shiny) for (k in def.gold) c[k] = 'url(#' + id + def.gold[k] + ')';
+    // 64px 이하(목록·팀 아이콘): 종이 결 노이즈는 화소보다 잘아서 안 보이고, 불꽃 흔들림도 거의 안 보임 → 끔 (모바일 렌더링 비용 절감)
+    var small = typeof size === 'number' && size <= 64;
+    var tex = opts.texture != null ? opts.texture : (small ? false : undefined);
     begin(speciesId, 1.1, 3.4);
     shadeOn(id);
-    var body = def.draw(c), sdefs = shadeOff();
+    STILL = opts.still != null ? !!opts.still : small;
+    var body; try { body = def.draw(c); } finally { STILL = false; }
+    var sdefs = shadeOff();
     var s = svgOpen(200, 200, size, size, ' class="pp-art pp-' + String(speciesId).replace(/[^\w-]/g, '') + '"');
-    s += '<defs>' + paperFilter(id + 'f', { texture: opts.texture, seed: hash(speciesId) % 50, edge: 1.8, dx: 3, dy: 3.5, shadow: .28 }) + (shiny ? goldDefs(id) : '') + sdefs + '</defs>';
+    s += '<defs>' + paperFilter(id + 'f', { texture: tex, seed: hash(speciesId) % 50, edge: 1.8, dx: 3, dy: 3.5, shadow: .28 }) + (shiny ? goldDefs(id) : '') + sdefs + '</defs>';
     s += '<g filter="url(#' + id + 'f)"><g' + (flip ? ' transform="translate(200 0) scale(-1 1)"' : '') + '>' + body + '</g></g>';
     if (shiny) {
       begin('shiny', 0, 2.4);
       s += '<g class="pp-shine">' + sparkleShape(flip ? 176 : 24, 30, 11, '#fff3a8') + sparkleShape(flip ? 26 : 174, 150, 8, '#fff3a8') + sparkleShape(flip ? 150 : 50, 176, 6, '#fff') + '</g>';
     }
-    return s + '</svg>';
+    return animLayer(s + '</svg>');
   };
 
   // ---------- items ----------
@@ -1371,7 +1405,7 @@
         '<text x="32" y="42" text-anchor="middle" font-family="Jua, Gaegu, sans-serif" font-size="22" fill="' + INK + '">' + ch.replace(/[<&]/g, '') + '</text>';
     }
     var idefs = shadeOff();
-    return svgOpen(64, 64, size, size, ' class="pp-item"') + '<defs>' + idefs + paperFilter(id + 'f', { edge: 1.8, dx: 2, dy: 2.5, freq: 1.1, shadow: .3 }) + '</defs><g filter="url(#' + id + 'f)">' + body + '</g></svg>';
+    return animLayer(svgOpen(64, 64, size, size, ' class="pp-item"') + '<defs>' + idefs + paperFilter(id + 'f', { edge: 1.8, dx: 2, dy: 2.5, freq: 1.1, shadow: .3, texture: typeof size === 'number' && size <= 64 ? false : undefined }) + '</defs><g filter="url(#' + id + 'f)">' + body + '</g></svg>');
   };
 
   // ---------- bushes ----------
@@ -1563,9 +1597,9 @@
         '<text x="60" y="137" text-anchor="middle" font-family="Jua, Gaegu, sans-serif" font-size="' + (t.ko.length > 4 ? 14 : 17) + '" fill="' + INK + '">' + t.ko + '</text>';
     }
     var vh = opts.label ? 148 : 130;
-    return svgOpen(120, vh, size, Math.round(size * vh / 120), ' class="pp-badge pp-badge-' + tier + '" role="img" aria-label="' + t.ko + '"') +
+    return animLayer(svgOpen(120, vh, size, Math.round(size * vh / 120), ' class="pp-badge pp-badge-' + tier + '" role="img" aria-label="' + t.ko + '"') +
       '<defs>' + defs + paperFilter(id + 'f', { edge: 2.4, dx: 3, dy: 4, texture: opts.texture }) + '</defs>' +
-      '<g transform="translate(0 6)">' + fx + '<g filter="url(#' + id + 'f)">' + s + '</g>' + shine + tw + '</g>' + label + '</svg>';
+      '<g transform="translate(0 6)">' + fx + '<g filter="url(#' + id + 'f)">' + s + '</g>' + shine + tw + '</g>' + label + '</svg>');
   }
 
   var UI = {};
@@ -1713,6 +1747,18 @@
     if (night) for (var i = 0; i < 14; i++) s += sparkleShape(40 + (i * 53) % 760, 20 + (i * 37) % 160, 4 + (i % 3) * 2, '#fff6c2', { sw: 0 });
     return svgOpen(800, 400, w, h, ' class="pp-sky" preserveAspectRatio="xMidYMid slice"') + '<defs>' + g + paperFilter(id + 'f', { edge: 0, dx: 0, dy: 0, shadow: 0, freq: .5, freq2: .2 }) + '</defs><g filter="url(#' + id + 'f)">' + s + '</g></svg>';
   };
+
+  // 캐시 적용 (결정적인 그림만)
+  PP.art = memoize(PP.art, function (sid, o) {
+    o = o || {};
+    return 'a|' + sid + '|' + o.size + '|' + !!o.flip + '|' + !!o.shiny + '|' + o.texture + '|' + o.still;
+  });
+  PP.itemArt = memoize(PP.itemArt, function (iid, size) { return 'i|' + iid + '|' + size; });
+  PP.bushArt = memoize(PP.bushArt, function (size, o) {
+    if (typeof size === 'object' && size) { o = size; size = o.size; }
+    o = o || {};
+    return 'b|' + size + '|' + o.variant + '|' + o.texture;
+  });
 
   PP.uiArt = function (name, opts) {
     opts = opts || {};

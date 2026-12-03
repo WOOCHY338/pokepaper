@@ -1943,7 +1943,36 @@ PP.sfx = sfx;
   var INK = '#2b2622';
   var CREAM = '#fbf5e6';
   var _n = 0;
-  function uid() { _n++; return 'ppa' + _n.toString(36); }
+  // id 끝의 '_' = 경계 표시 (캐시가 id를 새로 바꿔 끼울 때 'ppa1f' 같은 모호함 방지)
+  function uid() { _n++; return 'ppa' + _n.toString(36) + '_'; }
+  var STILL = false;   // 작은 그림: 불꽃·빛 애니메이션 끔 (필터 매 프레임 재계산 방지)
+  // ---------- 그림 캐시 ----------
+  // 같은 인자 → 같은 SVG (시드 지터라 결정적). 결과를 틀로 저장하고, 부를 때마다 id만 새로 매겨서 돌려줌
+  // (같은 id가 문서에 두 번 들어가면 숨긴 화면의 defs를 참조하는 문제가 생기므로 id는 매번 새로).
+  var MEMO = {}, MEMO_N = 0, MEMO_MAX = 300;
+  function memoize(fn, keyOf) {
+    return function () {
+      var key = keyOf.apply(null, arguments);
+      if (key == null) return fn.apply(this, arguments);
+      key += '|' + (PP.ART_LITE ? 1 : 0);
+      var t = MEMO[key], i, out;
+      if (t) {
+        var base = _n; _n += t.ids; out = t.parts[0];
+        for (i = 1; i < t.parts.length; i += 2) out += 'ppa' + (base + t.parts[i]).toString(36) + '_' + t.parts[i + 1];
+        return out;
+      }
+      var n0 = _n; out = fn.apply(this, arguments);
+      var cnt = _n - n0, parts = out.split(/ppa([0-9a-z]+)_/), ok = true;
+      for (i = 1; i < parts.length; i += 2) { var v = parseInt(parts[i], 36) - n0; if (!(v >= 1 && v <= cnt)) { ok = false; break; } parts[i] = v; }
+      if (ok) { if (MEMO_N >= MEMO_MAX) { MEMO = {}; MEMO_N = 0; } MEMO[key] = { parts: parts, ids: cnt }; MEMO_N++; }
+      return out;
+    };
+  }
+  PP.artCacheClear = function () { MEMO = {}; MEMO_N = 0; };
+  // 움직이는 그림(<animate>)은 자기 레이어로 분리 → 매 프레임 다시 그릴 때 주변의 필터 그림들까지 같이 다시 그리지 않음
+  function animLayer(svg) {
+    return svg.indexOf('<animate') < 0 ? svg : svg.replace('style="overflow:visible"', 'style="overflow:visible;will-change:transform"');
+  }
 
   // ---------- deterministic jitter ----------
   var R = Math.random, J = 1, SW = 3.2;
@@ -2238,7 +2267,7 @@ PP.sfx = sfx;
     g += '<g transform="translate(0 -3) scale(.68)">' + K(outer, cols[1], { noshadow: 1, sw: SW * 1.1 }) + '</g>';
     g += '<g transform="translate(0 -3) scale(.38)">' + K(outer, cols[2], { sw: 0 }) + '</g>';
     SW = sw0;
-    if (!o.still) g += '<animateTransform attributeName="transform" type="skewX" values="0;6;-5;3;0" dur="1.2s" repeatCount="indefinite"/>';
+    if (!o.still && !STILL) g += '<animateTransform attributeName="transform" type="skewX" values="0;6;-5;3;0" dur="1.2s" repeatCount="indefinite"/>';
     return g + '</g></g>';
   }
   function bez(p0, p1, p2, p3, t) {
@@ -2577,7 +2606,7 @@ PP.sfx = sfx;
   function glowLine(pts, col, w, o) {
     o = o || {};
     var d = cpath(pts, false, true);
-    return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (w * 3.2) + '" stroke-linecap="round" stroke-linejoin="round" opacity=".28">' + (o.still ? '' : '<animate attributeName="opacity" values=".18;.42;.18" dur="2.4s" repeatCount="indefinite"/>') + '</path>' +
+    return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (w * 3.2) + '" stroke-linecap="round" stroke-linejoin="round" opacity=".28">' + (o.still || STILL ? '' : '<animate attributeName="opacity" values=".18;.42;.18" dur="2.4s" repeatCount="indefinite"/>') + '</path>' +
       '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + (w + 2.4) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + (w * .35) + '" stroke-linecap="round" opacity=".7"/>';
@@ -2950,17 +2979,22 @@ PP.sfx = sfx;
     var id = uid(), c = {}, k;
     for (k in pal) c[k] = pal[k];
     if (shiny) for (k in def.gold) c[k] = 'url(#' + id + def.gold[k] + ')';
+    // 64px 이하(목록·팀 아이콘): 종이 결 노이즈는 화소보다 잘아서 안 보이고, 불꽃 흔들림도 거의 안 보임 → 끔 (모바일 렌더링 비용 절감)
+    var small = typeof size === 'number' && size <= 64;
+    var tex = opts.texture != null ? opts.texture : (small ? false : undefined);
     begin(speciesId, 1.1, 3.4);
     shadeOn(id);
-    var body = def.draw(c), sdefs = shadeOff();
+    STILL = opts.still != null ? !!opts.still : small;
+    var body; try { body = def.draw(c); } finally { STILL = false; }
+    var sdefs = shadeOff();
     var s = svgOpen(200, 200, size, size, ' class="pp-art pp-' + String(speciesId).replace(/[^\w-]/g, '') + '"');
-    s += '<defs>' + paperFilter(id + 'f', { texture: opts.texture, seed: hash(speciesId) % 50, edge: 1.8, dx: 3, dy: 3.5, shadow: .28 }) + (shiny ? goldDefs(id) : '') + sdefs + '</defs>';
+    s += '<defs>' + paperFilter(id + 'f', { texture: tex, seed: hash(speciesId) % 50, edge: 1.8, dx: 3, dy: 3.5, shadow: .28 }) + (shiny ? goldDefs(id) : '') + sdefs + '</defs>';
     s += '<g filter="url(#' + id + 'f)"><g' + (flip ? ' transform="translate(200 0) scale(-1 1)"' : '') + '>' + body + '</g></g>';
     if (shiny) {
       begin('shiny', 0, 2.4);
       s += '<g class="pp-shine">' + sparkleShape(flip ? 176 : 24, 30, 11, '#fff3a8') + sparkleShape(flip ? 26 : 174, 150, 8, '#fff3a8') + sparkleShape(flip ? 150 : 50, 176, 6, '#fff') + '</g>';
     }
-    return s + '</svg>';
+    return animLayer(s + '</svg>');
   };
 
   // ---------- items ----------
@@ -3302,7 +3336,7 @@ PP.sfx = sfx;
         '<text x="32" y="42" text-anchor="middle" font-family="Jua, Gaegu, sans-serif" font-size="22" fill="' + INK + '">' + ch.replace(/[<&]/g, '') + '</text>';
     }
     var idefs = shadeOff();
-    return svgOpen(64, 64, size, size, ' class="pp-item"') + '<defs>' + idefs + paperFilter(id + 'f', { edge: 1.8, dx: 2, dy: 2.5, freq: 1.1, shadow: .3 }) + '</defs><g filter="url(#' + id + 'f)">' + body + '</g></svg>';
+    return animLayer(svgOpen(64, 64, size, size, ' class="pp-item"') + '<defs>' + idefs + paperFilter(id + 'f', { edge: 1.8, dx: 2, dy: 2.5, freq: 1.1, shadow: .3, texture: typeof size === 'number' && size <= 64 ? false : undefined }) + '</defs><g filter="url(#' + id + 'f)">' + body + '</g></svg>');
   };
 
   // ---------- bushes ----------
@@ -3494,9 +3528,9 @@ PP.sfx = sfx;
         '<text x="60" y="137" text-anchor="middle" font-family="Jua, Gaegu, sans-serif" font-size="' + (t.ko.length > 4 ? 14 : 17) + '" fill="' + INK + '">' + t.ko + '</text>';
     }
     var vh = opts.label ? 148 : 130;
-    return svgOpen(120, vh, size, Math.round(size * vh / 120), ' class="pp-badge pp-badge-' + tier + '" role="img" aria-label="' + t.ko + '"') +
+    return animLayer(svgOpen(120, vh, size, Math.round(size * vh / 120), ' class="pp-badge pp-badge-' + tier + '" role="img" aria-label="' + t.ko + '"') +
       '<defs>' + defs + paperFilter(id + 'f', { edge: 2.4, dx: 3, dy: 4, texture: opts.texture }) + '</defs>' +
-      '<g transform="translate(0 6)">' + fx + '<g filter="url(#' + id + 'f)">' + s + '</g>' + shine + tw + '</g>' + label + '</svg>';
+      '<g transform="translate(0 6)">' + fx + '<g filter="url(#' + id + 'f)">' + s + '</g>' + shine + tw + '</g>' + label + '</svg>');
   }
 
   var UI = {};
@@ -3644,6 +3678,18 @@ PP.sfx = sfx;
     if (night) for (var i = 0; i < 14; i++) s += sparkleShape(40 + (i * 53) % 760, 20 + (i * 37) % 160, 4 + (i % 3) * 2, '#fff6c2', { sw: 0 });
     return svgOpen(800, 400, w, h, ' class="pp-sky" preserveAspectRatio="xMidYMid slice"') + '<defs>' + g + paperFilter(id + 'f', { edge: 0, dx: 0, dy: 0, shadow: 0, freq: .5, freq2: .2 }) + '</defs><g filter="url(#' + id + 'f)">' + s + '</g></svg>';
   };
+
+  // 캐시 적용 (결정적인 그림만)
+  PP.art = memoize(PP.art, function (sid, o) {
+    o = o || {};
+    return 'a|' + sid + '|' + o.size + '|' + !!o.flip + '|' + !!o.shiny + '|' + o.texture + '|' + o.still;
+  });
+  PP.itemArt = memoize(PP.itemArt, function (iid, size) { return 'i|' + iid + '|' + size; });
+  PP.bushArt = memoize(PP.bushArt, function (size, o) {
+    if (typeof size === 'object' && size) { o = size; size = o.size; }
+    o = o || {};
+    return 'b|' + size + '|' + o.variant + '|' + o.texture;
+  });
 
   PP.uiArt = function (name, opts) {
     opts = opts || {};
@@ -4537,7 +4583,7 @@ h2{font-size:28px} h3{font-size:22px}
 .odds{width:100%;border-collapse:collapse;font-size:16px}
 .odds td{padding:2px 4px;border-bottom:1px dashed var(--ink2)}
 .odds td:last-child{text-align:right;font-family:'Jua'}
-#gfx{position:fixed;inset:0;z-index:60;display:none;overflow:auto;align-items:center;justify-content:center;background:rgba(43,36,32,.6);flex-direction:column;padding:12px}
+#gfx{position:fixed;inset:0;z-index:60;display:none;overflow:auto;overflow-x:hidden;box-sizing:border-box;align-items:center;justify-content:center;background:rgba(43,36,32,.6);flex-direction:column;padding:12px}
 #gfx.on{display:flex}
 .envelope{width:min(300px,80vw);height:min(200px,54vw);position:relative;cursor:pointer;animation:wob 1.1s ease-in-out infinite}
 .envelope .body{position:absolute;inset:0;background:#f3e1b4;border:4px solid var(--ink);border-radius:6px;overflow:hidden}
@@ -4798,6 +4844,98 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
   .mute{width:38px;height:38px;font-size:17px}
 }
 
+/* ---------- 핸드폰 메인 (899px 이하, 탕탕특공대식 배치: 위 정보 · 가운데 대표 포켓몬 + 큰 배틀 버튼 · 옆 아이콘 · 아래 탭) ---------- */
+.mb-nav{display:none}
+@media (max-width:899px){
+  :root{--mbnav:64px}
+  #scr-main.on{animation:none}
+  #scr-main .m-mob{position:fixed;left:0;right:0;top:0;bottom:calc(var(--mbnav) + env(safe-area-inset-bottom));z-index:5;
+    display:flex;flex-direction:column;overflow:hidden;animation:dkin .3s ease-out;
+    background:radial-gradient(ellipse 80% 45% at 50% 46%,rgba(255,248,215,.55),transparent 70%)}
+  .mb-top{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));flex:none}
+  .mb-av{display:flex;align-items:center;gap:6px;min-width:0;max-width:62%;min-height:48px;padding:3px 10px 3px 3px;border:3px solid var(--ink);border-radius:28px;
+    background:var(--paper);box-shadow:2px 3px 0 var(--ink);cursor:pointer;color:var(--ink);text-align:left;font-family:inherit}
+  .mb-face{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);background:#fff3c4;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .mb-face svg{width:40px;height:40px;display:block}
+  .mb-who{display:flex;flex-direction:column;min-width:0;line-height:1.1}
+  .mb-nm{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mb-nm .chip{font-size:11px;padding:0 5px;border-width:1.5px}
+  .mb-tier .tier{font-size:12px;padding:0 8px 0 4px;border-width:2px;gap:3px;margin-top:2px;box-shadow:none}
+  .mb-tier .tier .tb svg{width:16px;height:16px}
+  .mb-pill .coin{font-size:17px;padding:1px 10px 1px 3px;border-width:2.5px}
+  .mb-pill .coin i{width:22px;height:22px}
+  .mb-snd{flex:none;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--ink);background:var(--paper);font-size:18px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);padding:0}
+  /* 옆 아이콘 */
+  .mb-side{position:absolute;top:calc(72px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px;z-index:3}
+  .mb-side.l{left:max(6px,env(safe-area-inset-left))} .mb-side.r{right:max(6px,env(safe-area-inset-right))}
+  .mb-ic{position:relative;width:58px;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font-family:'Jua'}
+  .mb-ic b{width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:var(--paper);box-shadow:2px 3px 0 var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:400;transition:transform .08s}
+  .mb-ic:active b{transform:translate(2px,3px);box-shadow:none}
+  .mb-ic span:not(.dot):not(.mb-n){font-size:13px;line-height:1.1;text-shadow:0 0 3px var(--paper),0 0 3px var(--paper)}
+  .mb-ic.ev b{background:#ffe08a;animation:mbwig 2.4s ease-in-out infinite}
+  @keyframes mbwig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg)}90%{transform:rotate(10deg)}95%{transform:rotate(-6deg)}}
+  .mb-ic .dot{top:-4px;right:2px;width:18px;height:18px;border-width:2.5px}
+  .mb-n{position:absolute;top:-4px;right:0;display:none;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;border:2px solid var(--ink);font-size:12px;line-height:16px}
+  .mb-n.on{display:block}
+  /* 가운데: 대표 포켓몬 무대 */
+  .mb-hero{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 68px}
+  .mb-stage{position:relative;width:min(62vw,36vh,270px);aspect-ratio:1;cursor:pointer;flex:none}
+  .mb-glow{position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(circle,rgba(255,246,200,.9) 0,rgba(255,236,170,.35) 45%,transparent 70%)}
+  .mb-plat{position:absolute;left:4%;right:4%;bottom:-2%;height:24%;border-radius:50%;background:var(--paper);border:3px solid var(--ink);
+    box-shadow:0 5px 0 -1px var(--paper3),0 5px 0 2px var(--ink),0 12px 0 -1px var(--kraft2),0 12px 0 2px var(--ink)}
+  .mb-plat::after{content:'';position:absolute;inset:18% 14%;border-radius:50%;border:2px dashed var(--ink2);opacity:.45}
+  .mb-lead{position:absolute;inset:0 4% 8%;display:flex;align-items:flex-end;justify-content:center;animation:mbbob 2.8s ease-in-out infinite}
+  .mb-lead svg{width:100%;height:100%;display:block;filter:drop-shadow(3px 5px 0 rgba(43,36,32,.25))}
+  @keyframes mbbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .mb-leadnm{margin-top:14px;font-size:21px;background:var(--paper);border:3px solid var(--ink);border-radius:8px 12px 7px 10px;padding:1px 14px;box-shadow:2px 3px 0 var(--ink);transform:rotate(-1.5deg);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .mb-leadnm:empty{display:none}
+  .mb-leadnm small{font-size:15px;color:var(--ink2)}
+  .mb-team{display:flex;gap:6px;margin-top:8px;justify-content:center}
+  .mb-tm{position:relative;width:46px;height:46px;border-radius:50%;border:2.5px solid var(--ink);background:var(--paper);overflow:visible;display:flex;align-items:center;justify-content:center}
+  .mb-tm.on{background:#fff3c4}
+  .mb-tm svg{width:40px;height:40px;display:block}
+  .mb-tm i{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font-style:normal;font-family:'Jua';font-size:11px;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:0 3px;line-height:1.2;white-space:nowrap}
+  .mb-rec{margin-top:8px;font-family:'Jua';font-size:14px;color:var(--ink2)}
+  /* 배틀 버튼 */
+  .mb-cta{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 16px 12px}
+  .mb-battle{width:min(100%,330px);min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);
+    font-family:'Jua';background:linear-gradient(#ffd36b,#f2b23b);border:4px solid var(--ink);border-radius:16px 12px 18px 13px;box-shadow:4px 6px 0 var(--ink);position:relative;transition:transform .08s,box-shadow .08s}
+  .mb-battle span{font-size:38px;line-height:1;letter-spacing:4px;text-shadow:2px 2px 0 #fff6d0}
+  .mb-battle small{font-size:14px;color:var(--ink2);margin-top:2px}
+  .mb-battle::before{content:'';position:absolute;inset:5px;border:2px dashed rgba(43,36,32,.35);border-radius:11px;pointer-events:none}
+  .mb-battle:active,.mb-rank:active{transform:translate(3px,5px);box-shadow:0 0 0 var(--ink)}
+  .mb-rank{width:min(78%,250px);min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:var(--ink);font-family:'Jua';
+    background:#b7d0f2;border:3px solid var(--ink);border-radius:12px 9px 13px 8px;box-shadow:3px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+  .mb-rank span{font-size:20px} .mb-rank small{font-size:13px;color:var(--ink2)}
+  @media (max-height:640px){
+    .mb-battle{min-height:62px} .mb-battle span{font-size:30px}
+    .mb-rec,.mb-team{display:none} .mb-side{gap:6px}
+  }
+  /* 아래 탭 */
+  body.mbnav .mb-nav{display:flex}
+  .mb-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;height:calc(var(--mbnav) + env(safe-area-inset-bottom));padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));
+    background:var(--paper2);border-top:3px solid var(--ink);box-shadow:0 -3px 0 var(--paper3);align-items:stretch;
+    background-image:repeating-linear-gradient(90deg,transparent 0 22px,rgba(43,36,32,.04) 22px 23px)}
+  .mb-nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:none;border:0;padding:4px 0;cursor:pointer;color:var(--ink2);font-family:'Jua';font-size:12px;position:relative}
+  .mb-nav b{height:34px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:400;transition:transform .12s}
+  .mb-nav b svg{width:34px;height:34px;display:block}
+  .mb-nav button span{white-space:nowrap}
+  .mb-nav button.on{color:var(--ink)}
+  .mb-nav button.on:not(.mid) b{transform:translateY(-3px) scale(1.12)}
+  .mb-nav button.on:not(.mid)::after{content:'';position:absolute;bottom:3px;width:26px;height:4px;border-radius:2px;background:var(--red)}
+  .mb-nav .mid{flex:1.2}
+  .mb-nav .mid b{width:64px;height:64px;margin-top:-26px;border-radius:50%;border:3px solid var(--ink);background:#f6b0a3;box-shadow:2px 4px 0 var(--ink);font-size:30px}
+  .mb-nav .mid.on b{background:linear-gradient(#ffd36b,#f2b23b)}
+  .mb-nav button:active b{transform:translateY(2px)}
+  body.mbnav #app{padding-bottom:calc(var(--mbnav) + env(safe-area-inset-bottom) + 20px)}
+  body.mbnav .chatbtn,body.mbnav .mute{bottom:calc(var(--mbnav) + env(safe-area-inset-bottom) + 10px)}
+  body.mbnav #toast{bottom:calc(var(--mbnav) + env(safe-area-inset-bottom) + 16px)}
+  body.onmain .chatbtn,body.onmain .mute{display:none}
+  .mb-newsit{border-bottom:2px dashed var(--paper3);padding:6px 0 8px}
+  .mb-newsit p{margin:4px 0}
+}
+
 /* ---------- 메인 메뉴: PC 전용 레이아웃 (900px 이상) — 핸드폰은 .m-mob ---------- */
 .m-desk{display:none}
 @keyframes dkin{from{opacity:0}to{opacity:1}}
@@ -4958,31 +5096,39 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
 <!-- 메인 -->
 <section class="screen" id="scr-main">
  <div class="m-mob">
-  <div class="row">
-    <div class="logo">포켓<span>페이퍼</span></div>
+  <div class="mb-top">
+    <button class="mb-av" id="mb-av" aria-label="내 정보 · 계정">
+      <span class="mb-face" id="mb-face"></span>
+      <span class="mb-who"><span class="jua mb-nm" id="m-name"></span><span class="mb-tier" id="m-tier"></span></span>
+    </button>
     <div class="spacer"></div>
-    <button class="btn small ghost" id="m-acct" style="display:none;margin-right:6px">⚙ 계정</button>
-    <button class="btn small ghost" id="m-logout">로그아웃</button>
+    <span class="mb-pill"><span class="coin"><i></i><span id="m-coins">0</span></span></span>
+    <button class="mb-snd" id="mb-snd" aria-label="소리 켜기/끄기">🔊</button>
+    <button class="btn small ghost" id="m-logout" style="display:none">로그아웃</button>
   </div>
-  <div class="statbar">
-    <span class="jua" id="m-name" style="font-size:22px"></span>
-    <span class="coin"><i></i><span id="m-coins">0</span></span>
-    <span id="m-tier"></span>
-    <span class="small muted" id="m-record"></span>
+  <div class="mb-side l">
+    <button class="mb-ic ev" data-mb="event"><b>🎉</b><span>이벤트</span></button>
+    <button class="mb-ic" data-go="quest" id="m-quest"><b>📝</b><span>퀘스트</span><span class="dot" id="q-dot"></span></button>
+    <button class="mb-ic" data-go="trade"><b>🤝</b><span>거래</span></button>
   </div>
-  <div class="card tape tl tilt-r" style="padding-bottom:10px">
-    <div class="row"><b class="jua">출전 팀</b><span class="small muted">(최대 3마리)</span></div>
-    <div class="teamstrip" id="m-team" style="margin-top:6px"></div>
+  <div class="mb-side r">
+    <button class="mb-ic" data-mb="news"><b>📢</b><span>소식</span></button>
+    <button class="mb-ic" data-mb="chat"><b>💬</b><span>채팅</span><span class="mb-n" id="mb-chatn"></span></button>
+    <button class="mb-ic" data-mb="help"><b>❓</b><span>도움말</span></button>
+    <button class="mb-ic" id="m-acct" style="display:none"><b>⚙</b><span>계정</span></button>
   </div>
-  <div class="menu">
-    <button class="btn red" data-go="normal">일반전<small>매칭 · 이기면 코인</small></button>
-    <button class="btn blue" data-go="ranked">경쟁전<small>점수로 티어 올리기</small></button>
-    <button class="btn yellow" data-go="gacha">뽑기<small>아이템 · 볼 · 포켓몬 얻기</small></button>
-    <button class="btn" data-go="bag">가방<small>아이템 사용</small></button>
-    <button class="btn purple" data-go="mons">내 포켓몬<small>팀 편성 · 상세</small></button>
-    <button class="btn" data-go="enhance" style="background:#f3cfa8">강화 · 진화<small>더 강하게!</small></button>
-    <button class="btn" data-go="trade" style="background:#cfe6c8">거래<small>포켓몬 · 코인 바꾸기</small></button>
-    <button class="btn" data-go="quest" style="background:#ffe9a8" id="m-quest">퀘스트<small>오늘의 할 일</small><span class="dot" id="q-dot"></span></button>
+  <div class="mb-hero">
+    <div class="mb-stage" data-go="mons" role="button" aria-label="내 포켓몬">
+      <div class="mb-glow"></div><div class="mb-plat"></div>
+      <div class="mb-lead" id="mb-lead"></div>
+    </div>
+    <div class="mb-leadnm jua" id="mb-leadnm"></div>
+    <div class="mb-team" id="m-team"></div>
+    <div class="mb-rec" id="m-record"></div>
+  </div>
+  <div class="mb-cta">
+    <button class="mb-battle" data-go="normal"><span>배틀</span><small>일반전 · 이기면 코인</small></button>
+    <button class="mb-rank" data-go="ranked"><span>🏆 경쟁전</span><small>점수로 티어 올리기</small></button>
   </div>
  </div>
  <div class="m-desk" id="m-desk">
@@ -5103,6 +5249,13 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
 <div id="dk-sbg" aria-hidden="true"><div class="dk-bg" id="dk-sbg-art"></div><div class="dk-dim"></div></div>
 <div class="dk-top" id="dk-sinfo"><span class="nm" id="dk-s-name"></span><span class="coin"><i></i><span class="coins">0</span></span><span id="dk-s-tier"></span><button class="dk-mute" id="mute4" aria-label="소리 켜기/끄기">🔊</button></div>
 <div class="dk-keys" id="dk-skeys"></div>
+<nav class="mb-nav" id="mb-nav" aria-label="하단 메뉴">
+  <button data-nav="gacha"><b id="mb-n-gacha">🎁</b><span>뽑기</span></button>
+  <button data-nav="mons"><b id="mb-n-mons">📘</b><span>내 포켓몬</span></button>
+  <button data-nav="main" class="mid"><b>⚔</b><span>배틀</span></button>
+  <button data-nav="enhance"><b>🔨</b><span>강화·진화</span></button>
+  <button data-nav="bag"><b id="mb-n-bag">🎒</b><span>가방</span></button>
+</nav>
 <div id="modal"><div class="card lined tape" id="modal-box"></div></div>
 <div id="gfx"></div>
 <div id="toast"></div>
@@ -5209,6 +5362,7 @@ function show(id) {
   document.body.classList.toggle('online', id === 'battle' && !!(B && B.online));
   if (typeof chatOnScreen === 'function') chatOnScreen(id);
   if (typeof shellUpdate === 'function') shellUpdate(id);
+  if (typeof mbNavUpdate === 'function') mbNavUpdate(id);
   document.querySelectorAll('.coins').forEach(c => c.textContent = save ? save.coins : 0);
 }
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { if (!b.dataset.custom) goMain(); }));
@@ -5479,7 +5633,15 @@ function goMain() {
   $('m-tier').innerHTML = tierBadge(save.rankPts);
   $('m-record').textContent = `${save.wins}승 ${save.losses}패`;
   $('m-logout').textContent = account.user ? '로그아웃' : '처음 화면';
-  $('m-team').innerHTML = teamMons().map(m => `<div class="mini">${PP.art(m.species, { size: 72 })}<div class="jua">${monName(m)}</div><div>Lv${m.level}</div></div>`).join('') || '<span class="muted">팀이 비어 있어요</span>';
+  const tm = teamMons(), lead = tm[0] || save.mons[0];
+  $('m-team').innerHTML = tm.map((m, i) => `<div class="mb-tm${i ? '' : ' on'}">${PP.art(m.species, { size: 44 })}<i>Lv${m.level}</i></div>`).join('') || '<span class="muted">팀이 비어 있어요</span>';
+  if (!isDesk()) {   // 핸드폰 메인: 대표 포켓몬 크게
+    $('mb-lead').innerHTML = lead ? PP.art(lead.species, { size: 240 }) : '';
+    $('mb-leadnm').innerHTML = lead ? `${monName(lead)} <small>Lv${lead.level}</small>` : '';
+    $('mb-face').innerHTML = lead ? PP.art(lead.species, { size: 40 }) : '';
+    $('mb-n-mons').innerHTML = lead ? PP.art(lead.species, { size: 34 }) : '📘';
+    $('mb-snd').textContent = $('mute').textContent;
+  }
   qDot();
   renderDesk();
   show('main');
@@ -5491,7 +5653,34 @@ function goTo(g) {   // 메인 메뉴 항목 열기 (◇ 메뉴 · 소식 카드
   else if (g === 'normal' || g === 'ranked') startMatch(g);
   else if (g === 'trade') openTrade();
 }
-document.querySelectorAll('#scr-main .m-mob [data-go]').forEach(b => b.onclick = () => goTo(b.dataset.go));
+document.querySelectorAll('#scr-main .m-mob [data-go]').forEach(b => b.onclick = () => { snd('click'); goTo(b.dataset.go); });
+// ---------- 핸드폰 메인 (탕탕특공대식): 옆 아이콘 · 아래 탭 ----------
+function mbNews() {
+  const box = modal(`<h3>📢 새 소식</h3>${NEWS.map((n, i) => `<div class="mb-newsit"><span class="chip">${esc(n.tag)}</span> <b class="jua">${esc(n.ttl)}</b><p class="small">${esc(n.txt)}</p>${n.btn ? `<button class="btn yellow small" data-news="${i}">${esc(n.btn)} →</button>` : ''}</div>`).join('')}
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="mn-x">닫기</button></div>`);
+  box.querySelector('#mn-x').onclick = closeModal;
+  box.querySelectorAll('[data-news]').forEach(b => b.onclick = () => { closeModal(); newsGo(NEWS[+b.dataset.news]); });
+}
+document.querySelectorAll('#scr-main .m-mob [data-mb]').forEach(b => b.onclick = () => {
+  snd('click'); const k = b.dataset.mb;
+  if (k === 'event') { gachaTab = 'zygarde'; openGacha(); }
+  else if (k === 'chat') chatOpen(true);
+  else if (k === 'help') openHelp();
+  else if (k === 'news') mbNews();
+});
+$('mb-av').onclick = () => { snd('click'); openAccount(); };
+$('mb-snd').onclick = e => { $('mute').onclick(e); $('mb-snd').textContent = $('mute').textContent; };
+document.querySelectorAll('#mb-nav [data-nav]').forEach(b => b.onclick = () => {
+  const k = b.dataset.nav; if (!save) return;
+  if (k === current) return;
+  snd('tab'); if (k === 'main') goMain(); else goTo(k);
+});
+function mbNavUpdate(id) {
+  const on = ['main', 'gacha', 'bag', 'mons', 'enhance', 'quest'].includes(id) && !!save;
+  document.body.classList.toggle('mbnav', on);
+  document.querySelectorAll('#mb-nav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === (id === 'quest' ? 'main' : id)));
+}
+try { if (typeof PP.itemArt === 'function') { const g = PP.itemArt('pokeball', 34), p = PP.itemArt('potion', 34); if (g && g.indexOf('<svg') >= 0) $('mb-n-gacha').innerHTML = g; if (p && p.indexOf('<svg') >= 0) $('mb-n-bag').innerHTML = p; } } catch (e) {}
 
 // ---------- gacha ----------
 const MON_GACHA_PRICE = 60;
@@ -6798,7 +6987,7 @@ function chatRecv(room, p, mine) {
   if (visible) chatRender(); else if (!mine && !CHAT.muted) { CHAT.unread++; chatBadge(); if (room === 'battle') toastChat(msg); }
 }
 function toastChat(msg) { const t = $('toast'); t.textContent = `💬 ${msg.name}: ${msg.text}`; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
-function chatBadge() { const u = $('chat-unread'), d = $('dk-chat'); u.textContent = d.textContent = CHAT.unread > 99 ? '99+' : CHAT.unread; u.classList.toggle('on', CHAT.unread > 0); d.classList.toggle('on', CHAT.unread > 0); }
+function chatBadge() { const u = $('chat-unread'), d = $('dk-chat'); u.textContent = d.textContent = CHAT.unread > 99 ? '99+' : CHAT.unread; u.classList.toggle('on', CHAT.unread > 0); d.classList.toggle('on', CHAT.unread > 0); const mn = $('mb-chatn'); if (mn) { mn.textContent = u.textContent; mn.classList.toggle('on', CHAT.unread > 0); } }
 function chatRender() {
   const box = $('chat-log'); box.textContent = '';
   const log = CHAT.logs[CHAT.tab];
