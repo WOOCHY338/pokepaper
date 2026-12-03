@@ -714,6 +714,58 @@
     }
   };
 
+  // ---- zygarde (퍼펙트폼): 거대한 인간형, 어깨에서 늘어진 망토 날개, 가슴 지그재그 줄, 초록·흰 육각형 ----
+  SP.zygarde = {
+    pal: { main: '#6e675d', dark: '#4a453e', cape: '#5c564d', lime: '#9be04a', white: '#f4f4ee', blue: '#3a4f8a', red: '#c8402e', orange: '#e06a3a', iris: '#9be04a' },
+    gold: { main: 'g2', dark: 'g2', cape: 'g1' },
+    draw: function (c) {
+      var s = '';
+      function hexP(cx, cy, r, rot) { var p = [], a0 = (rot == null ? 30 : rot) * Math.PI / 180; for (var k = 0; k < 6; k++) { var a = a0 + k * Math.PI / 3; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1]); } return p; }
+      function hex(cx, cy, r, fill, rot) { return S(hexP(cx, cy, r, rot), fill, { sw: 1.6, nojit: 1, noshadow: 1 }); }
+      // 꼬리 (뒤, 오른쪽으로 말림)
+      s += CL([[120, 150], [150, 160], [178, 150], [194, 132, 1], [186, 154], [160, 172], [124, 166]], c.dark, hex(160, 162, 4, c.lime) + hex(178, 150, 3.4, c.lime));
+      // 왼쪽 망토 날개 (안쪽 파란 안감)
+      s += CL([[72, 58], [50, 70], [30, 110], [22, 170], [30, 192, 1], [44, 176], [52, 140], [64, 100]], c.cape,
+        M([[60, 80], [44, 112], [36, 160], [40, 180], [48, 150], [56, 110]], c.blue, { op: .95 }));
+      // 오른쪽 망토 날개 (길게, 빨간 X 무늬 + 주황 육각형)
+      s += CL([[128, 58], [152, 64], [172, 96], [186, 140], [198, 192, 1], [176, 176], [158, 150], [140, 110]], c.cape,
+        K([[156, 104], [168, 112], [172, 126], [160, 120], [150, 128], [148, 116], [140, 108], [152, 108]], c.red) +
+        hex(176, 150, 5.5, c.orange) +
+        L([[150, 76], [160, 90]], { color: c.dark, w: 1.6, op: .6 }) + L([[176, 160], [186, 178]], { color: c.dark, w: 1.6, op: .6 }));
+      // 다리 (넓게 버티고 섬)
+      s += CL([[80, 124], [98, 130], [86, 160], [76, 188], [56, 194, 1], [56, 184], [64, 160], [70, 136]], c.main,
+        hex(76, 150, 6, c.white) + hex(70, 140, 4, c.lime) + hex(66, 186, 5, c.white));
+      s += CL([[104, 130], [122, 124], [132, 140], [138, 162], [146, 186], [148, 194, 1], [128, 190], [122, 164], [112, 144]], c.main,
+        hex(126, 150, 6, c.white) + hex(132, 140, 4, c.lime) + hex(138, 186, 5, c.white));
+      // 몸통: 넓은 가슴 → 좁은 허리
+      s += CL([[62, 58], [100, 52], [138, 58], [144, 74], [128, 100], [118, 132, 1], [100, 136], [82, 132, 1], [72, 100], [56, 74]], c.main,
+        // 배의 세로 초록 뼈 무늬
+        K([[94, 96], [106, 96], [104, 104], [102, 112], [104, 122], [106, 128], [94, 128], [96, 122], [98, 112], [96, 104]], c.lime) +
+        // 가슴 초록 육각형
+        hex(82, 72, 5, c.lime) + hex(118, 72, 5, c.lime) + hex(100, 66, 4, c.lime) +
+        // 가슴 지그재그 줄 (흰·주황·파랑·빨강)
+        L([[70, 84], [80, 80], [88, 88]], { color: c.white, w: 3.2, nojit: 1 }) + L([[88, 88], [98, 80], [106, 88]], { color: c.orange, w: 3.2, nojit: 1 }) +
+        L([[106, 88], [114, 80], [122, 88]], { color: c.blue, w: 3.2, nojit: 1 }) + L([[122, 88], [130, 82]], { color: c.red, w: 3.2, nojit: 1 }) +
+        C(100, 106, 1.6, c.white, { sw: 0 }));
+      // 어깨 (큰 둥근 갑옷)
+      s += CL([[48, 70], [54, 56], [72, 52], [82, 62], [74, 78], [58, 82]], c.main, hex(64, 64, 6, c.lime));
+      s += CL([[152, 70], [146, 56], [128, 52], [118, 62], [126, 78], [142, 82]], c.main, hex(136, 64, 6, c.lime));
+      // 왼팔 + 펼친 손 (흰 발톱)
+      s += CL([[52, 78], [64, 82], [60, 106], [52, 122], [40, 124], [42, 104]], c.main, hex(54, 98, 5, c.lime) + hex(48, 114, 4, c.lime));
+      s += K([[38, 120], [26, 128], [36, 130]], c.white) + K([[42, 124], [32, 138], [44, 132]], c.white) + K([[48, 124], [44, 140], [52, 130]], c.white);
+      // 오른팔 + 주먹 (초록·흰 육각형으로 덮임)
+      s += CL([[146, 78], [136, 82], [140, 104], [144, 116], [158, 114], [156, 96]], c.main, hex(146, 96, 5, c.lime));
+      s += CL([[138, 112], [150, 108], [162, 114], [164, 130], [152, 138], [140, 132]], c.lime,
+        hex(146, 122, 5, c.white) + hex(156, 128, 4, c.white) + L([[140, 118], [162, 120]], { color: c.dark, w: 1.4, op: .5 }));
+      // 머리: 작고, 왕관 같은 뿔 + 흰 가면
+      s += K([[88, 40], [86, 18, 1], [94, 32], [98, 12, 1], [102, 32], [108, 16, 1], [112, 34], [118, 22, 1], [114, 44]], c.dark);
+      s += CL([[86, 40], [100, 32], [114, 40], [112, 54], [100, 60], [88, 54]], c.main,
+        K([[92, 42], [100, 38], [108, 42], [106, 52], [100, 56], [94, 52]], c.white) + hex(100, 46, 3.2, c.lime));
+      s += CE(100, 38.5, 1, 2.4, c.white);
+      return s;
+    }
+  };
+
   // ---- kyogre ----
   function kyogreBody(c, primal) {
     var s = '';
@@ -1144,6 +1196,139 @@
   };
   var KIND_FALLBACK = { heal: 'potion', revive: 'revive', pp: 'ppade', cure: 'fullheal', levelup: 'rarecandy', ball: 'pokeball' };
 
+  // ---------- 지가르데 빙고 뽑기 아이템 (zygarde_egg / zygarde_hammer / zygarde_cell / zg_ticket10) ----------
+  ITEM_KO['지가르데알'] = 'zygardeegg'; ITEM_KO['지가르데알망치'] = 'zygardehammer'; ITEM_KO['지가르데셀'] = 'zygardecell';
+  ITEM_KO['지가르데뽑기10연무료권'] = 'zgticket10'; ITEM_KO['지가르데10연무료권'] = 'zgticket10';
+  ITEM_ALIAS.zygardeegg = 'zygardeegg'; ITEM_ALIAS.zygardehammer = 'zygardehammer'; ITEM_ALIAS.zygardecell = 'zygardecell';
+  ITEM_ALIAS.zgticket10 = 'zgticket10'; ITEM_ALIAS.zygardeticket10 = 'zgticket10';
+  var ZG_G = '#4fe06a', ZG_D = '#26282d';
+  // flat-top hexagon points (sharp corners)
+  function zgHex(cx, cy, r, rot) {
+    var p = [], a0 = (rot || 0) * Math.PI / 180;
+    for (var i = 0; i < 6; i++) { var a = a0 + i * Math.PI / 3; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1]); }
+    return p;
+  }
+  function zgHexD(cx, cy, r, rot) {
+    return 'M' + zgHex(cx, cy, r, rot).map(function (p) { return f(p[0]) + ' ' + f(p[1]); }).join('L') + 'Z';
+  }
+  function zgGlow(id) {
+    return '<filter id="' + id + 'gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+  }
+
+  // 지가르데 알: black egg, glowing neon-green hex pattern, green aura + sparkles (rarest prize)
+  ITEM_DRAW.zygardeegg = function (id) {
+    var pts = [], n = 16;
+    for (var i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2, sn = Math.sin(a);
+      pts.push([32 + Math.cos(a) * 19 * (1 + 0.13 * sn), 36 + sn * (sn < 0 ? 26 : 22)]);
+    }
+    var d = cpath(pts, true, true);
+    var s = '<defs>' + zgGlow(id) +
+      '<radialGradient id="' + id + 'A" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="' + ZG_G + '" stop-opacity=".75"/><stop offset=".6" stop-color="' + ZG_G + '" stop-opacity=".28"/><stop offset="1" stop-color="' + ZG_G + '" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="' + id + 'E" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#4a4e56"/><stop offset=".55" stop-color="#25272c"/><stop offset="1" stop-color="#121316"/></radialGradient>' +
+      '<clipPath id="' + id + 'c"><path d="' + d + '"/></clipPath></defs>';
+    // aura (pulses)
+    s += '<circle cx="32" cy="35" r="31" fill="url(#' + id + 'A)"><animate attributeName="opacity" values=".55;1;.55" dur="2.4s" repeatCount="indefinite"/></circle>';
+    // egg body
+    s += '<path d="' + d + '" fill="#2a1c12" opacity=".25" transform="translate(1.8 2.4)"/>';
+    s += '<path d="' + d + '" fill="url(#' + id + 'E)" stroke="' + INK + '" stroke-width="' + SW + '" stroke-linejoin="round"/>';
+    // honeycomb pattern clipped to the egg
+    var hx = '', lit = '', r = 5.6, w = r * 1.5, h = r * Math.sqrt(3);
+    for (var col = -1; col < 10; col++) for (var row = -1; row < 12; row++) {
+      var cx = 4 + col * w, cy = 6 + row * h + (col % 2 ? h / 2 : 0);
+      hx += zgHexD(cx, cy, r - 0.9);
+      if ((col * 7 + row * 3) % 5 === 0) lit += zgHexD(cx, cy, r - 1.8);
+    }
+    s += '<g clip-path="url(#' + id + 'c)">';
+    s += '<path d="' + lit + '" fill="' + ZG_G + '" opacity=".35"><animate attributeName="opacity" values=".2;.55;.2" dur="1.8s" repeatCount="indefinite"/></path>';
+    s += '<path d="' + hx + '" fill="none" stroke="' + ZG_G + '" stroke-width="1.3" stroke-linejoin="round" filter="url(#' + id + 'gl)" opacity=".9"/>';
+    // big glowing core hexagon
+    s += '<path d="' + zgHexD(32, 38, 9, 30) + '" fill="#0e1a10" stroke="' + ZG_G + '" stroke-width="2.4" stroke-linejoin="round" filter="url(#' + id + 'gl)"/>';
+    s += '<path d="' + zgHexD(32, 38, 4.2, 30) + '" fill="' + ZG_G + '" filter="url(#' + id + 'gl)"><animate attributeName="opacity" values=".6;1;.6" dur="1.2s" repeatCount="indefinite"/></path>';
+    // bottom shade
+    s += '<path d="M8 44 Q32 66 56 44 L56 66 L8 66Z" fill="#000" opacity=".25"/>';
+    s += '</g>';
+    s += '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + SW + '" stroke-linejoin="round"/>';
+    // gloss
+    s += '<path d="M20 22 Q23 14 30 11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".65"/><circle cx="18.5" cy="28" r="1.6" fill="#fff" opacity=".6"/>';
+    // sparkles
+    s += sparkleShape(56, 10, 6, '#eaffd8', { sw: 1.4 });
+    s += '<g opacity="1">' + sparkleShape(7, 22, 4.2, ZG_G, { sw: 1.2 }) + '<animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></g>';
+    s += '<g opacity="1">' + sparkleShape(58, 52, 3.8, '#fff', { sw: 1.2 }) + '<animate attributeName="opacity" values=".2;1;.2" dur="1.9s" repeatCount="indefinite"/></g>';
+    return s;
+  };
+
+  // 지가르데 알 망치: dark metal head with green hex emblem, wooden handle with black wraps
+  ITEM_DRAW.zygardehammer = function (id) {
+    var s = '<defs>' + zgGlow(id) +
+      '<linearGradient id="' + id + 'M" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a707b"/><stop offset=".35" stop-color="#454a53"/><stop offset=".36" stop-color="#3a3e46"/><stop offset="1" stop-color="#22252a"/></linearGradient></defs>';
+    s += '<g transform="rotate(-35 32 34)">';
+    // handle
+    s += K([[29, 26], [35, 26], [35.5, 60], [28.5, 60]], '#b07f4c', { sw: 2.6 });
+    s += L([[30.8, 30], [30.6, 56]], { color: '#e0b27a', w: 1.6, op: .8 });
+    s += K([[28.2, 52], [35.8, 52], [36, 58], [28, 58]], ZG_D, { sw: 2 }) + K([[28.6, 36], [35.4, 36], [35.5, 40], [28.5, 40]], ZG_D, { sw: 1.8 });
+    s += L([[29, 54.5], [35, 54.5]], { color: ZG_G, w: 1.2, nojit: 1 });
+    // head
+    s += '<path d="M10 12 L54 12 L56 15 L56 27 L54 30 L10 30 L8 27 L8 15Z" fill="#2a1c12" opacity=".22" transform="translate(1.6 2.2)"/>';
+    s += '<path d="M10 12 L54 12 L56 15 L56 27 L54 30 L10 30 L8 27 L8 15Z" fill="url(#' + id + 'M)" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    s += K([[5, 13], [11, 13], [11, 29], [5, 29]], ZG_D, { sw: 2.2 }) + K([[53, 13], [59, 13], [59, 29], [53, 29]], ZG_D, { sw: 2.2 });
+    s += L([[8, 16], [8, 26]], { color: ZG_G, w: 1.3, nojit: 1, op: .9 }) + L([[56, 16], [56, 26]], { color: ZG_G, w: 1.3, nojit: 1, op: .9 });
+    s += L([[14, 15], [50, 15]], { color: '#fff', w: 1.8, op: .45, nojit: 1 });
+    // green hex emblem
+    s += '<path d="' + zgHexD(32, 21, 7.6, 30) + '" fill="#121416" stroke="' + INK + '" stroke-width="1.8" stroke-linejoin="round"/>';
+    s += '<path d="' + zgHexD(32, 21, 5.6, 30) + '" fill="none" stroke="' + ZG_G + '" stroke-width="1.8" stroke-linejoin="round" filter="url(#' + id + 'gl)"/>';
+    s += '<path d="' + zgHexD(32, 21, 2.4, 30) + '" fill="' + ZG_G + '" filter="url(#' + id + 'gl)"/>';
+    s += '</g>';
+    s += sparkleShape(54, 46, 4.5, ZG_G, { sw: 1.2 }) + sparkleShape(60, 38, 2.6, '#fff', { sw: 1 });
+    return s;
+  };
+
+  // 지가르데 셀: tiny green gel blob with a red core dot (junk tier)
+  ITEM_DRAW.zygardecell = function () {
+    var s = '';
+    s += O(32, 54, 15, 3.5, '#2a1c12', { sw: 0, op: .18, n: 10 });
+    s += S([[32, 20], [41, 24], [47, 33], [48, 44], [42, 52], [32, 54], [22, 52], [16, 44], [17, 33], [23, 24]], ZG_G);
+    s += S([[19, 44], [24, 50], [32, 52], [40, 50], [45, 44], [40, 47], [32, 48], [24, 47]], '#2fa84a', { sw: 0, op: .7 });
+    // core
+    s += O(32, 39, 6.2, 5.8, '#1d1f23', { sw: 1.8, n: 10 });
+    s += C(32.4, 39.4, 3.3, '#e0403a', { sw: 0 }) + C(31.2, 38, 1.1, '#ffb0a8');
+    // gloss + drip
+    s += '<path d="M24 30 Q27 25 32 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".75"/><circle cx="22.4" cy="34" r="1.3" fill="#fff" opacity=".7"/>';
+    s += O(48, 52, 2.6, 2.2, ZG_G, { sw: 1.6, n: 8 });
+    return s;
+  };
+
+  // 지가르데 뽑기 10연 무료권: black/green ticket with hex crest and big "10"
+  ITEM_DRAW.zgticket10 = function (id) {
+    var tk = 'M3 12 L61 12 L61 24 A7 7 0 0 0 61 40 L61 52 L3 52 L3 40 A7 7 0 0 0 3 24Z';
+    var s = '<defs>' + zgGlow(id) +
+      '<linearGradient id="' + id + 'T" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3e45"/><stop offset=".5" stop-color="#25272c"/><stop offset="1" stop-color="#16171a"/></linearGradient>' +
+      '<linearGradient id="' + id + 'B" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9df2a8"/><stop offset=".5" stop-color="' + ZG_G + '"/><stop offset="1" stop-color="#2fa84a"/></linearGradient>' +
+      '<clipPath id="' + id + 'k"><path d="' + tk + '"/></clipPath></defs>';
+    s += '<path d="' + tk + '" fill="#2a1c12" opacity=".25" transform="translate(1.5 2)"/>';
+    s += '<path d="' + tk + '" fill="url(#' + id + 'T)" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>';
+    s += '<g clip-path="url(#' + id + 'k)">';
+    // faint honeycomb backdrop
+    var hx = '';
+    for (var c = 0; c < 9; c++) for (var r = 0; r < 6; r++) hx += zgHexD(4 + c * 7.5, 10 + r * 8.6 + (c % 2 ? 4.3 : 0), 4.2);
+    s += '<path d="' + hx + '" fill="none" stroke="' + ZG_G + '" stroke-width=".8" opacity=".22"/>';
+    // green bands
+    s += '<rect x="0" y="12" width="64" height="5" fill="url(#' + id + 'B)"/><rect x="0" y="47" width="64" height="5" fill="url(#' + id + 'B)"/>';
+    s += '<rect x="-30" y="0" width="12" height="70" fill="#fff" opacity=".35" transform="rotate(20 32 32)"><animate attributeName="x" values="-30;-30;80" keyTimes="0;.5;1" dur="2.6s" repeatCount="indefinite"/></rect>';
+    s += '</g>';
+    s += '<path d="' + tk + '" fill="none" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>';
+    s += L([[3, 17], [61, 17]], { w: 1.2, nojit: 1, op: .7 }) + L([[3, 47], [61, 47]], { w: 1.2, nojit: 1, op: .7 });
+    s += '<path d="M44 18 L44 46" stroke="' + ZG_G + '" stroke-width="1.3" stroke-dasharray="3 3" opacity=".7"/>';
+    // hex crest
+    s += '<path d="' + zgHexD(15, 32, 8, 30) + '" fill="#111214" stroke="' + ZG_G + '" stroke-width="1.8" stroke-linejoin="round" filter="url(#' + id + 'gl)"/>';
+    s += '<path d="' + zgHexD(15, 32, 3.4, 30) + '" fill="' + ZG_G + '" filter="url(#' + id + 'gl)"/>';
+    // "10"
+    s += '<text x="33" y="39" text-anchor="middle" font-family="Jua, Gaegu, sans-serif" font-size="19" font-weight="700" fill="' + ZG_G + '" stroke="' + INK + '" stroke-width="2.4" paint-order="stroke" filter="url(#' + id + 'gl)">10</text>';
+    s += '<text x="53" y="35" text-anchor="middle" font-family="Jua, sans-serif" font-size="8" fill="#eaffd8" transform="rotate(90 53 32)">무료</text>';
+    s += sparkleShape(60, 8, 5, '#eaffd8', { sw: 1.4 }) + sparkleShape(5, 56, 3.6, ZG_G, { sw: 1.1 });
+    return s;
+  };
+
   PP.itemArt = function (itemId, size) {
     size = size || 48;
     var id = uid(), key = itemKey(itemId), it = (PP.ITEMS && PP.ITEMS[itemId]) || {}, body;
@@ -1517,7 +1702,7 @@
   PP.TIER_ART_IDS = TIER_ORDER.slice();
   PP.ART_TIERS = TIER_ORDER.map(function (k) { return { id: k, name: TIERS[k].ko }; });
   PP.ART_SPECIES = ['pikachu', 'squirtle', 'bulbasaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'dialga', 'magnezone'];
-  PP.ART_SPECIES_ALL = ['pikachu', 'raichu', 'charmander', 'charmeleon', 'charizard', 'squirtle', 'wartortle', 'blastoise', 'bulbasaur', 'ivysaur', 'venusaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'palkia_origin', 'dialga', 'dialga_origin', 'magnezone', 'rayquaza', 'rayquaza_mega', 'kyogre', 'kyogre_primal', 'groudon', 'groudon_primal'];
+  PP.ART_SPECIES_ALL = ['pikachu', 'raichu', 'charmander', 'charmeleon', 'charizard', 'squirtle', 'wartortle', 'blastoise', 'bulbasaur', 'ivysaur', 'venusaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'palkia_origin', 'dialga', 'dialga_origin', 'magnezone', 'rayquaza', 'rayquaza_mega', 'zygarde', 'kyogre', 'kyogre_primal', 'groudon', 'groudon_primal'];
   // ================= 배틀/연출 이펙트 (종이 스타일) =================
   // PP.playFx(layerEl, { move, type, cat, from:{x,y}, to:{x,y}, crit, eff, side, ... }) -> Promise
   var FXI = '#2b2622';

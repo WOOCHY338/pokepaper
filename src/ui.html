@@ -163,6 +163,29 @@ h2{font-size:28px} h3{font-size:22px}
 .envelope.open .reveal{transform:translateY(-75%) rotate(-3deg);z-index:4}
 @keyframes tear{0%{transform:none}40%{transform:rotate(-6deg) translate(4px,-6px)}100%{transform:rotate(-28deg) translate(-40px,-160px);opacity:0}}
 @keyframes wob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.03)}}
+.tab.ev{background:#cdf3d2;border-color:#1d1f1c}
+.tab.ev.on{background:#4fe06a}
+.zg-card{background:linear-gradient(160deg,#20231f,#2c3a2c);color:#eaffe8;border-color:#1d1f1c}
+.zg-card h3,.zg-card .jua{color:#eaffe8}
+.zg-top{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:min(300px,82vw);aspect-ratio:1;background:#121411;padding:7px;border:3px solid var(--ink);border-radius:10px;box-shadow:4px 5px 0 var(--ink)}
+.bingo .c{position:relative;display:flex;align-items:center;justify-content:center;background:#f3ead8;color:#2b2622;border:2px solid var(--ink);border-radius:6px;font-family:Jua,sans-serif;font-size:clamp(15px,4.6vw,22px)}
+.bingo .c.on{background:#4fe06a;color:#10200f}
+.bingo .c.on::after{content:'';position:absolute;inset:14%;border:3px solid #1d1f1c;border-radius:50%;opacity:.55}
+.bingo .c.new{animation:zgstamp .5s both}
+.bingo .c.ln{box-shadow:0 0 0 3px #ffe066 inset}
+@keyframes zgstamp{0%{transform:scale(1.7) rotate(-12deg);opacity:0}70%{transform:scale(.92)}100%{transform:none;opacity:1}}
+.zg-lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin-top:10px;width:100%}
+.zg-lines .r{background:#f3ead8;color:#2b2622;border:2px solid var(--ink);border-radius:8px;padding:3px;text-align:center;font-size:12px;line-height:1.2}
+.zg-lines .r.got{background:#4fe06a;opacity:.75}
+.zg-lines .r.next{box-shadow:0 0 0 3px #ffe066}
+.zg-lines .r.big{grid-column:span 2;background:#ffe9a8}
+.zg-balls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.zg-ball{width:86px;text-align:center;animation:pop .35s both;color:#2b2622;background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:3px;font-size:13px}
+.zg-ball .n{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;background:#4fe06a;border:2px solid var(--ink);font-family:Jua,sans-serif;font-size:16px}
+.zg-ball .n.dup{background:#c9c4b8}
+.zg-ball.rare{background:#ffe9a8;box-shadow:0 0 0 3px #4fe06a}
+.spq{background:linear-gradient(160deg,#20231f,#2c3a2c);color:#eaffe8;border:3px solid var(--ink);border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:4px 5px 0 var(--ink)}
 .gres{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;max-width:620px;width:100%}
 .gres .g{background:var(--paper);border:3px solid var(--ink);border-radius:8px;text-align:center;padding:4px;font-size:15px;animation:pop .3s both}
 .g.rare{background:#f3e0ff}
@@ -611,7 +634,7 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
 <!-- 뽑기 -->
 <section class="screen" id="scr-gacha">
   <div class="topnav"><button class="btn small" data-back>← 뒤로</button><h2>뽑기</h2><div class="spacer"></div><span class="coin"><i></i><span class="coins">0</span></span></div>
-  <div class="tabs" id="g-tabs"><button class="tab on" data-g="normal">일반 뽑기</button><button class="tab" data-g="special">스페셜 뽑기</button><button class="tab" data-g="ball">볼 뽑기</button><button class="tab" data-g="mon">포켓몬 얻기</button></div>
+  <div class="tabs" id="g-tabs"><button class="tab ev" data-g="zygarde">🎉 이벤트</button><button class="tab on" data-g="normal">일반 뽑기</button><button class="tab" data-g="special">스페셜 뽑기</button><button class="tab" data-g="ball">볼 뽑기</button><button class="tab" data-g="mon">포켓몬 얻기</button></div>
   <div class="machines" id="g-machines"></div>
 </section>
 
@@ -1097,6 +1120,7 @@ function speciesOdds() {
 function openGacha() {
   const box = $('g-machines'); box.innerHTML = '';
   document.querySelectorAll('#g-tabs .tab').forEach(t => t.classList.toggle('on', t.dataset.g === gachaTab));
+  if (gachaTab === 'zygarde') { renderZgBingo(box); show('gacha'); return; }
   if (gachaTab === 'mon') {
     const div = document.createElement('div');
     div.className = 'card machine tape';
@@ -1196,20 +1220,119 @@ function doGacha(kind, n) {
   setTimeout(open, 2600);
 }
 
+// ---------- 이벤트: 지가르데 빙고 뽑기 (카트라이더 빙고처럼: 뽑을 때마다 아이템 + 빙고 숫자, 줄을 채우면 줄 보상) ----------
+function zgShuffle() { const a = Array.from({ length: 25 }, (_, i) => i + 1); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function zgBoard() {
+  const z = save.zgBingo;
+  if (!z || !Array.isArray(z.nums) || z.nums.length !== 25 || !Array.isArray(z.marked) || z.marked.length !== 25) save.zgBingo = { nums: zgShuffle(), marked: Array(25).fill(false), claimed: 0, round: 1 };
+  return save.zgBingo;
+}
+const zgRewardTxt = r => !r ? '' : r.coins ? `🪙${r.coins}` : `${itemName(r.item)}${r.n > 1 ? ' ×' + r.n : ''}`;
+function zgBoardHtml(z, fresh = [], lineCells = new Set()) {
+  return `<div class="bingo">${z.nums.map((n, i) => `<div class="c ${z.marked[i] ? 'on' : ''} ${fresh.includes(i) ? 'new' : ''} ${lineCells.has(i) ? 'ln' : ''}" style="${fresh.includes(i) ? 'animation-delay:' + (fresh.indexOf(i) * .12 + .2) + 's' : ''}">${n}</div>`).join('')}</div>`;
+}
+function zgLineCells(z) { const s = new Set(); PP.BINGO_LINES.forEach(l => { if (l.every(i => z.marked[i])) l.forEach(i => s.add(i)); }); return s; }
+function renderZgBingo(box) {
+  const G = PP.EVENT_GACHA.zygarde, z = zgBoard(), lines = PP.bingoCount(z.marked), free = save.bag.zg_ticket10 | 0;
+  const tot = G.pool.reduce((a, p) => a + p[1], 0);
+  const div = document.createElement('div');
+  div.className = 'card machine tape zg-card'; div.style.marginTop = '0';
+  div.innerHTML = `<h3>🎉 지가르데 빙고 뽑기</h3>
+    <p class="small">한 번 뽑을 때마다 <b>아이템 1개</b>와 <b>빙고 숫자 1개</b>(1~25)를 얻어요. 이미 나온 숫자가 또 나올 수도 있어요!
+    가로·세로·대각선 줄을 채울 때마다 줄 보상, <b>12줄 전부(전체 빙고)</b>를 채우면 <b>지가르데 알</b>! 알은 <b>지가르데 알 망치</b>가 있어야 깰 수 있어요 (스페셜 퀘스트).</p>
+    <div class="zg-top">
+      <div>${zgBoardHtml(z, [], zgLineCells(z))}<div class="jua center" style="margin-top:6px;font-size:20px">빙고 ${lines} / 12줄 · ${z.round}번째 판</div></div>
+      <div style="width:120px;text-align:center"><div style="width:110px;margin:0 auto">${PP.art('zygarde', { size: 110 })}</div>
+        <div style="width:64px;margin:4px auto">${PP.itemArt('zygarde_egg', 64)}</div><div class="small">지가르데 알 ${(save.bag.zygarde_egg | 0)}개 · 망치 ${(save.bag.zygarde_hammer | 0)}개</div></div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:12px;flex-wrap:wrap">
+      <button class="btn green" data-n="1">1회 · ${G.price}코인</button>
+      <button class="btn yellow" data-n="10">10연 · ${G.price * 10}코인</button>
+      ${free ? `<button class="btn purple" data-free="1">🎟 무료 10연 (${free}장)</button>` : ''}
+    </div>
+    <div class="small center" style="margin-top:6px">일반전을 하루 한 판 하면 무료 10연권 1장! (한국 시간 기준 하루 1번)</div>
+    <div class="jua" style="margin-top:12px">줄 보상</div>
+    <div class="zg-lines">${G.lines.slice(1).map((r, i) => `<div class="r ${i + 1 <= z.claimed ? 'got' : ''} ${i + 1 === z.claimed + 1 ? 'next' : ''} ${i === 11 ? 'big' : ''}"><b>${i === 11 ? '전체 빙고' : (i + 1) + '줄'}</b><br>${esc(zgRewardTxt(r))}</div>`).join('')}</div>
+    <details style="margin-top:10px;text-align:left"><summary class="jua">확률표 보기</summary>
+    <table class="odds" style="color:#eaffe8">${[...G.pool].sort((a, b) => b[1] - a[1]).map(([id, w]) => `<tr><td>${esc(itemName(id))}</td><td>${(w / tot * 100).toFixed(w / tot < .01 ? 2 : 1)}%</td></tr>`).join('')}</table></details>`;
+  div.querySelectorAll('[data-n]').forEach(b => { const n = +b.dataset.n; b.disabled = save.coins < G.price * n; b.onclick = () => doZgGacha(n, false); });
+  const fb = div.querySelector('[data-free]'); if (fb) fb.onclick = () => doZgGacha(10, true);
+  box.appendChild(div);
+}
+function doZgGacha(n, free) {
+  const G = PP.EVENT_GACHA.zygarde;
+  if (free) { if (!((save.bag.zg_ticket10 | 0) > 0)) return toast('무료 10연권이 없어요'); bagAdd('zg_ticket10', -1); n = 10; }
+  else { if (save.coins < G.price * n) return toast('코인이 부족해요'); save.coins -= G.price * n; }
+  let z = zgBoard();
+  const draws = [], rewards = []; let fresh = [], full = false;
+  for (let i = 0; i < n; i++) {
+    const item = PP.rollEvent('zygarde'); bagAdd(item, 1);
+    const num = rint(1, 25), idx = z.nums.indexOf(num), isNew = !z.marked[idx];
+    z.marked[idx] = true; if (isNew) fresh.push(idx);
+    draws.push({ item, num, isNew });
+    const cnt = PP.bingoCount(z.marked);
+    while (z.claimed < cnt) {
+      z.claimed++;
+      const r = G.lines[z.claimed]; if (r.coins) save.coins += r.coins; else bagAdd(r.item, r.n || 1);
+      rewards.push({ line: z.claimed, r });
+    }
+    if (z.claimed >= 12) {   // 전체 빙고 → 새 판
+      full = true;
+      save.zgBingo = { nums: zgShuffle(), marked: Array(25).fill(false), claimed: 0, round: (z.round | 0) + 1 };
+      z = save.zgBingo; fresh = [];
+    }
+  }
+  qAdd('gachas', n); persist(); snd('gacha_roll');
+  const rareHit = draws.some(d => d.item === 'zygarde_egg') || rewards.some(x => x.r.item === 'zygarde_egg');
+  const fx = $('gfx');
+  fx.innerHTML = '';
+  fx.classList.add('on');
+  const res = document.createElement('div');
+  res.className = 'card center zg-card'; res.style.cssText = 'max-width:680px;width:100%;max-height:92vh;overflow:auto;position:relative';
+  res.innerHTML = `<div class="jua" style="font-size:24px">${n === 1 ? '빙고 뽑기!' : n + '연 빙고 뽑기!'}</div>
+    <div class="zg-balls">${draws.map((d, i) => `<div class="zg-ball ${d.item === 'zygarde_egg' ? 'rare' : ''}" style="animation-delay:${i * .12}s"><span class="n ${d.isNew ? '' : 'dup'}">${d.num}</span><div style="width:40px;margin:2px auto">${PP.itemArt(d.item, 40)}</div><div>${esc(itemName(d.item))}</div>${d.isNew ? '' : '<div class="small muted">이미 나온 숫자</div>'}</div>`).join('')}</div>
+    <div style="display:flex;justify-content:center">${zgBoardHtml(z, fresh, zgLineCells(z))}</div>
+    ${rewards.length ? `<div class="jua" style="font-size:22px;margin-top:10px;color:#ffe066">빙고! ${rewards.map(x => `${x.line === 12 ? '전체 빙고' : x.line + '줄'} → ${esc(zgRewardTxt(x.r))}`).join(' · ')}</div>` : `<div class="small" style="margin-top:8px">빙고 ${PP.bingoCount(z.marked)}줄 · 다음 줄 보상: ${esc(zgRewardTxt(G.lines[z.claimed + 1]))}</div>`}
+    ${full ? '<div class="jua" style="font-size:24px;color:#4fe06a;margin-top:6px">🎊 전체 빙고! 지가르데 알을 얻었어요! 새 빙고판이 시작돼요.</div>' : ''}
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="g-ok">확인</button>
+      ${(save.bag.zg_ticket10 | 0) > 0 ? '<button class="btn purple" id="g-free">🎟 무료 10연</button>' : `<button class="btn yellow" id="g-again" ${save.coins < G.price * n ? 'disabled' : ''}>한 번 더 (${G.price * n})</button>`}</div>`;
+  fx.appendChild(res);
+  setTimeout(() => snd(rareHit ? 'gacha_rare' : 'gacha_reveal'), 300);
+  if (rewards.length) setTimeout(() => snd('levelup'), 900);
+  const close = () => { fx.classList.remove('on'); fx.innerHTML = ''; };
+  $('g-ok').onclick = () => { close(); openGacha(); };
+  const ag = $('g-again'); if (ag) ag.onclick = () => { close(); doZgGacha(n, false); };
+  const gf = $('g-free'); if (gf) gf.onclick = () => { close(); doZgGacha(10, true); };
+}
+async function openZgEgg() {
+  if (!((save.bag.zygarde_egg | 0) > 0)) return toast('지가르데 알이 없어요');
+  if (!((save.bag.zygarde_hammer | 0) > 0)) return toast('지가르데 알 망치가 있어야 알을 깰 수 있어요! (스페셜 퀘스트: 경쟁전 플래티넘 달성)');
+  if (!(await confirmBox('지가르데 알 망치로 지가르데 알을 깰까요? 망치와 알이 하나씩 사라져요.', '깨기!'))) return;
+  bagAdd('zygarde_egg', -1); bagAdd('zygarde_hammer', -1);
+  const m = baseMon('zygarde', 50); addMon(m); persist(); cloudSave && cloudSave();
+  const box = modal(`<div class="center"><div id="zg-egg" style="width:150px;margin:10px auto;animation:shake .5s 3">${PP.itemArt('zygarde_egg', 150)}</div><div class="jua" id="zg-t" style="font-size:22px">쾅! 쾅! 쾅!</div></div>`, { lock: true });
+  snd('gacha_roll');
+  await sleep(1600);
+  snd('gacha_rare');
+  box.innerHTML = `<div class="center"><div class="result-title" style="font-size:40px">지가르데 등장!</div><div style="width:200px;margin:0 auto">${PP.art('zygarde', { size: 200 })}</div>
+    <div class="jua" style="font-size:20px">지가르데 Lv50이(가) 내 포켓몬이 되었어요!</div><button class="btn green" id="zg-ok" style="margin-top:10px">좋아!</button></div>`;
+  box.querySelector('#zg-ok').onclick = () => { closeModal(); openBag(); };
+}
+
 // ---------- bag ----------
-const KIND_KO = { heal: '회복', revive: '부활', pp: 'PP 회복', cure: '상태 회복', levelup: '레벨업', ball: '볼', hold: '지닌 물건', enhance: '강화', legend: '전설' };
+const KIND_KO = { heal: '회복', revive: '부활', pp: 'PP 회복', cure: '상태 회복', levelup: '레벨업', ball: '볼', hold: '지닌 물건', enhance: '강화', legend: '전설', egg: '알', key: '열쇠 아이템', event: '이벤트', junk: '잡동사니' };
 function openBag() {
   const ids = Object.keys(save.bag).filter(k => save.bag[k] > 0);
-  const order = ['heal', 'revive', 'cure', 'pp', 'levelup', 'ball', 'hold', 'enhance', 'legend'];
+  const order = ['egg', 'key', 'event', 'heal', 'revive', 'cure', 'pp', 'levelup', 'ball', 'hold', 'enhance', 'legend', 'junk'];
   ids.sort((a, b) => order.indexOf((PP.ITEMS[a] || {}).kind) - order.indexOf((PP.ITEMS[b] || {}).kind));
   $('bag-list').innerHTML = ids.length ? '' : '<p class="muted">가방이 비어 있어요. 뽑기에서 아이템을 얻어 봐!</p>';
   for (const id of ids) {
     const it = PP.ITEMS[id] || {};
     const d = document.createElement('div'); d.className = 'item';
-    const usable = it.kind !== 'ball';
-    const toEnh = it.kind === 'enhance', toLeg = it.kind === 'legend';
-    d.innerHTML = `${PP.itemArt(id, 48)}<div style="flex:1"><div class="jua">${esc(it.name || id)} <span class="chip">${KIND_KO[it.kind] || ''}</span></div><div class="d">${esc(it.desc || '')}</div></div><div class="center"><div class="cnt">×${save.bag[id]}</div>${usable ? `<button class="btn small green">${it.kind === 'hold' ? '장착' : toEnh ? '강화하러' : toLeg ? '쓰러 가기' : '사용'}</button>` : ''}</div>`;
-    if (usable) d.querySelector('button').onclick = () => toEnh ? (enhTab = 'enh', enhUseTicket = true, openEnhance()) : toLeg ? (gachaTab = 'mon', openGacha()) : pickMonFor(id, () => openBag());
+    const usable = !['ball', 'key', 'junk'].includes(it.kind);
+    const toEnh = it.kind === 'enhance', toLeg = it.kind === 'legend', isEgg = it.kind === 'egg', toEv = it.kind === 'event';
+    d.innerHTML = `${PP.itemArt(id, 48)}<div style="flex:1"><div class="jua">${esc(it.name || id)} <span class="chip">${KIND_KO[it.kind] || ''}</span></div><div class="d">${esc(it.desc || '')}</div></div><div class="center"><div class="cnt">×${save.bag[id]}</div>${usable ? `<button class="btn small green">${it.kind === 'hold' ? '장착' : toEnh ? '강화하러' : toLeg ? '쓰러 가기' : isEgg ? '알 깨기' : toEv ? '뽑으러 가기' : '사용'}</button>` : ''}</div>`;
+    if (usable) d.querySelector('button').onclick = () => isEgg ? openZgEgg() : toEv ? (gachaTab = 'zygarde', openGacha()) : toEnh ? (enhTab = 'enh', enhUseTicket = true, openEnhance()) : toLeg ? (gachaTab = 'mon', openGacha()) : pickMonFor(id, () => openBag());
     $('bag-list').appendChild(d);
   }
   show('bag');
@@ -1287,7 +1410,7 @@ function movesHtml(m) {
 function monDetail(m) {
   const inTeam = save.team.includes(m.uid);
   const holds = Object.keys(save.bag).filter(k => save.bag[k] > 0 && (PP.ITEMS[k] || {}).kind === 'hold');
-  const usables = Object.keys(save.bag).filter(k => save.bag[k] > 0 && !['hold', 'ball', 'enhance'].includes((PP.ITEMS[k] || {}).kind));
+  const usables = Object.keys(save.bag).filter(k => save.bag[k] > 0 && !['hold', 'ball', 'enhance', 'legend', 'egg', 'key', 'event', 'junk'].includes((PP.ITEMS[k] || {}).kind));
   const canUse = k => { try { return typeof PP.canUseItem !== 'function' || PP.canUseItem(m, k); } catch (e) { return true; } };
   let xp = null; try { if (typeof PP.expProgress === 'function') xp = PP.expProgress(m); } catch (e) {}
   const box = modal(`<div class="row" style="align-items:flex-start">
@@ -1474,12 +1597,26 @@ function qAdd(stat, n = 1) {
   persist(); qDot();
 }
 const qDone = q => { const d = QUESTS.find(x => x.id === q.id); return !!d && (save.quest.cnt[d.stat] || 0) >= d.goal; };
-function qDot() { if (!save) return; ensureQuests(); const on = save.quest.list.some(q => !q.claimed && qDone(q)); $('q-dot').classList.toggle('on', on); $('dk-qdot').classList.toggle('on', on); }
+const spqReady = () => !!save && !save.spqPlat && (save.reachedPlat || tierOf(save.rankPts) >= 3);
+function qDot() { if (!save) return; ensureQuests(); const on = spqReady() || save.quest.list.some(q => !q.claimed && qDone(q)); $('q-dot').classList.toggle('on', on); $('dk-qdot').classList.toggle('on', on); }
 function openQuests(stampIdx) {
   ensureQuests();
   const ms = 86400e3 - ((Date.now() + 9 * 3600e3) % 86400e3);
   $('q-reset').textContent = `매일 밤 12시(한국 시간)에 새 퀘스트! 남은 시간 ${Math.floor(ms / 3600e3)}시간 ${Math.floor(ms % 3600e3 / 60e3)}분`;
   const box = $('q-list'); box.innerHTML = '';
+  {   // 스페셜 퀘스트 (한 번만): 경쟁전 플래티넘 달성 → 지가르데 알 망치
+    if (tierOf(save.rankPts) >= 3) save.reachedPlat = true;
+    const done = !!save.reachedPlat, got = !!save.spqPlat, pct = done ? 100 : Math.min(100, (save.rankPts | 0) / 300 * 100);
+    const w = document.createElement('div'); w.className = 'spq'; w.style.gridColumn = '1/-1';
+    w.innerHTML = `<div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><div style="width:64px">${PP.itemArt('zygarde_hammer', 64)}</div>
+      <div style="flex:1;min-width:180px"><div class="jua" style="font-size:20px">⭐ 스페셜 퀘스트 · 경쟁전 플래티넘 달성</div>
+      <div class="small">보상: 지가르데 알 망치 (지가르데 알을 깰 수 있는 유일한 방법!) · 한 번만 받을 수 있어요</div>
+      <div class="qbar" style="margin-top:6px"><i style="width:${pct}%"></i></div><div class="small">${done ? '플래티넘 달성!' : `지금 ${save.rankPts | 0}점 / 300점`}</div></div>
+      <div>${got ? '<span class="jua">받았어요</span>' : `<button class="btn ${done ? 'green' : ''}" ${done ? '' : 'disabled'}>${done ? '망치 받기!' : '진행 중…'}</button>`}</div></div>`;
+    const b = w.querySelector('button');
+    if (b && done) b.onclick = () => { if (save.spqPlat) return; save.spqPlat = true; bagAdd('zygarde_hammer', 1); persist(); qDot(); snd('stamp'); toast('스페셜 퀘스트 완료! 지가르데 알 망치를 얻었어요'); openQuests(); };
+    box.appendChild(w);
+  }
   save.quest.list.forEach((q, i) => {
     const d = QUESTS.find(x => x.id === q.id); if (!d) return;
     const cur = Math.min(d.goal, save.quest.cnt[d.stat] || 0), done = cur >= d.goal;
@@ -1932,6 +2069,9 @@ function finishBattle(ctx, r) {
     save.rankPts = Math.max(0, save.rankPts + ptsDelta);
   }
   if (ctx.mode !== 'wild') { if (win) save.wins++; else if (lose) save.losses++; }
+  let zgFree = false;
+  if (ctx.mode === 'normal' && save.zgFreeDay !== kstDay()) { save.zgFreeDay = kstDay(); bagAdd('zg_ticket10', 1); zgFree = true; }
+  if (tierOf(save.rankPts) >= 3) save.reachedPlat = true;
   save.coins += coins;
   if (!(ctx.mode === 'wild' && r.winner == null && !caughtMon)) {
     qAdd('battles', 1);
@@ -1947,6 +2087,7 @@ function finishBattle(ctx, r) {
   const oldT = tierOf(oldPts), newT = tierOf(save.rankPts);
   let html = `<div class="result-title ${win || caughtMon ? '' : 'lose'}">${title}</div>`;
   if (r.note) html += `<p class="center jua">${esc(r.note)}</p>`;
+  if (zgFree) html += `<div class="center" style="margin:6px 0"><span style="display:inline-block;width:40px;vertical-align:middle">${PP.itemArt('zg_ticket10', 40)}</span> <b class="jua">오늘의 일반전 보상: 지가르데 뽑기 10연 무료권!</b></div>`;
   if (caughtMon) html += `<div class="center">${PP.art(caughtMon.species, { size: 130 })}<div class="jua" style="font-size:20px">${monName(caughtMon)} Lv${caughtMon.level}을(를) 잡았다!</div></div>`;
   if (coins) html += `<p class="center"><span class="coin countup"><i></i>+<span id="res-coins">0</span></span></p>`;
   if (ctx.mode === 'ranked') {
@@ -2338,8 +2479,9 @@ if (typeof PP.uiArt === 'function') {
 // ---------- 메인 메뉴 (PC·모바일 같은 레이아웃) ----------
 const canHover = () => window.matchMedia('(hover:hover)').matches;
 const isDesk = () => window.matchMedia('(min-width:900px)').matches;
-const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n1';
+const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n2';
 const NEWS = [
+  { tag: '이벤트', ttl: '지가르데 빙고 뽑기 오픈!', txt: '1회 10코인 · 10연 100코인! 뽑을 때마다 빙고 숫자를 모아 줄 보상을 받고, 전체 빙고면 지가르데 알! 알은 스페셜 퀘스트(플래티넘) 보상 망치로 깨요. 일반전 하루 한 판이면 무료 10연권!', items: ['zygarde_egg', 'zygarde_hammer', 'zg_ticket10'], go: 'zygarde', btn: '빙고 뽑으러 가기' },
   { tag: '새 포켓몬', ttl: '레쿠쟈 · 가이오가 · 그란돈 등장!', txt: '하늘·바다·대지의 전설 포켓몬이 덤불에 숨었어요. 가이오가·그란돈은 400코인으로 원시회귀!', pics: ['rayquaza', 'kyogre', 'groudon'], go: 'mon', btn: '포켓몬 얻으러 가기' },
   { tag: '새 포켓몬', ttl: '파이리 등장 + 리자몽 진화', txt: '이제 파이리를 첫 파트너로 고를 수 있어요. 코인을 모아 리자드(50) → 리자몽(150)으로 진화!', pics: ['charmander', 'charmeleon', 'charizard'], go: 'evo', btn: '진화하러 가기' },
   { tag: '뽑기', ttl: '볼 뽑기 & 전설 확정권 출시', txt: '볼 뽑기 30코인 — 마스터볼 1%! 스페셜 뽑기에서 전설 확정권(1%)을 얻으면 덤불 3개가 모두 전설!', items: ['pokeball', 'masterball', 'legend_ticket'], go: 'ball', btn: '뽑으러 가기' },
@@ -2390,7 +2532,7 @@ function newsShow(i) {
   document.querySelectorAll('#dk-dots i').forEach((d, j) => d.classList.toggle('on', j === newsIdx));
 }
 function newsGo(n) {
-  if (n.go === 'mon' || n.go === 'ball') { gachaTab = n.go; openGacha(); }
+  if (n.go === 'mon' || n.go === 'ball' || n.go === 'zygarde') { gachaTab = n.go; openGacha(); }
   else if (n.go === 'evo') { enhTab = 'evo'; openEnhance(); }
 }
 function renderDesk() {

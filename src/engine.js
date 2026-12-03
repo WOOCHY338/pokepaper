@@ -302,6 +302,8 @@ SP.kyogre_primal = S('kyogre_primal','원시가이오가',['water'],[100,150,90,
   { evolvedOnly:true, baseSpecies:'kyogre', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#2e5bb8', color2:'#7fe8f0', dex:382, desc:'자연의 에너지로 원시회귀한 가이오가. 물 기술 위력 1.2배.', innateBoost:{ types:['water'], mult:1.2 } });
 SP.rayquaza_mega = S('rayquaza_mega','메가레쿠쟈',['dragon','flying'],[105,180,100,180,100,115], cloneLs('rayquaza'),
   { evolvedOnly:true, baseSpecies:'rayquaza', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:351, color:'#22663a', color2:'#f2cf3a', dex:384, desc:'메가진화한 레쿠쟈. 운영자 선물로만 얻을 수 있다. 드래곤·비행 기술 위력 1.2배.', innateBoost:{ types:['dragon','flying'], mult:1.2 } });
+SP.zygarde = S('zygarde','지가르데',['dragon','ground'],[216,100,121,91,95,85], [],
+  { evolvedOnly:true, legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:300, color:'#1d1f1c', color2:'#4fe06a', dex:718, desc:'모든 셀과 코어가 모인 퍼펙트폼 지가르데. 생태계를 지키는 질서 포켓몬. 지가르데 알을 지가르데 알 망치로 깨야 만날 수 있다.' });
 SP.groudon_primal = S('groudon_primal','원시그란돈',['ground','fire'],[100,180,160,150,90,90], cloneLs('groudon'),
   { evolvedOnly:true, baseSpecies:'groudon', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#b8302a', color2:'#f5b83a', dex:383, desc:'자연의 에너지로 원시회귀한 그란돈. 땅·불꽃 기술 위력 1.2배.', innateBoost:{ types:['ground','fire'], mult:1.2 } });
 
@@ -331,6 +333,7 @@ var LS9 = {
 };
 Object.keys(LS9).forEach(function (id) { SP[id].learnset = LS9[id]; });
 SP.dialga_origin.learnset = cloneLs('dialga'); SP.palkia_origin.learnset = cloneLs('palkia');
+SP.zygarde.learnset = [[1,'bite'],[1,'dragonbreath'],[1,'safeguard'],[9,'crunch'],[18,'dragondance'],[27,'earthpower'],[36,'dragonpulse'],[45,'earthquake'],[54,'extremespeed'],[63,'outrage']];
 SP.kyogre_primal.learnset = cloneLs('kyogre'); SP.rayquaza_mega.learnset = cloneLs('rayquaza'); SP.groudon_primal.learnset = cloneLs('groudon');
 
 PP.SPECIES_LIST = Object.keys(PP.SPECIES);
@@ -379,6 +382,10 @@ PP.ITEMS = {
   blackbelt:    I('blackbelt','검은띠','hold','지니게 하면 격투타입 기술의 위력이 1.2배.',{ boostTypes:['fighting'], mult:1.2, color:'#2e2e3a' }),
   enhance_ticket: I('enhance_ticket','확정강화권','enhance','다음 강화가 100% 성공한다. 코인과 기력의조각 없이 이것만으로 강화할 수 있다.',{ color:'#e8b04a' }),
   legend_ticket: I('legend_ticket','전설 확정권','legend','포켓몬 얻기에서 코인 대신 쓰면 덤불 3개에 모두 전설의 포켓몬이 숨는다. 배틀해서 볼로 잡아야 한다!',{ color:'#c9a2f0' }),
+  zygarde_egg:    I('zygarde_egg','지가르데 알','egg','지가르데가 잠든 신비한 알. 지가르데 알 망치가 있어야 깰 수 있다.',{ color:'#2a2d28' }),
+  zygarde_hammer: I('zygarde_hammer','지가르데 알 망치','key','지가르데 알을 깨는 망치. 스페셜 퀘스트(경쟁전 플래티넘 달성)에서만 얻을 수 있다.',{ color:'#4fe06a' }),
+  zygarde_cell:   I('zygarde_cell','지가르데 셀','junk','꿈틀거리는 작은 초록 세포. 모아도 아무 일도 일어나지 않는다… 아마도.',{ color:'#7fe08a' }),
+  zg_ticket10:    I('zg_ticket10','지가르데 뽑기 10연 무료권','event','이벤트 뽑기에서 지가르데 빙고 뽑기 10연을 무료로 한 번 할 수 있다.',{ color:'#9be8a6' }),
   lifeorb:      I('lifeorb','생명의구슬','hold','공격 기술의 위력이 1.3배가 되지만, 공격할 때마다 HP가 최대 HP의 1/10 줄어든다.',{ finalMult:1.3, color:'#b0306a' })
 };
 
@@ -390,6 +397,35 @@ PP.GACHA = {
     ['adamantorb',6],['lustrousorb',6],['metalcoat',9],['lightball',8],['mysticwater',9],['miracleseed',9],
     ['twistedspoon',9],['blackbelt',9],['lifeorb',7],['rarecandy',14],['candybag',8],['enhance_ticket',5],['legend_ticket',1]] },
   ball: { price:30, name:'볼 뽑기', pool:[['pokeball',60],['greatball',28],['ultraball',11],['masterball',1]] }
+};
+/* 이벤트 뽑기: 지가르데 빙고 (1회 10코인 · 10연 100코인). 뽑을 때마다 아이템 1개 + 빙고 숫자 1개(1~25, 겹칠 수 있음).
+   빙고판 5×5에서 줄(가로 5·세로 5·대각선 2 = 12줄)을 채울 때마다 줄 보상. 12줄(전부) = 지가르데 알 + 새 빙고판. */
+PP.EVENT_GACHA = {
+  zygarde: { price:10, name:'지가르데 빙고 뽑기', pool:[
+    ['potion',300],['pokeball',250],['zygarde_cell',140],['ether',130],['fullheal',110],['superpotion',45],['greatball',22],['zygarde_egg',3]],
+    lines: [null,
+      { coins:20 }, { item:'greatball', n:2 }, { coins:30 }, { item:'superpotion', n:3 }, { item:'ultraball', n:1 }, { coins:50 },
+      { item:'rarecandy', n:2 }, { item:'zg_ticket10', n:1 }, { item:'enhance_ticket', n:1 }, { coins:80 }, { item:'ultraball', n:2 },
+      { item:'zygarde_egg', n:1 }] }
+};
+PP.rollEvent = function (kind, rand) {
+  rand = rand || Math.random;
+  var g = PP.EVENT_GACHA[kind], tot = 0, i;
+  for (i = 0; i < g.pool.length; i++) tot += g.pool[i][1];
+  var x = rand() * tot;
+  for (i = 0; i < g.pool.length; i++) { x -= g.pool[i][1]; if (x < 0) return g.pool[i][0]; }
+  return g.pool[g.pool.length - 1][0];
+};
+/* 빙고판 줄: 칸 번호 0~24 (가로 줄 r*5+c) */
+PP.BINGO_LINES = (function () {
+  var L = [], r, c;
+  for (r = 0; r < 5; r++) { var row = []; for (c = 0; c < 5; c++) row.push(r * 5 + c); L.push(row); }
+  for (c = 0; c < 5; c++) { var col = []; for (r = 0; r < 5; r++) col.push(r * 5 + c); L.push(col); }
+  L.push([0, 6, 12, 18, 24]); L.push([4, 8, 12, 16, 20]);
+  return L;
+})();
+PP.bingoCount = function (marked) {
+  var n = 0; PP.BINGO_LINES.forEach(function (l) { if (l.every(function (i) { return marked[i]; })) n++; }); return n;
 };
 PP.rollGacha = function (kind, rand) {
   rand = rand || Math.random;
