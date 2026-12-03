@@ -794,7 +794,7 @@ let modalLocked = false, modalOnClose = null;
 function modal(html, { lock = false, onClose = null } = {}) {
   $('modal-box').innerHTML = fixJosa(html); $('modal').classList.add('on'); modalLocked = lock; modalOnClose = onClose; return $('modal-box');
 }
-function closeModal() { $('modal').classList.remove('on'); $('modal-box').innerHTML = ''; const f = modalOnClose; modalOnClose = null; if (f) f(); }
+function closeModal() { $('modal').classList.remove('on'); $('modal-box').innerHTML = ''; modalLocked = false; const f = modalOnClose; modalOnClose = null; if (f) f(); }
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal' && !modalLocked) closeModal(); });
 function confirmBox(msg, yes = '확인', no = '취소') {
   return new Promise(res => {
@@ -911,12 +911,12 @@ async function authSubmit(signup) {
 }
 // ---------- 예약 닉네임 · 운영자 ----------
 const OWNER_NICK = '김네모';
-const ADMIN_NICKS = ['김네모', 'sibbsong'];   // 운영자(관리자) 계정 닉네임 — pokepaper.sql의 pp_is_admin()과 같게 유지
+const ADMIN_NICKS = ['김네모', 'ssibsong'];   // 운영자(관리자) 계정 닉네임 (대소문자 무시) — pokepaper.sql의 pp_is_admin()과 같게 유지
 const normNick = n => String(n == null ? '' : n).replace(/\s+/g, '').normalize('NFC');
 const isReservedName = n => ADMIN_NICKS.some(a => normNick(a).toLowerCase() === normNick(n).toLowerCase());
 // 운영자 = pokepaper_profiles(가입 때 DB 트리거가 정하는 유일 닉네임, 사용자는 수정 불가)의 닉네임이 정확히 김네모일 때만.
 // user_metadata는 사용자가 직접 바꿀 수 있으므로 운영자 판정에 절대 쓰지 않음.
-const isOwner = () => !!(account.user && ADMIN_NICKS.includes(account.profileNick));
+const isOwner = () => !!(account.user && account.profileNick && isReservedName(account.profileNick));
 async function loadProfileNick(user) {
   try {
     const { data, error } = await sb.from('pokepaper_profiles').select('nickname').eq('id', user.id).maybeSingle();
@@ -924,7 +924,7 @@ async function loadProfileNick(user) {
     return data && typeof data.nickname === 'string' ? data.nickname : null;
   } catch (e) { console.warn('profile', e); return null; }
 }
-const ownerBadge = name => ADMIN_NICKS.includes(name) ? ' <span title="운영자">👑</span>' : '';
+const ownerBadge = name => isReservedName(name) ? ' <span title="운영자">👑</span>' : '';
 const GUEST_BACKUP_KEY = 'pokepaper_save_guest_backup' + (SLOT && SLOT !== '1' ? '_' + SLOT : '');
 function backupGuest(g) { try { if (g) localStorage.setItem(GUEST_BACKUP_KEY, JSON.stringify(g)); } catch (e) {} }
 function loadGuestBackup() { try { const r = localStorage.getItem(GUEST_BACKUP_KEY); return r ? fixSave(JSON.parse(r)) : null; } catch (e) { return null; } }
@@ -2620,13 +2620,14 @@ async function sendGift(nick, kind, payload) {
 // ---------- 거래 (플레이어끼리, Supabase Realtime) ----------
 // 요청: 'pokepaper-trade' 채널에 {to: 닉네임}. 수락하면 둘 다 'pokepaper-trade-<room>' 방에서
 // 줄 것(포켓몬 최대 3마리 + 코인)을 고르고 → 둘 다 '준비' → 둘 다 '거래하기'(같은 내용 서명) → 각자 저장에 반영.
-const TRADE = { ch: null, ready: false, room: null, cur: null, pending: null };
+const TRADE = { ch: null, ready: false, room: null, cur: null, pending: null, asking: null };
 function tradeConnect() {
   if (!sb || !account.user || TRADE.ch) return;
   const ch = sb.channel('pokepaper-trade', { config: { broadcast: { self: false, ack: false } } });
   TRADE.ch = ch;
   ch.on('broadcast', { event: 'req' }, ({ payload: p }) => onTradeReq(p));
   ch.on('broadcast', { event: 'reply' }, ({ payload: p }) => onTradeReply(p));
+  ch.on('broadcast', { event: 'reqcancel' }, ({ payload: p }) => onTradeReqCancel(p));
   ch.subscribe(st => {
     if (TRADE.ch !== ch) return;
     TRADE.ready = st === 'SUBSCRIBED';
@@ -2648,17 +2649,19 @@ function openTrade() {
     <div class="small muted" id="tr-msg" style="margin-top:8px"></div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="tr-x">닫기</button></div>`);
   const msg = t => { const el = box.querySelector('#tr-msg'); if (el) el.textContent = t; };
-  box.querySelector('#tr-x').onclick = () => { TRADE.pending = null; closeModal(); };
+  const dropPending = () => { const pd = TRADE.pending; TRADE.pending = null; if (pd) tradeSend('reqcancel', { to: pd.to, room: pd.room }); };
+  box.querySelector('#tr-x').onclick = () => { dropPending(); closeModal(); };
   const go = () => {
     const to = cleanText(box.querySelector('#tr-nick').value).slice(0, 12);
     if (!to) return msg('닉네임을 적어 주세요');
     if (sameNick(to, myNick())) return msg('자기 자신과는 거래할 수 없어요');
     if (!TRADE.ready) { tradeConnect(); return msg('거래 서버 연결 중이에요. 잠시 뒤 다시 눌러 주세요'); }
+    if (TRADE.pending) return msg('이미 요청을 보냈어요. 기다리는 중…');
     const room = 't' + Math.random().toString(36).slice(2, 12);
     TRADE.pending = { room, to, at: Date.now() };
     tradeSend('req', { to, from: myNick(), fromId: CLIENT_ID, room });
     msg(`${to}님에게 요청을 보냈어요. 기다리는 중…`);
-    setTimeout(() => { if (TRADE.pending && TRADE.pending.room === room) { TRADE.pending = null; msg('응답이 없어요. 상대가 접속해 있는지 확인해 주세요'); } }, 20000);
+    setTimeout(() => { if (TRADE.pending && TRADE.pending.room === room) { dropPending(); msg('응답이 없어요. 상대가 접속해 있는지 확인해 주세요'); } }, 20000);
   };
   box.querySelector('#tr-send').onclick = go;
   box.querySelector('#tr-nick').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
@@ -2666,15 +2669,33 @@ function openTrade() {
 async function onTradeReq(p) {
   if (!p || !save || !account.user || !sameNick(p.to, myNick()) || typeof p.room !== 'string') return;
   const from = cleanText(p.from).slice(0, 12) || '트레이너';
-  if (TRADE.room || (B && !B.dead) || MM.on) return tradeSend('reply', { to: p.fromId, room: p.room, ok: false, busy: true });
+  // 배틀·매칭·거래 중이거나 잠긴 창(선택 창 등)이 떠 있으면 '바쁨'으로 답함 (그 창을 덮어쓰지 않게)
+  if (TRADE.room || TRADE.pending || TRADE.asking || (B && !B.dead) || MM.on || modalLocked) return tradeSend('reply', { to: p.fromId, room: p.room, ok: false, busy: true });
   snd('click');
+  const ask = TRADE.asking = { room: p.room };
+  const tm = setTimeout(() => { if (TRADE.asking === ask) closeModal(); }, 18000);   // 요청한 쪽은 20초 뒤 포기하므로 그 전에 닫음
   const ok = await confirmBox(`🤝 ${esc(from)}님이 거래를 요청했어요. 수락할까요?`, '수락', '거절');
+  clearTimeout(tm);
+  const gone = TRADE.asking !== ask; TRADE.asking = null;
+  if (gone) return;   // 요청한 쪽이 취소함
   tradeSend('reply', { to: p.fromId, room: p.room, ok: !!ok, from: myNick() });
   if (ok) startTradeRoom(p.room, from, false);
 }
+function onTradeReqCancel(p) {
+  const a = TRADE.asking;
+  if (!p || !a || a.room !== p.room || !sameNick(p.to, myNick())) return;
+  TRADE.asking = null; closeModal(); toast('상대가 거래 요청을 취소했어요');
+}
 function onTradeReply(p) {
   const pd = TRADE.pending;
-  if (!p || p.to !== CLIENT_ID || !pd || pd.room !== p.room) return;
+  if (!p || p.to !== CLIENT_ID) return;
+  if (!pd || pd.room !== p.room) {   // 이미 포기한 요청을 늦게 수락함 → 상대 거래 창을 바로 닫아 줌
+    if (p.ok && typeof p.room === 'string' && !TRADE.room) {
+      const ch = sb.channel('pokepaper-trade-' + p.room, { config: { broadcast: { self: false, ack: false } } });
+      ch.subscribe(st => { if (st !== 'SUBSCRIBED') return; ch.send({ type: 'broadcast', event: 'cancel', payload: {} }); setTimeout(() => { try { sb.removeChannel(ch); } catch (e) {} }, 800); });
+    }
+    return;
+  }
   TRADE.pending = null;
   if (!p.ok) { closeModal(); return toast(p.busy ? '상대가 지금 바쁜 상태예요' : '상대가 거래를 거절했어요'); }
   startTradeRoom(pd.room, pd.to, true);
@@ -2690,7 +2711,13 @@ function startTradeRoom(room, partner, iAmA) {
     if (T.done) return;
     T.last = Date.now();
     const mons = (Array.isArray(p.mons) ? p.mons : []).slice(0, 3).filter(m => m && PP.SPECIES[m.species]).map(m => { try { return sanitizeMon(m); } catch (e) { return null; } }).filter(Boolean);
-    T.theirs = { mons, coins: clamp(p.coins | 0, 0, 999999) };
+    const theirs = { mons, coins: clamp(p.coins | 0, 0, 999999) };
+    const key = x => JSON.stringify([x.mons.map(m => m.species + ':' + m.level + ':' + (m.enh | 0)), x.coins]);
+    const changed = key(theirs) !== key(T.theirs);
+    T.theirs = theirs;
+    if (!T.heard) { T.heard = true; sendOffer(); }   // 상대가 늦게 들어와서 내 첫 제안을 못 받았을 수 있음 → 한 번 더 보냄
+    if (!changed) return renderTrade();
+    if (T.lockMe) T.send('lock', { on: false });   // 내 준비가 풀린 걸 상대 화면에도 알림
     T.lockThem = false; T.lockMe = false; T.commitMe = T.commitThem = null;
     renderTrade();
   });
@@ -2789,7 +2816,8 @@ async function tryFinishTrade() {
   save.trades = (save.trades | 0) + 1;
   persist(); await cloudSave();
   const got = T.theirs;
-  const ch = T.ch; setTimeout(() => { try { sb.removeChannel(ch); } catch (e) {} }, 1500);
+  [400, 1000].forEach(ms => setTimeout(() => T.send('commit', { sig: T.commitMe }), ms));   // 내 확인이 유실돼 상대만 못 받는 일 줄이기
+  const ch = T.ch; setTimeout(() => { try { sb.removeChannel(ch); } catch (e) {} }, 2000);
   TRADE.cur = null; TRADE.room = null;
   closeModal(); goMain(); snd('levelup');
   const box = modal(`<h3>🤝 거래 완료!</h3>

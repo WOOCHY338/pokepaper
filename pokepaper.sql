@@ -41,7 +41,7 @@ create trigger pp_on_auth_user_created after insert on auth.users
 -- ── 운영자(관리자) 판정: 닉네임 목록 (ui.html의 ADMIN_NICKS와 같게 유지) ──
 create or replace function public.pp_is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.pokepaper_profiles where id = auth.uid() and nickname in ('김네모', 'sibbsong'));
+  select exists (select 1 from public.pokepaper_profiles where id = auth.uid() and lower(nickname) in ('김네모', 'ssibsong'));
 $$;
 grant execute on function public.pp_is_admin() to authenticated;
 
