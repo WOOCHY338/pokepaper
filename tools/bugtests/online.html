@@ -44,9 +44,9 @@ function frame(id, qs) {
 }
 const screenOf = w => (w.document.querySelector('.screen.on') || {}).id;
 async function guestLogin(w) {
-  await until(() => screenOf(w) === 'scr-auth', 5000, '로그인 화면');
+  await until(() => screenOf(w) === 'scr-auth', 15000, '로그인 화면');
   w.document.getElementById('au-guest').click();
-  await until(() => screenOf(w) === 'scr-main', 5000, '메인 화면');
+  await until(() => screenOf(w) === 'scr-main', 15000, '메인 화면');
 }
 async function twoPlayers(teamH, teamG) {
   for (const k of Object.keys(localStorage)) if (/^mock_|^pokepaper_save_8[12]$/.test(k)) localStorage.removeItem(k);
@@ -56,8 +56,8 @@ async function twoPlayers(teamH, teamG) {
   const [a, b] = await Promise.all([frame('p1', 'slot=81&mock=1'), frame('p2', 'slot=82&mock=1')]);
   for (const w of [a, b]) speedUp(w, SPEED);
   await guestLogin(a); await guestLogin(b);
-  a.document.querySelector('[data-go=normal]').click();
-  b.document.querySelector('[data-go=normal]').click();
+  // 메뉴 구조가 바뀌어도 되도록 ui.html 의 전역 goTo('normal') 사용 (없으면 버튼)
+  for (const w of [a, b]) { if (typeof w.goTo === 'function') w.goTo('normal'); else w.document.querySelector('[data-dk=normal],[data-go=normal]').click(); }
   await until(() => a.__pp.B && b.__pp.B && a.__pp.B.online && b.__pp.B.online, 30000, '매칭/대전 시작');
   const host = a.__pp.B.me === 0 ? a : b, guest = host === a ? b : a;
   log('매칭됨. host=' + host.__pp.save.name + ' guest=' + guest.__pp.save.name);

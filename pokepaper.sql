@@ -37,3 +37,29 @@ end $$;
 drop trigger if exists pp_on_auth_user_created on auth.users;
 create trigger pp_on_auth_user_created after insert on auth.users
   for each row execute function public.pp_handle_new_user();
+
+-- ── 운영자(관리자) 판정: 닉네임 목록 (ui.html의 ADMIN_NICKS와 같게 유지) ──
+create or replace function public.pp_is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.pokepaper_profiles where id = auth.uid() and nickname in ('김네모', 'sibbsong'));
+$$;
+grant execute on function public.pp_is_admin() to authenticated;
+
+-- ── 선물함: 운영자가 넣고, 받는 사람(닉네임)이 읽고 지움 (게임이 받으면서 지움) ──
+create table if not exists public.pokepaper_gifts (
+  id bigserial primary key,
+  to_nick text not null,
+  kind text not null check (kind in ('mon', 'coins', 'item')),
+  payload jsonb not null default '{}'::jsonb,
+  from_nick text,
+  created_at timestamptz not null default now()
+);
+alter table public.pokepaper_gifts enable row level security;
+drop policy if exists "pp gifts mine" on public.pokepaper_gifts;
+create policy "pp gifts mine" on public.pokepaper_gifts for select to authenticated
+  using (to_nick = (select nickname from public.pokepaper_profiles where id = auth.uid()) or public.pp_is_admin());
+drop policy if exists "pp gifts take" on public.pokepaper_gifts;
+create policy "pp gifts take" on public.pokepaper_gifts for delete to authenticated
+  using (to_nick = (select nickname from public.pokepaper_profiles where id = auth.uid()));
+drop policy if exists "pp gifts admin insert" on public.pokepaper_gifts;
+create policy "pp gifts admin insert" on public.pokepaper_gifts for insert to authenticated with check (public.pp_is_admin());

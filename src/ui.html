@@ -386,16 +386,11 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
   .mute{width:38px;height:38px;font-size:17px}
 }
 
-/* ---------- 메인 메뉴: PC 전용 레이아웃 (900px 이상) — 모바일은 .m-mob 그대로 ---------- */
-.m-desk{display:none}
+/* ---------- 메인 메뉴: PC와 모바일 같은 레이아웃 (좁은 화면은 아래 @media에서 세로로) ---------- */
 @keyframes dkin{from{opacity:0}to{opacity:1}}
-@media (min-width:900px){
-  #scr-main .m-mob{display:none}
-  #scr-main .m-desk{display:grid}
-  body.onmain .chatbtn,body.onmain .mute{display:none}
-  #scr-main.on{animation:none}
-  #scr-main .m-desk{animation:dkin .3s ease-out}
-}
+body.onmain .chatbtn,body.onmain .mute{display:none}
+#scr-main.on{animation:none}
+.m-desk{display:grid;animation:dkin .3s ease-out}
 .m-desk{position:fixed;inset:0;z-index:5;grid-template-columns:minmax(340px,36%) 1fr;grid-template-rows:auto 1fr auto;
   gap:6px 48px;padding:26px clamp(32px,4vw,72px) 20px;overflow:hidden;isolation:isolate}
 .dk-bg{position:absolute;inset:-24px;z-index:-2;filter:blur(5px) saturate(.75);opacity:.6;pointer-events:none}
@@ -458,37 +453,99 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
 .topnav h2{font-family:'Jua';color:#fff7e0;-webkit-text-stroke:1.6px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);letter-spacing:1px;transform:rotate(-1deg)}
 #modal-box h3{font-family:'Jua';color:#fff7e0;-webkit-text-stroke:1.3px var(--ink);paint-order:stroke fill;text-shadow:2px 2px 0 var(--ink);letter-spacing:1px}
 #dk-sbg,#dk-sinfo,#dk-skeys{display:none}
-/* ---------- PC(900px 이상): 메인 메뉴와 같은 화면 틀 ---------- */
-@media (min-width:900px){
-  body:not(.inbattle):not(.onmain) #dk-sbg{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-  body.dkshell #dk-sinfo{display:flex;position:fixed;top:16px;right:28px;z-index:30;transform:rotate(.6deg)}
-  body.dkshell #dk-skeys{display:flex;position:fixed;right:30px;bottom:14px;z-index:30}
-  body.dkshell .mute{display:none}
-  body.dkshell #res-box,body.dkshell #scr-match>.card{margin-top:96px!important}
-  body:not(.inbattle):not(.onmain) #app{position:relative;z-index:1;max-width:1260px;padding:22px clamp(32px,4vw,72px) 70px}
-  body.dkshell .topnav{margin:4px 0 18px;padding-right:min(520px,40vw);min-height:64px}
-  body.dkshell .topnav .coin,body.dkshell .topnav .spacer{display:none}
-  body.dkshell .topnav h2{font-size:clamp(40px,3.8vw,58px);-webkit-text-stroke:2.6px var(--ink);text-shadow:5px 5px 0 var(--ink);transform:rotate(-2deg);letter-spacing:2px}
-  body.dkshell .topnav [data-back]{background:none;border:0;box-shadow:none;font-family:'Jua';font-size:20px;color:var(--ink2);padding:4px 8px;min-height:0;order:2;align-self:flex-end;margin-bottom:6px}
-  body.dkshell .topnav [data-back]:hover{color:var(--ink);transform:translateX(-4px)}
-  body.dkshell .topnav h2{order:1}
-  /* 탭이 있는 화면: 왼쪽 ◇ 목록 + 오른쪽 내용 */
-  #scr-gacha.on,#scr-enhance.on{display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:40px;align-items:start}
-  #scr-gacha>.topnav,#scr-enhance>.topnav{grid-column:1/-1}
-  #scr-gacha>.tabs,#scr-enhance>.tabs{grid-column:1;grid-row:2/span 20}
-  #scr-gacha>*:not(.topnav):not(.tabs),#scr-enhance>*:not(.topnav):not(.tabs){grid-column:2}
-  .screen .tabs{flex-direction:column;gap:clamp(4px,1vh,12px);margin:10px 0 0 16px;padding-left:34px;align-items:flex-start}
-  .screen .tabs::before{content:'';position:absolute;left:9px;top:-6px;bottom:-6px;width:2px;background:var(--ink);opacity:.55;border-radius:2px}
-  .screen .tab{position:relative;border:0;background:none;border-radius:0;font-size:clamp(22px,3vh,30px);color:var(--ink2);padding:4px 10px;min-height:0;text-align:left;letter-spacing:1px;transition:transform .16s,color .16s}
-  .screen .tab::before{content:'';position:absolute;left:-31px;top:50%;width:11px;height:11px;margin-top:-7px;border:2px solid var(--ink);background:var(--paper2);transform:rotate(45deg);transition:all .16s}
-  .screen .tab.on,.screen .tab:hover{color:#fff7e0;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);transform:translateX(12px) rotate(-1.2deg);background:none}
-  .screen .tab.on::before{background:var(--red,#e0533d);width:15px;height:15px;margin-top:-9px;left:-33px;box-shadow:2px 2px 0 var(--ink)}
-  .machines{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-  body.dkshell .card{transform:rotate(-.3deg)}
-  body.dkshell .card.lined{transform:rotate(.4deg)}
-  #modal-box h3{font-size:30px}
-  .chatpanel{box-shadow:6px 7px 0 var(--ink)}
+/* ---------- 메인 외 화면: 메인 메뉴와 같은 화면 틀 (모든 화면 크기) ---------- */
+body:not(.inbattle):not(.onmain) #dk-sbg{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+body.dkshell #dk-sinfo{display:flex;position:fixed;top:16px;right:28px;z-index:30;transform:rotate(.6deg)}
+body.dkshell #dk-skeys{display:flex;position:fixed;right:30px;bottom:14px;z-index:30}
+body.dkshell .mute{display:none}
+body.dkshell #res-box,body.dkshell #scr-match>.card{margin-top:96px!important}
+body:not(.inbattle):not(.onmain) #app{position:relative;z-index:1;max-width:1260px;padding:22px clamp(32px,4vw,72px) 70px}
+body.dkshell .topnav{margin:4px 0 18px;padding-right:min(520px,40vw);min-height:64px}
+body.dkshell .topnav .coin,body.dkshell .topnav .spacer{display:none}
+body.dkshell .topnav h2{font-size:clamp(40px,3.8vw,58px);-webkit-text-stroke:2.6px var(--ink);text-shadow:5px 5px 0 var(--ink);transform:rotate(-2deg);letter-spacing:2px}
+body.dkshell .topnav [data-back]{background:none;border:0;box-shadow:none;font-family:'Jua';font-size:20px;color:var(--ink2);padding:4px 8px;min-height:0;order:2;align-self:flex-end;margin-bottom:6px}
+body.dkshell .topnav [data-back]:hover{color:var(--ink);transform:translateX(-4px)}
+body.dkshell .topnav h2{order:1}
+/* 탭이 있는 화면: 왼쪽 ◇ 목록 + 오른쪽 내용 */
+#scr-gacha.on,#scr-enhance.on{display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:40px;align-items:start}
+#scr-gacha>.topnav,#scr-enhance>.topnav{grid-column:1/-1}
+#scr-gacha>.tabs,#scr-enhance>.tabs{grid-column:1;grid-row:2/span 20}
+#scr-gacha>*:not(.topnav):not(.tabs),#scr-enhance>*:not(.topnav):not(.tabs){grid-column:2}
+.screen .tabs{flex-direction:column;gap:clamp(4px,1vh,12px);margin:10px 0 0 16px;padding-left:34px;align-items:flex-start}
+.screen .tabs::before{content:'';position:absolute;left:9px;top:-6px;bottom:-6px;width:2px;background:var(--ink);opacity:.55;border-radius:2px}
+.screen .tab{position:relative;border:0;background:none;border-radius:0;font-size:clamp(22px,3vh,30px);color:var(--ink2);padding:4px 10px;min-height:0;text-align:left;letter-spacing:1px;transition:transform .16s,color .16s}
+.screen .tab::before{content:'';position:absolute;left:-31px;top:50%;width:11px;height:11px;margin-top:-7px;border:2px solid var(--ink);background:var(--paper2);transform:rotate(45deg);transition:all .16s}
+.screen .tab.on,.screen .tab:hover{color:#fff7e0;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);transform:translateX(12px) rotate(-1.2deg);background:none}
+.screen .tab.on::before{background:var(--red,#e0533d);width:15px;height:15px;margin-top:-9px;left:-33px;box-shadow:2px 2px 0 var(--ink)}
+.machines{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+body.dkshell .card{transform:rotate(-.3deg)}
+body.dkshell .card.lined{transform:rotate(.4deg)}
+#modal-box h3{font-size:30px}
+.chatpanel{box-shadow:6px 7px 0 var(--ink)}
+
+/* 키 안내는 마우스 없는 기기(터치)에서는 숨김 */
+@media (hover:none),(pointer:coarse){
+  .dk-keys,body.dkshell #dk-skeys{display:none!important}
 }
+/* ---------- 좁은 화면(899px 이하): 같은 구조를 세로로 쌓기 ---------- */
+@media (max-width:899px){
+  /* 메인 */
+  .m-desk{display:flex;flex-direction:column;gap:8px;padding:10px 14px calc(16px + env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .m-desk>.dk-bg,.m-desk>.dk-dim{position:fixed}
+  .m-desk>.dk-dim{background:linear-gradient(180deg,rgba(214,186,140,.88) 0,rgba(214,186,140,.8) 55%,rgba(214,186,140,.6) 100%)}
+  .m-desk>.dk-top{order:0;align-self:flex-end;max-width:100%;transform:rotate(.4deg);padding:3px 4px 3px 12px;gap:6px 8px}
+  .dk-top .nm{font-size:18px}
+  .dk-top .rec{font-size:15px}
+  .dk-mute{width:44px;height:44px}
+  .dk-logo{order:1;align-self:center}
+  .dk-logo .logo{font-size:clamp(40px,12vw,60px)}
+  .dk-logo .logo[aria-label]{width:min(300px,72vw)!important}
+  .dk-left{order:2;overflow:hidden;padding:2px 0}
+  .dk-menu{margin:2px 0 0 6px;padding-left:32px;gap:0}
+  .dk-item{min-height:46px;align-items:center;gap:10px;padding:2px 10px;font-size:clamp(22px,6.6vw,28px);width:calc(100% - 16px);flex-wrap:nowrap}
+  .dk-item small{opacity:.6;font-size:15px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .dk-item .dot{right:8px;top:50%;margin-top:-6px}
+  .dk-sep{width:120px;margin:6px 0 4px 10px}
+  .dk-right{order:3;align-items:stretch;gap:6px}
+  .dk-news{width:auto;transform:rotate(.4deg);padding:10px 12px 8px;margin:4px 2px 0}
+  .dk-news h3{font-size:15px}
+  .dk-slides{height:200px}
+  .dk-slide{grid-template-columns:minmax(0,1fr) 36%;gap:8px;transform:translateX(20px)}
+  .dk-slide.on{transform:none}
+  .dk-slide .ttl{font-size:20px;margin:6px 0 4px}
+  .dk-slide p{font-size:15px;line-height:1.3;margin:0 0 8px}
+  .dk-slide .pics{flex-wrap:nowrap}
+  .dk-slide .pics svg{max-height:110px}
+  .dk-slide .btn.small{min-height:44px;font-size:15px;padding:4px 10px}
+  .dk-nav{margin-top:4px}
+  .dk-arrow{width:44px;height:44px}
+  .dk-dots i{width:16px;height:16px}
+  .dk-hide{align-self:flex-end;min-height:44px;font-size:16px}
+  .dk-bottom{order:4;flex-direction:column;align-items:stretch}
+  .dk-pill{min-height:46px;justify-content:center;font-size:16px;flex-wrap:wrap}
+  /* 메인 외 화면 */
+  body:not(.inbattle):not(.onmain) #app{padding:10px 12px calc(76px + env(safe-area-inset-bottom))}
+  body.dkshell #app{padding-top:64px}
+  body.dkshell #dk-sinfo{position:absolute;top:8px;right:10px;left:auto;max-width:calc(100% - 20px);transform:rotate(.4deg);padding:3px 4px 3px 12px;gap:6px 8px}
+  body.dkshell #dk-skeys{display:none}
+  body.dkshell #res-box,body.dkshell #scr-match>.card{margin-top:8px!important}
+  body.dkshell .topnav{padding-right:0;min-height:52px;margin:2px 0 10px;flex-wrap:wrap;gap:4px 10px}
+  body.dkshell .topnav h2{font-size:clamp(30px,9vw,42px);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink);flex:1 1 auto;min-width:0}
+  body.dkshell .topnav [data-back]{min-height:44px;font-size:18px;margin-bottom:0;align-self:center}
+  #scr-gacha.on,#scr-enhance.on{display:block}
+  .screen .tabs{margin:4px 0 10px 6px;padding-left:32px;gap:0}
+  .screen .tab{min-height:46px;font-size:clamp(21px,6.2vw,26px);padding:2px 10px}
+  #modal-box h3{font-size:26px}
+}
+.tr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){.tr-grid{grid-template-columns:1fr}}
+.tr-side{padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.tr-list{display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow:auto}
+.tr-mon{width:88px;background:var(--paper2,#fffaf0);border:2px solid var(--ink);border-radius:8px;padding:4px;cursor:pointer;font:inherit;box-shadow:2px 2px 0 var(--ink)}
+.tr-mon.sel{background:#ffe08a;transform:rotate(-2deg)}
+.tr-mon[disabled]{cursor:default;opacity:1;color:inherit}
+.tr-state{font-family:'Jua';padding:2px 8px;border:2px dashed var(--ink);border-radius:8px;align-self:flex-start}
+.tr-state.on{background:#bfe8a8;border-style:solid}
 </style>
 </head>
 <body>
@@ -531,33 +588,6 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
 
 <!-- 메인 -->
 <section class="screen" id="scr-main">
- <div class="m-mob">
-  <div class="row">
-    <div class="logo">포켓<span>페이퍼</span></div>
-    <div class="spacer"></div>
-    <button class="btn small ghost" id="m-acct" style="display:none;margin-right:6px">⚙ 계정</button>
-    <button class="btn small ghost" id="m-logout">로그아웃</button>
-  </div>
-  <div class="statbar">
-    <span class="jua" id="m-name" style="font-size:22px"></span>
-    <span class="coin"><i></i><span id="m-coins">0</span></span>
-    <span id="m-tier"></span>
-    <span class="small muted" id="m-record"></span>
-  </div>
-  <div class="card tape tl tilt-r" style="padding-bottom:10px">
-    <div class="row"><b class="jua">출전 팀</b><span class="small muted">(최대 3마리)</span></div>
-    <div class="teamstrip" id="m-team" style="margin-top:6px"></div>
-  </div>
-  <div class="menu">
-    <button class="btn red" data-go="normal">일반전<small>이기면 포켓몬 획득!</small></button>
-    <button class="btn blue" data-go="ranked">경쟁전<small>점수로 티어 올리기</small></button>
-    <button class="btn yellow" data-go="gacha">뽑기<small>아이템 · 포켓몬 얻기</small></button>
-    <button class="btn" data-go="bag">가방<small>아이템 사용</small></button>
-    <button class="btn purple" data-go="mons">내 포켓몬<small>팀 편성 · 상세</small></button>
-    <button class="btn" data-go="enhance" style="background:#f3cfa8">강화 · 진화<small>더 강하게!</small></button>
-    <button class="btn" data-go="quest" style="background:#ffe9a8" id="m-quest">퀘스트<small>오늘의 할 일</small><span class="dot" id="q-dot"></span></button>
-  </div>
- </div>
  <div class="m-desk" id="m-desk">
   <div class="dk-bg" id="dk-bg"></div><div class="dk-dim"></div>
   <div class="dk-logo"><div class="logo">포켓<span>페이퍼</span></div></div>
@@ -570,6 +600,7 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
       <button class="dk-item" data-dk="mons">내 포켓몬<small>팀 편성 · 상세</small></button>
       <button class="dk-item" data-dk="bag">가방<small>아이템 사용</small></button>
       <button class="dk-item" data-dk="enhance">강화 · 진화<small>더 강하게!</small></button>
+      <button class="dk-item" data-dk="trade">거래<small>포켓몬 · 코인 바꾸기</small></button>
       <button class="dk-item" data-dk="quest">퀘스트<small>오늘의 할 일</small><span class="dot" id="dk-qdot"></span></button>
       <button class="dk-item" data-dk="chat">채팅<small>전체 채팅</small><span class="cnt" id="dk-chat"></span></button>
       <button class="dk-item" data-dk="account">계정<small>내 정보 · 로그아웃</small></button>
@@ -880,11 +911,12 @@ async function authSubmit(signup) {
 }
 // ---------- 예약 닉네임 · 운영자 ----------
 const OWNER_NICK = '김네모';
+const ADMIN_NICKS = ['김네모', 'sibbsong'];   // 운영자(관리자) 계정 닉네임 — pokepaper.sql의 pp_is_admin()과 같게 유지
 const normNick = n => String(n == null ? '' : n).replace(/\s+/g, '').normalize('NFC');
-const isReservedName = n => normNick(n) === OWNER_NICK;
+const isReservedName = n => ADMIN_NICKS.some(a => normNick(a).toLowerCase() === normNick(n).toLowerCase());
 // 운영자 = pokepaper_profiles(가입 때 DB 트리거가 정하는 유일 닉네임, 사용자는 수정 불가)의 닉네임이 정확히 김네모일 때만.
 // user_metadata는 사용자가 직접 바꿀 수 있으므로 운영자 판정에 절대 쓰지 않음.
-const isOwner = () => !!(account.user && account.profileNick === OWNER_NICK);
+const isOwner = () => !!(account.user && ADMIN_NICKS.includes(account.profileNick));
 async function loadProfileNick(user) {
   try {
     const { data, error } = await sb.from('pokepaper_profiles').select('nickname').eq('id', user.id).maybeSingle();
@@ -892,7 +924,7 @@ async function loadProfileNick(user) {
     return data && typeof data.nickname === 'string' ? data.nickname : null;
   } catch (e) { console.warn('profile', e); return null; }
 }
-const ownerBadge = name => name === OWNER_NICK ? ' <span title="운영자">👑</span>' : '';
+const ownerBadge = name => ADMIN_NICKS.includes(name) ? ' <span title="운영자">👑</span>' : '';
 const GUEST_BACKUP_KEY = 'pokepaper_save_guest_backup' + (SLOT && SLOT !== '1' ? '_' + SLOT : '');
 function backupGuest(g) { try { if (g) localStorage.setItem(GUEST_BACKUP_KEY, JSON.stringify(g)); } catch (e) {} }
 function loadGuestBackup() { try { const r = localStorage.getItem(GUEST_BACKUP_KEY); return r ? fixSave(JSON.parse(r)) : null; } catch (e) { return null; } }
@@ -981,11 +1013,10 @@ function guestToAccount() {
     account.guest = false; save = null; auMsg('로그인하거나 회원가입하면 게스트 기록을 옮길 수 있어요'); show('auth');
   });
 }
-$('m-acct').onclick = () => openAccount();
-$('m-logout').onclick = async () => {
+async function logout() {
   if (account.user) { if (cloudT) await cloudSave(); try { await sb.auth.signOut(); } catch (e) {} }
   account.user = null; account.profileNick = null; account.guest = false; save = null; auMsg(''); show('auth');
-};
+}
 
 // ---------- onboarding ----------
 let starterPick = null;
@@ -1040,23 +1071,17 @@ function goMain() {
       ${refunds.map(x => `<div class="row" style="align-items:center;gap:8px;margin:4px 0"><div style="width:44px">${PP.art(x.m.species, { size: 44 })}</div><div class="jua">${esc(sp(x.m.species).name)} +${x.from} → +${x.to} · 강화 한도 조정으로 ${x.coins}코인 환불${x.shards ? ` · ${esc(itemName(x.shardItem))} ${x.shards}개` : ''}</div></div>`).join('')}
       <div class="center"><button class="btn green" id="rf-ok">확인</button></div>`).querySelector('#rf-ok').onclick = closeModal, 300);
   }
-  $('m-name').innerHTML = esc(save.name) + (isOwner() ? ownerBadge(save.name) : '') + (account.user ? '' : ' <span class="chip">게스트</span>');
-  $('m-name').style.cursor = 'pointer'; $('m-name').onclick = openAccount; $('m-acct').style.display = '';
-  $('m-coins').textContent = save.coins;
-  $('m-tier').innerHTML = tierBadge(save.rankPts);
-  $('m-record').textContent = `${save.wins}승 ${save.losses}패`;
-  $('m-logout').textContent = account.user ? '로그아웃' : '처음 화면';
-  $('m-team').innerHTML = teamMons().map(m => `<div class="mini">${PP.art(m.species, { size: 72 })}<div class="jua">${monName(m)}</div><div>Lv${m.level}</div></div>`).join('') || '<span class="muted">팀이 비어 있어요</span>';
   qDot();
   renderDesk();
   show('main');
+  if (account.user) { tradeConnect(); checkGifts(); }
 }
-document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
-  const g = b.dataset.go;
+function goTo(g) {   // 메인 메뉴 항목 열기 (◇ 메뉴 · 소식 카드에서 사용)
   if (g === 'gacha') openGacha(); else if (g === 'bag') openBag(); else if (g === 'mons') openMons();
   else if (g === 'wild') openBushes('wild'); else if (g === 'enhance') openEnhance(); else if (g === 'quest') openQuests();
   else if (g === 'normal' || g === 'ranked') startMatch(g);
-});
+  else if (g === 'trade') openTrade();
+}
 
 // ---------- gacha ----------
 const MON_GACHA_PRICE = 60;
@@ -1454,7 +1479,7 @@ function qAdd(stat, n = 1) {
   persist(); qDot();
 }
 const qDone = q => { const d = QUESTS.find(x => x.id === q.id); return !!d && (save.quest.cnt[d.stat] || 0) >= d.goal; };
-function qDot() { if (!save) return; ensureQuests(); const on = save.quest.list.some(q => !q.claimed && qDone(q)); $('q-dot').classList.toggle('on', on); $('dk-qdot').classList.toggle('on', on); }
+function qDot() { if (!save) return; ensureQuests(); const on = save.quest.list.some(q => !q.claimed && qDone(q)); $('dk-qdot').classList.toggle('on', on); }
 function openQuests(stampIdx) {
   ensureQuests();
   const ms = 86400e3 - ((Date.now() + 9 * 3600e3) % 86400e3);
@@ -1785,7 +1810,7 @@ function chooseAction() {
   ctrl.querySelector('[data-a=bag]').onclick = () => battleBag(BATTLE_KINDS, a => finish(a));
   const ball = ctrl.querySelector('[data-a=ball]'); if (ball) ball.onclick = () => battleBag(['ball'], a => finish(a));
   const run = ctrl.querySelector('[data-a=run]'); if (run) run.onclick = () => finish({ type: 'run' });
-  const ff = ctrl.querySelector('[data-a=ff]'); if (ff) ff.onclick = async () => { if (await confirmBox('정말 기권할까요? 패배로 처리돼요.', '기권')) { if (ctx.online) ctx.forfeit(); else finish({ type: 'forfeit' }); } };
+  const ff = ctrl.querySelector('[data-a=ff]'); if (ff) ff.onclick = async () => { if (await confirmBox(ctx.mode === 'wild' ? '정말 기권할까요? 패배로 처리돼요.' : '정말 기권할까요? 패배로 처리되고 1분 동안 매칭을 할 수 없어요.', '기권')) { if (ctx.mode !== 'wild') { save.mmBanUntil = Date.now() + 60000; persist(); } if (ctx.online) ctx.forfeit(); else finish({ type: 'forfeit' }); } };
   if (ctx.timer) setTimer(ctx.timer, () => finish(PP.aiChoose(b, me, 'easy')));
   W.p.catch(() => { done = true; stopTimer(); ctrl.classList.add('hide'); });
   return W.p;
@@ -1967,6 +1992,8 @@ function mmCleanup() {
 }
 function startMatch(mode) {
   if (!teamMons().length) return toast('팀에 포켓몬이 없어요');
+  const ban = Math.ceil(((save.mmBanUntil || 0) - Date.now()) / 1000);
+  if (ban > 0 && ban <= 60) return toast(`기권해서 ${ban}초 동안 매칭을 할 수 없어요`);
   mmCleanup();
   Object.assign(MM, { on: true, mode, start: Date.now(), offer: null, busy: false, ready: false, room: null });
   $('mt-title').textContent = mode === 'ranked' ? '경쟁전 상대 찾는 중…' : '일반전 상대 찾는 중…';
@@ -1997,7 +2024,7 @@ function mmTick(noTime) {
   if (!MM.on) return;
   const sec = Math.floor((Date.now() - MM.start) / 1000);
   $('mt-time').textContent = sec + '초';
-  if (sec >= 12 && MM.mode !== 'ranked') $('mt-ai').style.display = '';
+  if (sec >= 5 && MM.mode !== 'ranked') $('mt-ai').style.display = '';
   if (!MM.busy) mmSend('seek', { id: CLIENT_ID, mode: MM.mode, tier: myTier(), name: save.name });
 }
 function compatible(p) { return p && p.id !== CLIENT_ID && p.mode === MM.mode; }   // 경쟁전도 티어 상관없이 매칭 (사용자 결정)
@@ -2313,8 +2340,8 @@ if (typeof PP.uiArt === 'function') {
 }
 
 
-// ---------- 메인 메뉴 (PC 레이아웃) ----------
-const isDesk = () => window.matchMedia('(min-width:900px)').matches;
+// ---------- 메인 메뉴 (PC·모바일 같은 레이아웃) ----------
+const canHover = () => window.matchMedia('(hover:hover)').matches;
 const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n1';
 const NEWS = [
   { tag: '새 포켓몬', ttl: '레쿠쟈 · 가이오가 · 그란돈 등장!', txt: '하늘·바다·대지의 전설 포켓몬이 덤불에 숨었어요. 가이오가·그란돈은 400코인으로 원시회귀!', pics: ['rayquaza', 'kyogre', 'groudon'], go: 'mon', btn: '포켓몬 얻으러 가기' },
@@ -2334,7 +2361,7 @@ function dkOpen(key) {
   if (key === 'chat') return chatOpen(true);
   if (key === 'account') return openAccount();
   if (key === 'help') return openHelp();
-  const b = document.querySelector(`#scr-main .m-mob [data-go="${key}"]`); if (b) b.click();
+  goTo(key);
 }
 function openAccount() {
   const box = modal(`<h3>계정</h3><div class="row" style="align-items:center;gap:12px">${save && save.mons[0] ? `<div style="width:90px">${PP.art((monByUid(save.team[0]) || save.mons[0]).species, { size: 90 })}</div>` : ''}
@@ -2347,7 +2374,7 @@ function openAccount() {
   box.querySelector('#ac-x').onclick = closeModal;
   const mv = box.querySelector('#ac-move'); if (mv) mv.onclick = () => { closeModal(); guestToAccount(); };
   const ad = box.querySelector('#ac-admin'); if (ad) ad.onclick = () => { closeModal(); openAdmin(); };
-  box.querySelector('#ac-out').onclick = () => { closeModal(); $('m-logout').click(); };
+  box.querySelector('#ac-out').onclick = () => { closeModal(); logout(); };
 }
 function openHelp() {
   const box = modal(`<h3>도움말</h3><div class="help">
@@ -2396,7 +2423,7 @@ function renderDesk() {
   try { let bg = PP.uiArt('sky-bg', { width: 1600, height: 900 }); if (bg) { if (!/preserveAspectRatio/.test(bg.slice(0, 300))) bg = bg.replace('<svg', '<svg preserveAspectRatio="xMidYMid slice"'); $('dk-bg').innerHTML = bg; } } catch (e) {}
 })();
 dkItems().forEach((b, i) => {
-  b.addEventListener('mouseenter', () => dkSelect(i));
+  b.addEventListener('mouseenter', () => { if (canHover()) dkSelect(i); });
   b.addEventListener('focus', () => dkSelect(i, false));
   b.onclick = () => { dkSelect(i, false); dkOpen(b.dataset.dk); };
 });
@@ -2406,7 +2433,7 @@ $('dk-next').onclick = () => { snd('page'); newsShow(newsIdx + 1); };
 $('dk-news').addEventListener('mouseenter', () => newsHover = true);
 $('dk-news').addEventListener('mouseleave', () => newsHover = false);
 $('dk-hide').onchange = () => { try { localStorage.setItem(NEWS_KEY, $('dk-hide').checked ? NEWS_VER : ''); } catch (e) {} snd('tick'); $('dk-news').style.display = $('dk-hide').checked ? 'none' : ''; };
-newsT = setInterval(() => { if (current === 'main' && isDesk() && !newsHover && !document.hidden && !$('modal').classList.contains('on')) newsShow(newsIdx + 1); }, 6000);
+newsT = setInterval(() => { if (current === 'main' && !newsHover && !document.hidden && !$('modal').classList.contains('on')) newsShow(newsIdx + 1); }, 6000);
 // 키보드: ↑/↓ 이동, Enter 열기, Esc 뒤로
 const ESC_BACK = ['gacha', 'bag', 'mons', 'enhance', 'quest'];
 document.addEventListener('keydown', e => {
@@ -2420,7 +2447,7 @@ document.addEventListener('keydown', e => {
     if (ESC_BACK.includes(current) && save) { e.preventDefault(); snd('click'); goMain(); }
     return;
   }
-  if (typing || current !== 'main' || !isDesk() || $('modal').classList.contains('on') || CHAT.open) return;
+  if (typing || current !== 'main' || $('modal').classList.contains('on') || CHAT.open) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); dkSelect(dkSel + (e.key === 'ArrowDown' ? 1 : -1)); dkItems()[dkSel].focus({ preventScroll: false }); }
   else if (e.key === 'Enter' && !(tg && tg.closest && tg.closest('button,a,label') && !tg.classList.contains('dk-item'))) { e.preventDefault(); dkOpen(dkItems()[dkSel].dataset.dk); }
   else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (!newsHidden()) { snd('page'); newsShow(newsIdx + (e.key === 'ArrowRight' ? 1 : -1)); } }
@@ -2444,9 +2471,9 @@ function shellUpdate(id) {
   if (typeof PP.uiArt !== 'function') return;
   try { let bg = PP.uiArt('sky-bg', { width: 1600, height: 900 }); if (bg) { if (!/preserveAspectRatio/.test(bg.slice(0, 300))) bg = bg.replace('<svg', '<svg preserveAspectRatio="xMidYMid slice"'); $('dk-sbg-art').innerHTML = bg; } } catch (e) {}
 })();
-document.querySelectorAll('.screen .tab').forEach(t => t.addEventListener('mouseenter', () => { if (isDesk() && !t.classList.contains('on')) snd('tick'); }));
+document.querySelectorAll('.screen .tab').forEach(t => t.addEventListener('mouseenter', () => { if (canHover() && !t.classList.contains('on')) snd('tick'); }));
 document.addEventListener('keydown', e => {   // 탭 화면: ↑/↓ 로 왼쪽 메뉴 이동
-  if (!isDesk() || !TAB_SCREENS[current] || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  if (!TAB_SCREENS[current] || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
   const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT')) return;
   if ($('modal').classList.contains('on') || $('gfx').classList.contains('on') || CHAT.open) return;
   const tabs = [...document.querySelectorAll(TAB_SCREENS[current])].filter(t => t.offsetParent !== null);
@@ -2488,6 +2515,13 @@ function openAdmin() {
     <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><select class="input" id="ad-sp" style="width:auto">${opts}</select>
       <label class="jua">Lv <input class="input" id="ad-lv" type="number" min="1" max="100" value="10" style="width:80px"></label>
       <button class="btn green" id="ad-add">추가</button></div>
+    <h4 class="jua" style="margin:12px 0 4px">🎁 선물 보내기 (받는 사람이 접속하면 자동으로 받아요)</h4>
+    <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><input class="input" id="gf-nick" maxlength="12" placeholder="받는 닉네임" style="width:140px">
+      <select class="input" id="gf-sp" style="width:auto">${opts}</select>
+      <label class="jua">Lv <input class="input" id="gf-lv" type="number" min="1" max="100" value="50" style="width:70px"></label>
+      <button class="btn green" id="gf-mon">포켓몬 보내기</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px"><input class="input" id="gf-coins" type="number" min="1" max="999999" value="100" style="width:110px">
+      <button class="btn yellow" id="gf-coin">코인 보내기</button><span class="small muted" id="gf-msg"></span></div>
     <h4 class="jua" style="margin:12px 0 4px">랭크 점수 (티어 테스트)</h4>
     <div class="row" style="gap:8px;align-items:center"><input class="input" id="ad-pts" type="number" min="0" max="5000" value="${save.rankPts | 0}" style="width:110px"><button class="btn blue" id="ad-setpts">설정</button><span class="small muted">0 브론즈 · 100 실버 · … · 600+ 포켓챔피언</span></div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="ad-x">닫기</button></div>`);
@@ -2499,8 +2533,272 @@ function openAdmin() {
     const id = box.querySelector('#ad-sp').value, lv = clamp(+box.querySelector('#ad-lv').value | 0 || OWNER_LV, 1, 100);
     const m = baseMon(id, lv); addMon(m); persist(); toast(`${esc(sp(id).name)} Lv${lv} 추가!`);
   };
+  const gfMsg = t => { const el = box.querySelector('#gf-msg'); if (el) el.textContent = t; };
+  const gfNick = () => box.querySelector('#gf-nick').value.trim();
+  box.querySelector('#gf-mon').onclick = async () => {
+    const id = box.querySelector('#gf-sp').value, lv = clamp(+box.querySelector('#gf-lv').value | 0 || 50, 1, 100);
+    gfMsg('보내는 중…'); const err = await sendGift(gfNick(), 'mon', { species: id, level: lv });
+    gfMsg(err || `${gfNick()}님에게 ${sp(id).name} Lv${lv}을 보냈어요!`);
+  };
+  box.querySelector('#gf-coin').onclick = async () => {
+    const n = clamp(+box.querySelector('#gf-coins').value | 0, 1, 999999);
+    gfMsg('보내는 중…'); const err = await sendGift(gfNick(), 'coins', { amount: n });
+    gfMsg(err || `${gfNick()}님에게 ${n}코인을 보냈어요!`);
+  };
   box.querySelector('#ad-setpts').onclick = () => { save.rankPts = clamp(+box.querySelector('#ad-pts').value | 0, 0, 5000); done(`랭크 점수 ${save.rankPts}점`); };
 }
+
+// ---------- 선물 (운영자 → 플레이어, pokepaper_gifts 표) ----------
+// 운영자가 보낸 선물은 받는 사람이 로그인해서 메인 화면에 오면 자동으로 받음. 지우기에 성공한 것만 받아서 두 번 받지 않음.
+// 코드에 넣은 1회용 선물 (서버 표 없이도 받음). id는 절대 재사용하지 말 것.
+const CODE_GIFTS = [
+  { id: 'g1203-nogun-kyogre', to: '노건', species: 'kyogre_primal', level: 50 },
+  { id: 'g1203-nogun-groudon', to: '노건', species: 'groudon_primal', level: 50 },
+  { id: 'g1203-wooheung-kyogre', to: '우~흥', species: 'kyogre_primal', level: 50 },
+  { id: 'g1203-judong-kyogre', to: '주똥', species: 'kyogre_primal', level: 50 },
+  { id: 'g1203-159-kyogre', to: '159왜있지', species: 'kyogre_primal', level: 50 },
+];
+function codeGifts() {
+  if (!account.user || !save || !account.profileNick) return [];
+  save.giftsGot = Array.isArray(save.giftsGot) ? save.giftsGot : [];
+  const got = [];
+  for (const g of CODE_GIFTS) {
+    if (g.to !== account.profileNick || save.giftsGot.includes(g.id) || !PP.SPECIES[g.species]) continue;
+    save.giftsGot.push(g.id);
+    const m = baseMon(g.species, g.level); addMon(m); got.push(m);
+  }
+  return got;
+}
+let giftBusy = false, giftAt = 0;
+async function checkGifts() {
+  if (!sb || !account.user || !save || giftBusy) return;
+  giftBusy = true;
+  try {
+    const got = codeGifts();   // 코드 선물은 15초 제한 없이 매번 확인 (받은 id는 저장에 남아서 두 번 안 받음)
+    if (Date.now() - giftAt >= 15000) {
+      giftAt = Date.now();
+      try {
+        const { data, error } = await sb.from('pokepaper_gifts').select('*').eq('to_nick', account.profileNick || '').order('id').limit(20);
+        if (!error && data && data.length) {
+          for (const g of data) {
+            const { data: del, error: e2 } = await sb.from('pokepaper_gifts').delete().eq('id', g.id).select('id');
+            if (e2 || !del || !del.length) continue;   // 다른 탭이 먼저 받음
+            const p = g.payload || {};
+            if (g.kind === 'mon' && PP.SPECIES[p.species]) {
+              const m = baseMon(p.species, clamp(p.level | 0 || 10, 1, 100)); addMon(m); got.push(m);
+            } else if (g.kind === 'coins') { const n = clamp(p.amount | 0, 0, 999999); save.coins = (save.coins | 0) + n; got.push({ coins: n }); }
+            else if (g.kind === 'item' && PP.ITEMS[p.item]) { const n = clamp(p.count | 0 || 1, 1, 99); bagAdd(p.item, n); got.push({ item: p.item, count: n }); }
+          }
+        }
+      } catch (e) { console.warn('gifts (server)', e); }   // 선물 표가 아직 없으면 건너뜀
+    }
+    if (!got.length) return;
+    persist(); await cloudSave(); goMain(); snd('levelup');
+    const box = modal(`<h3>🎁 선물이 도착했어요!</h3>
+      <div class="row" style="flex-wrap:wrap;gap:10px;justify-content:center">${got.map(x => x.species
+        ? `<div class="mini" style="text-align:center"><div style="width:110px">${PP.art(x.species, { size: 110 })}</div><div class="jua">${esc(sp(x.species).name)}</div><div>Lv${x.level}</div></div>`
+        : x.coins ? `<div class="jua" style="font-size:22px">🪙 ${x.coins} 코인</div>`
+        : `<div class="mini" style="text-align:center"><div style="width:56px">${PP.itemArt(x.item, 56)}</div><div class="jua">${esc(PP.ITEMS[x.item].name)} ×${x.count}</div></div>`).join('')}</div>
+      <div class="small muted center" style="margin-top:8px">운영자가 보낸 선물이에요</div>
+      <div class="center" style="margin-top:10px"><button class="btn green" id="gf-ok">받기!</button></div>`);
+    box.querySelector('#gf-ok').onclick = closeModal;
+  } catch (e) { console.warn('gifts', e); }
+  finally { giftBusy = false; }
+}
+async function sendGift(nick, kind, payload) {
+  if (!isOwner() || !sb) return '운영자만 보낼 수 있어요';
+  nick = String(nick || '').trim();
+  if (!nick) return '받는 사람 닉네임을 적어 주세요';
+  const { data: prof } = await sb.from('pokepaper_profiles').select('nickname').eq('nickname', nick).maybeSingle();
+  if (!prof) return `'${nick}' 닉네임의 계정이 없어요`;
+  const { error } = await sb.from('pokepaper_gifts').insert({ to_nick: nick, kind, payload, from_nick: account.profileNick });
+  if (!error) return null;
+  if (/pokepaper_gifts|relation|schema cache/i.test(error.message || '')) return '선물함 서버 설정이 아직 안 됐어요 (pokepaper.sql 실행 필요)';
+  return '보내기 실패: ' + error.message;
+}
+
+// ---------- 거래 (플레이어끼리, Supabase Realtime) ----------
+// 요청: 'pokepaper-trade' 채널에 {to: 닉네임}. 수락하면 둘 다 'pokepaper-trade-<room>' 방에서
+// 줄 것(포켓몬 최대 3마리 + 코인)을 고르고 → 둘 다 '준비' → 둘 다 '거래하기'(같은 내용 서명) → 각자 저장에 반영.
+const TRADE = { ch: null, ready: false, room: null, cur: null, pending: null };
+function tradeConnect() {
+  if (!sb || !account.user || TRADE.ch) return;
+  const ch = sb.channel('pokepaper-trade', { config: { broadcast: { self: false, ack: false } } });
+  TRADE.ch = ch;
+  ch.on('broadcast', { event: 'req' }, ({ payload: p }) => onTradeReq(p));
+  ch.on('broadcast', { event: 'reply' }, ({ payload: p }) => onTradeReply(p));
+  ch.subscribe(st => {
+    if (TRADE.ch !== ch) return;
+    TRADE.ready = st === 'SUBSCRIBED';
+    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { TRADE.ch = null; TRADE.ready = false; try { sb.removeChannel(ch); } catch (e) {} }
+  });
+}
+const myNick = () => account.profileNick || account.nick || (save && save.name) || '';
+const sameNick = (a, b) => normNick(a).toLowerCase() === normNick(b).toLowerCase();
+function tradeSend(event, payload) { if (TRADE.ch && TRADE.ready) TRADE.ch.send({ type: 'broadcast', event, payload }); }
+function openTrade() {
+  if (!account.user) return toast('거래는 로그인한 계정만 할 수 있어요');
+  if (!sb) return toast('서버에 연결할 수 없어요');
+  tradeConnect();
+  if (TRADE.room) return toast('이미 거래 중이에요');
+  const box = modal(`<h3>🤝 거래</h3>
+    <p class="small">지금 접속해 있는 트레이너와 포켓몬·코인을 바꿀 수 있어요. 상대가 수락하면 거래 창이 열려요.</p>
+    <div class="row" style="gap:8px;align-items:center"><input class="input" id="tr-nick" maxlength="12" placeholder="상대 닉네임" style="flex:1">
+    <button class="btn green" id="tr-send">거래 요청</button></div>
+    <div class="small muted" id="tr-msg" style="margin-top:8px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="tr-x">닫기</button></div>`);
+  const msg = t => { const el = box.querySelector('#tr-msg'); if (el) el.textContent = t; };
+  box.querySelector('#tr-x').onclick = () => { TRADE.pending = null; closeModal(); };
+  const go = () => {
+    const to = cleanText(box.querySelector('#tr-nick').value).slice(0, 12);
+    if (!to) return msg('닉네임을 적어 주세요');
+    if (sameNick(to, myNick())) return msg('자기 자신과는 거래할 수 없어요');
+    if (!TRADE.ready) { tradeConnect(); return msg('거래 서버 연결 중이에요. 잠시 뒤 다시 눌러 주세요'); }
+    const room = 't' + Math.random().toString(36).slice(2, 12);
+    TRADE.pending = { room, to, at: Date.now() };
+    tradeSend('req', { to, from: myNick(), fromId: CLIENT_ID, room });
+    msg(`${to}님에게 요청을 보냈어요. 기다리는 중…`);
+    setTimeout(() => { if (TRADE.pending && TRADE.pending.room === room) { TRADE.pending = null; msg('응답이 없어요. 상대가 접속해 있는지 확인해 주세요'); } }, 20000);
+  };
+  box.querySelector('#tr-send').onclick = go;
+  box.querySelector('#tr-nick').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+}
+async function onTradeReq(p) {
+  if (!p || !save || !account.user || !sameNick(p.to, myNick()) || typeof p.room !== 'string') return;
+  const from = cleanText(p.from).slice(0, 12) || '트레이너';
+  if (TRADE.room || (B && !B.dead) || MM.on) return tradeSend('reply', { to: p.fromId, room: p.room, ok: false, busy: true });
+  snd('click');
+  const ok = await confirmBox(`🤝 ${esc(from)}님이 거래를 요청했어요. 수락할까요?`, '수락', '거절');
+  tradeSend('reply', { to: p.fromId, room: p.room, ok: !!ok, from: myNick() });
+  if (ok) startTradeRoom(p.room, from, false);
+}
+function onTradeReply(p) {
+  const pd = TRADE.pending;
+  if (!p || p.to !== CLIENT_ID || !pd || pd.room !== p.room) return;
+  TRADE.pending = null;
+  if (!p.ok) { closeModal(); return toast(p.busy ? '상대가 지금 바쁜 상태예요' : '상대가 거래를 거절했어요'); }
+  startTradeRoom(pd.room, pd.to, true);
+}
+function startTradeRoom(room, partner, iAmA) {
+  closeModal();
+  const T = TRADE.cur = { room, partner, iAmA, mine: { uids: [], coins: 0 }, theirs: { mons: [], coins: 0 }, lockMe: false, lockThem: false, commitMe: null, commitThem: null, done: false, last: Date.now() };
+  TRADE.room = room;
+  const ch = sb.channel('pokepaper-trade-' + room, { config: { broadcast: { self: false, ack: false } } });
+  T.ch = ch;
+  T.send = (event, payload) => { try { ch.send({ type: 'broadcast', event, payload }); } catch (e) {} };
+  ch.on('broadcast', { event: 'offer' }, ({ payload: p }) => {
+    if (T.done) return;
+    T.last = Date.now();
+    const mons = (Array.isArray(p.mons) ? p.mons : []).slice(0, 3).filter(m => m && PP.SPECIES[m.species]).map(m => { try { return sanitizeMon(m); } catch (e) { return null; } }).filter(Boolean);
+    T.theirs = { mons, coins: clamp(p.coins | 0, 0, 999999) };
+    T.lockThem = false; T.lockMe = false; T.commitMe = T.commitThem = null;
+    renderTrade();
+  });
+  ch.on('broadcast', { event: 'lock' }, ({ payload: p }) => { if (T.done) return; T.last = Date.now(); T.lockThem = !!p.on; if (!p.on) T.commitMe = T.commitThem = null; renderTrade(); });
+  ch.on('broadcast', { event: 'commit' }, ({ payload: p }) => { if (T.done) return; T.last = Date.now(); T.commitThem = String(p.sig || ''); tryFinishTrade(); });
+  ch.on('broadcast', { event: 'ping' }, () => { T.last = Date.now(); });
+  ch.on('broadcast', { event: 'cancel' }, () => { if (T.done) return; endTrade(); toast(`${esc(partner)}님이 거래를 취소했어요`); });
+  ch.subscribe(st => {
+    if (st !== 'SUBSCRIBED' || T.ping) return;
+    sendOffer();
+    T.ping = setInterval(() => { T.send('ping', {}); if (Date.now() - T.last > 30000 && !T.done) { endTrade(); toast('상대와 연결이 끊겨서 거래를 닫았어요'); } }, 5000);
+  });
+  renderTrade();
+}
+function myOfferMons(T) { return T.mine.uids.map(monByUid).filter(Boolean); }
+function sendOffer() {
+  const T = TRADE.cur; if (!T || T.done) return;
+  T.send('offer', { mons: myOfferMons(T).map(m => clone(m)), coins: T.mine.coins });
+}
+function tradeSig(T) {   // 둘이 같은 내용에 동의했는지 확인하는 서명 (요청한 쪽 것 먼저)
+  const mine = { m: myOfferMons(T).map(m => m.species + ':' + m.level + ':' + (m.enh | 0)).sort(), c: T.mine.coins };
+  const theirs = { m: T.theirs.mons.map(m => m.species + ':' + m.level + ':' + (m.enh | 0)).sort(), c: T.theirs.coins };
+  return JSON.stringify(T.iAmA ? [mine, theirs] : [theirs, mine]);
+}
+function endTrade(sendCancel) {
+  const T = TRADE.cur; if (!T) return;
+  if (sendCancel && !T.done) T.send('cancel', {});
+  T.done = true; clearInterval(T.ping);
+  const ch = T.ch; setTimeout(() => { try { sb.removeChannel(ch); } catch (e) {} }, 500);
+  TRADE.cur = null; TRADE.room = null;
+  closeModal();
+}
+function renderTrade() {
+  const T = TRADE.cur; if (!T || T.done) return;
+  const monCard = (m, sel, uid) => `<button class="tr-mon${sel ? ' sel' : ''}" ${uid ? `data-uid="${esc(uid)}"` : 'disabled'}>
+    <div style="width:64px;margin:auto">${PP.art(m.species, { size: 64 })}</div><div class="jua">${monName(m)}</div><div class="small">Lv${m.level | 0}</div></button>`;
+  const mineList = save.mons.map(m => monCard(m, T.mine.uids.includes(m.uid), m.uid)).join('');
+  const theirs = T.theirs.mons.map(m => monCard(m, true)).join('') || '<div class="muted small">아직 고른 포켓몬이 없어요</div>';
+  const both = T.lockMe && T.lockThem;
+  const html = `<h3>🤝 ${esc(T.partner)}님과 거래</h3>
+    <div class="tr-grid">
+      <div class="card tr-side"><div class="jua">내가 줄 것 <span class="small muted">(포켓몬 최대 3마리)</span></div>
+        <div class="tr-list">${mineList}</div>
+        <label class="jua">🪙 코인 <input class="input" id="tr-coins" type="number" min="0" max="${save.coins | 0}" value="${T.mine.coins}" style="width:120px" ${T.lockMe ? 'disabled' : ''}></label>
+        <div class="small muted">가진 코인 ${save.coins | 0}</div>
+        <div class="tr-state ${T.lockMe ? 'on' : ''}">${T.lockMe ? '✔ 준비 완료' : '고르는 중'}</div></div>
+      <div class="card tr-side"><div class="jua">받을 것</div>
+        <div class="tr-list">${theirs}</div>
+        <div class="jua">🪙 ${T.theirs.coins} 코인</div>
+        <div class="tr-state ${T.lockThem ? 'on' : ''}">${T.lockThem ? '✔ 상대 준비 완료' : '상대가 고르는 중'}</div></div>
+    </div>
+    <div class="small muted center" style="margin-top:6px">내용을 바꾸면 둘 다 준비가 풀려요. 둘 다 준비하면 '거래하기'를 눌러요.</div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">
+      <button class="btn" id="tr-cancel">취소</button>
+      <button class="btn ${T.lockMe ? '' : 'blue'}" id="tr-lock">${T.lockMe ? '준비 풀기' : '준비'}</button>
+      <button class="btn green" id="tr-go" ${both && !T.commitMe ? '' : 'disabled'}>${T.commitMe ? '상대 확인 기다리는 중…' : '거래하기'}</button></div>`;
+  let box = document.querySelector('#modal-box .tr-grid') && $('modal').classList.contains('on') ? $('modal-box') : null;
+  if (box) box.innerHTML = html; else box = modal(html, { lock: true });
+  box.querySelectorAll('.tr-mon[data-uid]').forEach(b => b.onclick = () => {
+    if (T.lockMe) return toast('준비를 풀어야 바꿀 수 있어요');
+    const uid = b.dataset.uid, i = T.mine.uids.indexOf(uid);
+    if (i >= 0) T.mine.uids.splice(i, 1);
+    else {
+      if (T.mine.uids.length >= 3) return toast('한 번에 3마리까지 줄 수 있어요');
+      if (T.mine.uids.length + 1 >= save.mons.length) return toast('포켓몬은 최소 1마리는 남겨야 해요');
+      T.mine.uids.push(uid);
+    }
+    T.lockThem = false; T.commitMe = T.commitThem = null; snd('click'); sendOffer(); renderTrade();
+  });
+  const ci = box.querySelector('#tr-coins');
+  ci.onchange = () => { T.mine.coins = clamp(+ci.value | 0, 0, save.coins | 0); T.lockThem = false; T.commitMe = T.commitThem = null; sendOffer(); renderTrade(); };
+  box.querySelector('#tr-cancel').onclick = () => endTrade(true);
+  box.querySelector('#tr-lock').onclick = () => {
+    T.lockMe = !T.lockMe; if (!T.lockMe) T.commitMe = T.commitThem = null;
+    if (T.lockMe && !T.mine.uids.length && !T.mine.coins && !T.theirs.mons.length && !T.theirs.coins) { T.lockMe = false; return toast('주고받을 게 없어요'); }
+    T.send('lock', { on: T.lockMe }); snd('click'); renderTrade();
+  };
+  box.querySelector('#tr-go').onclick = () => {
+    if (!(T.lockMe && T.lockThem)) return;
+    T.commitMe = tradeSig(T); T.send('commit', { sig: T.commitMe }); renderTrade(); tryFinishTrade();
+  };
+}
+async function tryFinishTrade() {
+  const T = TRADE.cur; if (!T || T.done) return;
+  if (!T.commitMe || !T.commitThem) return renderTrade();
+  if (T.commitMe !== T.commitThem) { T.commitMe = T.commitThem = null; T.lockMe = T.lockThem = false; T.send('lock', { on: false }); toast('내용이 서로 달라서 다시 준비해 주세요'); return renderTrade(); }
+  const give = myOfferMons(T);
+  if (give.length !== T.mine.uids.length || (save.coins | 0) < T.mine.coins) { endTrade(true); return toast('내 포켓몬·코인이 바뀌어서 거래를 취소했어요'); }
+  T.done = true; clearInterval(T.ping);
+  const gone = new Set(give.map(m => m.uid));
+  save.mons = save.mons.filter(m => !gone.has(m.uid));
+  save.team = save.team.filter(u => !gone.has(u));
+  save.coins = (save.coins | 0) - T.mine.coins + T.theirs.coins;
+  for (const m of T.theirs.mons) { const c = clone(m); c.uid = 'm' + Math.random().toString(36).slice(2, 10); addMon(c); }
+  if (!save.team.length && save.mons.length) save.team = [save.mons[0].uid];
+  save.trades = (save.trades | 0) + 1;
+  persist(); await cloudSave();
+  const got = T.theirs;
+  const ch = T.ch; setTimeout(() => { try { sb.removeChannel(ch); } catch (e) {} }, 1500);
+  TRADE.cur = null; TRADE.room = null;
+  closeModal(); goMain(); snd('levelup');
+  const box = modal(`<h3>🤝 거래 완료!</h3>
+    <div class="row" style="flex-wrap:wrap;gap:10px;justify-content:center">${got.mons.map(m => `<div class="mini" style="text-align:center"><div style="width:96px">${PP.art(m.species, { size: 96 })}</div><div class="jua">${monName(m)}</div><div>Lv${m.level}</div></div>`).join('')}
+    ${got.coins ? `<div class="jua" style="font-size:22px;align-self:center">🪙 +${got.coins}</div>` : ''}</div>
+    <div class="center" style="margin-top:10px"><button class="btn green" id="tr-ok">좋아!</button></div>`);
+  box.querySelector('#tr-ok').onclick = closeModal;
+}
+window.addEventListener('pagehide', () => { if (TRADE.cur && !TRADE.cur.done) TRADE.cur.send('cancel', {}); });
 
 // ---------- boot ----------
 window.__pp = { get save() { return save; }, get B() { return B; }, account, MM, persist, goMain, CLIENT_ID, SAVE_KEY };
