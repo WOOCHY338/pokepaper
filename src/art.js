@@ -705,6 +705,15 @@
     }
   };
 
+  // ---- mega rayquaza: darker body, gold markings, glowing sparkles ----
+  SP.rayquaza_mega = {
+    pal: { main: '#1f5a34', dark: '#123f24', yellow: '#ffd84a', red: '#e8503a', fin: '#2e8048', iris: '#ffe066' },
+    gold: { main: 'g2', dark: 'g2', fin: 'g1' },
+    draw: function (c) {
+      return SP.rayquaza.draw(c) + '<g opacity=".95">' + sparkleShape(40, 40, 6, '#ffe066', { sw: 1.6 }) + sparkleShape(182, 92, 5, '#ffe066', { sw: 1.4 }) + sparkleShape(96, 172, 5, '#ffe066', { sw: 1.4 }) + '</g>';
+    }
+  };
+
   // ---- kyogre ----
   function kyogreBody(c, primal) {
     var s = '';
@@ -1508,7 +1517,7 @@
   PP.TIER_ART_IDS = TIER_ORDER.slice();
   PP.ART_TIERS = TIER_ORDER.map(function (k) { return { id: k, name: TIERS[k].ko }; });
   PP.ART_SPECIES = ['pikachu', 'squirtle', 'bulbasaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'dialga', 'magnezone'];
-  PP.ART_SPECIES_ALL = ['pikachu', 'raichu', 'charmander', 'charmeleon', 'charizard', 'squirtle', 'wartortle', 'blastoise', 'bulbasaur', 'ivysaur', 'venusaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'palkia_origin', 'dialga', 'dialga_origin', 'magnezone', 'rayquaza', 'kyogre', 'kyogre_primal', 'groudon', 'groudon_primal'];
+  PP.ART_SPECIES_ALL = ['pikachu', 'raichu', 'charmander', 'charmeleon', 'charizard', 'squirtle', 'wartortle', 'blastoise', 'bulbasaur', 'ivysaur', 'venusaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'palkia_origin', 'dialga', 'dialga_origin', 'magnezone', 'rayquaza', 'rayquaza_mega', 'kyogre', 'kyogre_primal', 'groudon', 'groudon_primal'];
   // ================= 배틀/연출 이펙트 (종이 스타일) =================
   // PP.playFx(layerEl, { move, type, cat, from:{x,y}, to:{x,y}, crit, eff, side, ... }) -> Promise
   var FXI = '#2b2622';

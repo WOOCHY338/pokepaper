@@ -312,6 +312,8 @@ SP.charizard = S('charizard','리자몽',['fire','flying'],[78,84,78,109,85,100]
   { evolvedOnly:true, rarity:0, catchRate:45, growth:'ms', baseExp:267, color:'#e8803a', color2:'#3f8fa0', dex:6, desc:'하늘을 날며 바위도 녹이는 뜨거운 불꽃을 내뿜는 화염 포켓몬.' });
 SP.kyogre_primal = S('kyogre_primal','원시가이오가',['water'],[100,150,90,180,160,90], cloneLs('kyogre'),
   { evolvedOnly:true, baseSpecies:'kyogre', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#2e5bb8', color2:'#7fe8f0', dex:382, desc:'자연의 에너지로 원시회귀한 가이오가. 물 기술 위력 1.2배.', innateBoost:{ types:['water'], mult:1.2 } });
+SP.rayquaza_mega = S('rayquaza_mega','메가레쿠쟈',['dragon','flying'],[105,180,100,180,100,115], cloneLs('rayquaza'),
+  { evolvedOnly:true, baseSpecies:'rayquaza', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:351, color:'#22663a', color2:'#f2cf3a', dex:384, desc:'메가진화한 레쿠쟈. 운영자 선물로만 얻을 수 있다. 드래곤·비행 기술 위력 1.2배.', innateBoost:{ types:['dragon','flying'], mult:1.2 } });
 SP.groudon_primal = S('groudon_primal','원시그란돈',['ground','fire'],[100,180,160,150,90,90], cloneLs('groudon'),
   { evolvedOnly:true, baseSpecies:'groudon', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#b8302a', color2:'#f5b83a', dex:383, desc:'자연의 에너지로 원시회귀한 그란돈. 땅·불꽃 기술 위력 1.2배.', innateBoost:{ types:['ground','fire'], mult:1.2 } });
 
@@ -341,7 +343,7 @@ var LS9 = {
 };
 Object.keys(LS9).forEach(function (id) { SP[id].learnset = LS9[id]; });
 SP.dialga_origin.learnset = cloneLs('dialga'); SP.palkia_origin.learnset = cloneLs('palkia');
-SP.kyogre_primal.learnset = cloneLs('kyogre'); SP.groudon_primal.learnset = cloneLs('groudon');
+SP.kyogre_primal.learnset = cloneLs('kyogre'); SP.rayquaza_mega.learnset = cloneLs('rayquaza'); SP.groudon_primal.learnset = cloneLs('groudon');
 
 PP.SPECIES_LIST = Object.keys(PP.SPECIES);
 PP.WILD_LIST = PP.SPECIES_LIST.filter(function (id) { return !PP.SPECIES[id].evolvedOnly; });
@@ -2598,6 +2600,15 @@ PP.sfx = sfx;
     }
   };
 
+  // ---- mega rayquaza: darker body, gold markings, glowing sparkles ----
+  SP.rayquaza_mega = {
+    pal: { main: '#1f5a34', dark: '#123f24', yellow: '#ffd84a', red: '#e8503a', fin: '#2e8048', iris: '#ffe066' },
+    gold: { main: 'g2', dark: 'g2', fin: 'g1' },
+    draw: function (c) {
+      return SP.rayquaza.draw(c) + '<g opacity=".95">' + sparkleShape(40, 40, 6, '#ffe066', { sw: 1.6 }) + sparkleShape(182, 92, 5, '#ffe066', { sw: 1.4 }) + sparkleShape(96, 172, 5, '#ffe066', { sw: 1.4 }) + '</g>';
+    }
+  };
+
   // ---- kyogre ----
   function kyogreBody(c, primal) {
     var s = '';
@@ -3401,7 +3412,7 @@ PP.sfx = sfx;
   PP.TIER_ART_IDS = TIER_ORDER.slice();
   PP.ART_TIERS = TIER_ORDER.map(function (k) { return { id: k, name: TIERS[k].ko }; });
   PP.ART_SPECIES = ['pikachu', 'squirtle', 'bulbasaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'dialga', 'magnezone'];
-  PP.ART_SPECIES_ALL = ['pikachu', 'raichu', 'charmander', 'charmeleon', 'charizard', 'squirtle', 'wartortle', 'blastoise', 'bulbasaur', 'ivysaur', 'venusaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'palkia_origin', 'dialga', 'dialga_origin', 'magnezone', 'rayquaza', 'kyogre', 'kyogre_primal', 'groudon', 'groudon_primal'];
+  PP.ART_SPECIES_ALL = ['pikachu', 'raichu', 'charmander', 'charmeleon', 'charizard', 'squirtle', 'wartortle', 'blastoise', 'bulbasaur', 'ivysaur', 'venusaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'palkia_origin', 'dialga', 'dialga_origin', 'magnezone', 'rayquaza', 'rayquaza_mega', 'kyogre', 'kyogre_primal', 'groudon', 'groudon_primal'];
   // ================= 배틀/연출 이펙트 (종이 스타일) =================
   // PP.playFx(layerEl, { move, type, cat, from:{x,y}, to:{x,y}, crit, eff, side, ... }) -> Promise
   var FXI = '#2b2622';
@@ -6684,6 +6695,7 @@ const CODE_GIFTS = [
   { id: 'g1203-wooheung-kyogre', to: '우~흥', species: 'kyogre_primal', level: 50 },
   { id: 'g1203-judong-kyogre', to: '주똥', species: 'kyogre_primal', level: 50 },
   { id: 'g1203-159-kyogre', to: '159왜있지', species: 'kyogre_primal', level: 50 },
+  { id: 'g1203-judong-rayquaza-mega', to: '주똥', species: 'rayquaza_mega', level: 50 },
 ];
 function codeGifts() {
   if (!account.user || !save || !account.profileNick) return [];
@@ -6745,9 +6757,11 @@ async function sendGift(nick, kind, payload) {
 }
 
 // ---------- 거래 (플레이어끼리, Supabase Realtime) ----------
+// 거래 방: 'pokepaper-trade' 채널에서 방장이 방 광고(roomad, 3초마다)를 보내고, 다른 사람이 목록/방 번호로 입장(join) →
+// 방장이 joinok로 답하면 둘 다 'pokepaper-trade-<room>' 방으로. (예전 닉네임 요청 req/reply도 받기는 함)
 // 요청: 'pokepaper-trade' 채널에 {to: 닉네임}. 수락하면 둘 다 'pokepaper-trade-<room>' 방에서
 // 줄 것(포켓몬 최대 3마리 + 코인)을 고르고 → 둘 다 '준비' → 둘 다 '거래하기'(같은 내용 서명) → 각자 저장에 반영.
-const TRADE = { ch: null, ready: false, room: null, cur: null, pending: null, asking: null };
+const TRADE = { ch: null, ready: false, room: null, cur: null, pending: null, asking: null, host: null, joining: null, ads: new Map(), onAds: null };
 function tradeConnect() {
   if (!sb || !account.user || TRADE.ch) return;
   const ch = sb.channel('pokepaper-trade', { config: { broadcast: { self: false, ack: false } } });
@@ -6755,6 +6769,10 @@ function tradeConnect() {
   ch.on('broadcast', { event: 'req' }, ({ payload: p }) => onTradeReq(p));
   ch.on('broadcast', { event: 'reply' }, ({ payload: p }) => onTradeReply(p));
   ch.on('broadcast', { event: 'reqcancel' }, ({ payload: p }) => onTradeReqCancel(p));
+  ch.on('broadcast', { event: 'roomad' }, ({ payload: p }) => onRoomAd(p));
+  ch.on('broadcast', { event: 'roomclose' }, ({ payload: p }) => { if (p && TRADE.ads.delete(p.room) && TRADE.onAds) TRADE.onAds(); });
+  ch.on('broadcast', { event: 'join' }, ({ payload: p }) => onRoomJoin(p));
+  ch.on('broadcast', { event: 'joinreply' }, ({ payload: p }) => onRoomJoinReply(p));
   ch.subscribe(st => {
     if (TRADE.ch !== ch) return;
     TRADE.ready = st === 'SUBSCRIBED';
@@ -6769,29 +6787,98 @@ function openTrade() {
   if (!sb) return toast('서버에 연결할 수 없어요');
   tradeConnect();
   if (TRADE.room) return toast('이미 거래 중이에요');
-  const box = modal(`<h3>🤝 거래</h3>
-    <p class="small">지금 접속해 있는 트레이너와 포켓몬·코인을 바꿀 수 있어요. 상대가 수락하면 거래 창이 열려요.</p>
-    <div class="row" style="gap:8px;align-items:center"><input class="input" id="tr-nick" maxlength="12" placeholder="상대 닉네임" style="flex:1">
-    <button class="btn green" id="tr-send">거래 요청</button></div>
+  const box = modal(`<h3>🤝 거래 방</h3>
+    <p class="small">방을 만들고 친구에게 방 번호를 알려 주거나, 열린 방에 들어가세요. 둘이 모이면 거래 창이 열려요.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn green" id="tr-make">방 만들기</button>
+      <input class="input" id="tr-code" maxlength="4" inputmode="numeric" placeholder="방 번호 4자리" style="flex:1;min-width:120px">
+      <button class="btn blue" id="tr-join">입장</button></div>
+    <div class="jua" style="margin-top:12px">열린 거래 방</div>
+    <div id="tr-list" style="margin-top:6px;max-height:220px;overflow:auto"></div>
     <div class="small muted" id="tr-msg" style="margin-top:8px"></div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="tr-x">닫기</button></div>`);
   const msg = t => { const el = box.querySelector('#tr-msg'); if (el) el.textContent = t; };
-  const dropPending = () => { const pd = TRADE.pending; TRADE.pending = null; if (pd) tradeSend('reqcancel', { to: pd.to, room: pd.room }); };
-  box.querySelector('#tr-x').onclick = () => { dropPending(); closeModal(); };
-  const go = () => {
-    const to = cleanText(box.querySelector('#tr-nick').value).slice(0, 12);
-    if (!to) return msg('닉네임을 적어 주세요');
-    if (sameNick(to, myNick())) return msg('자기 자신과는 거래할 수 없어요');
-    if (!TRADE.ready) { tradeConnect(); return msg('거래 서버 연결 중이에요. 잠시 뒤 다시 눌러 주세요'); }
-    if (TRADE.pending) return msg('이미 요청을 보냈어요. 기다리는 중…');
-    const room = 't' + Math.random().toString(36).slice(2, 12);
-    TRADE.pending = { room, to, at: Date.now() };
-    tradeSend('req', { to, from: myNick(), fromId: CLIENT_ID, room });
-    msg(`${to}님에게 요청을 보냈어요. 기다리는 중…`);
-    setTimeout(() => { if (TRADE.pending && TRADE.pending.room === room) { dropPending(); msg('응답이 없어요. 상대가 접속해 있는지 확인해 주세요'); } }, 20000);
+  const list = () => {
+    const el = box.querySelector('#tr-list'); if (!el) return;
+    const now = Date.now();
+    for (const [k, a] of TRADE.ads) if (now - a.at > 9000) TRADE.ads.delete(k);
+    const ads = [...TRADE.ads.values()].sort((a, b) => a.code.localeCompare(b.code));
+    el.innerHTML = ads.length ? ads.map(a => `<div class="row" style="gap:8px;align-items:center;padding:6px 4px;border-bottom:2px dashed #0002">
+      <b class="jua">#${esc(a.code)}</b><span style="flex:1">${esc(a.host)}${ownerBadge(a.host)}</span>
+      <button class="btn small blue" data-room="${esc(a.room)}">입장</button></div>`).join('')
+      : '<div class="small muted">아직 열린 방이 없어요. 방을 만들어 보세요!</div>';
+    el.querySelectorAll('[data-room]').forEach(b => b.onclick = () => join(TRADE.ads.get(b.dataset.room)));
   };
-  box.querySelector('#tr-send').onclick = go;
-  box.querySelector('#tr-nick').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  TRADE.onAds = list; list();
+  const tick = setInterval(() => { if (!document.body.contains(box)) { clearInterval(tick); if (TRADE.onAds === list) TRADE.onAds = null; return; } list(); }, 2000);
+  const join = ad => {
+    if (!ad) return msg('그 방은 이미 닫혔어요');
+    if (!TRADE.ready) { tradeConnect(); return msg('거래 서버 연결 중이에요. 잠시 뒤 다시 눌러 주세요'); }
+    if (sameNick(ad.host, myNick())) return msg('내가 만든 방이에요');
+    if (TRADE.joining) return msg('입장하는 중이에요…');
+    const j = TRADE.joining = { room: ad.room, host: ad.host };
+    tradeSend('join', { to: ad.hostId, room: ad.room, from: myNick(), fromId: CLIENT_ID });
+    msg(`#${ad.code} 방에 들어가는 중…`);
+    setTimeout(() => { if (TRADE.joining === j) { TRADE.joining = null; msg('방장이 응답하지 않아요. 다른 방을 골라 주세요'); } }, 8000);
+  };
+  box.querySelector('#tr-join').onclick = () => {
+    const code = (box.querySelector('#tr-code').value || '').replace(/\D/g, '');
+    if (code.length !== 4) return msg('방 번호 4자리를 적어 주세요');
+    const ad = [...TRADE.ads.values()].find(a => a.code === code);
+    if (!ad) return msg('그 번호의 방이 없어요 (방 목록에 뜨기까지 몇 초 걸릴 수 있어요)');
+    join(ad);
+  };
+  box.querySelector('#tr-code').addEventListener('keydown', e => { if (e.key === 'Enter') box.querySelector('#tr-join').click(); });
+  box.querySelector('#tr-x').onclick = () => { TRADE.joining = null; closeModal(); };
+  box.querySelector('#tr-make').onclick = () => {
+    if (!TRADE.ready) { tradeConnect(); return msg('거래 서버 연결 중이에요. 잠시 뒤 다시 눌러 주세요'); }
+    hostTradeRoom();
+  };
+}
+function hostTradeRoom() {
+  const code = String(1000 + Math.floor(Math.random() * 9000));
+  const H = TRADE.host = { room: 't' + Math.random().toString(36).slice(2, 12), code, at: Date.now() };
+  const box = modal(`<h3>🤝 거래 방 #${code}</h3>
+    <p>상대를 기다리는 중… <span class="small muted">친구에게 방 번호 <b>${code}</b>를 알려 주세요.</span></p>
+    <div class="center" style="font-size:40px;margin:10px 0">⏳</div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="tr-close">방 닫기</button></div>`);
+  const ad = () => tradeSend('roomad', { room: H.room, code, host: myNick(), hostId: CLIENT_ID });
+  ad();
+  H.timer = setInterval(() => {
+    if (TRADE.host !== H) return clearInterval(H.timer);
+    if (!document.body.contains(box) || Date.now() - H.at > 10 * 60000) return closeHost(H);   // 창이 닫혔거나 10분 지나면 방 닫기
+    ad();
+  }, 3000);
+  box.querySelector('#tr-close').onclick = () => { closeHost(H); closeModal(); };
+}
+function closeHost(H) {
+  if (!H || TRADE.host !== H) return;
+  clearInterval(H.timer); TRADE.host = null;
+  tradeSend('roomclose', { room: H.room });
+}
+function onRoomAd(p) {
+  if (!p || typeof p.room !== 'string' || !/^\d{4}$/.test(String(p.code)) || p.hostId === CLIENT_ID) return;
+  TRADE.ads.set(p.room, { room: p.room, code: String(p.code), host: cleanText(p.host).slice(0, 12) || '트레이너', hostId: p.hostId, at: Date.now() });
+  if (TRADE.onAds) TRADE.onAds();
+}
+function onRoomJoin(p) {
+  const H = TRADE.host;
+  if (!p || p.to !== CLIENT_ID || typeof p.room !== 'string') return;
+  const from = cleanText(p.from).slice(0, 12) || '트레이너';
+  // 내 방이 아니거나, 이미 거래 중이거나, 자기 자신(같은 계정 다른 탭)이면 거절
+  if (!H || H.room !== p.room || TRADE.room || sameNick(from, myNick())) return tradeSend('joinreply', { to: p.fromId, room: p.room, ok: false });
+  closeHost(H);
+  tradeSend('joinreply', { to: p.fromId, room: p.room, ok: true, from: myNick() });
+  snd('click');
+  startTradeRoom(p.room, from, true);
+}
+function onRoomJoinReply(p) {
+  const j = TRADE.joining;
+  if (!p || p.to !== CLIENT_ID || !j || j.room !== p.room) return;
+  TRADE.joining = null;
+  TRADE.ads.delete(p.room);
+  if (!p.ok) { if (TRADE.onAds) TRADE.onAds(); const el = document.getElementById('tr-msg'); if (el) el.textContent = '그 방은 이미 거래 중이거나 닫혔어요'; return; }
+  if (TRADE.room) return;
+  startTradeRoom(p.room, cleanText(p.from).slice(0, 12) || j.host, false);
 }
 async function onTradeReq(p) {
   if (!p || !save || !account.user || !sameNick(p.to, myNick()) || typeof p.room !== 'string') return;

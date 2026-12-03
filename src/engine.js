@@ -300,6 +300,8 @@ SP.charizard = S('charizard','리자몽',['fire','flying'],[78,84,78,109,85,100]
   { evolvedOnly:true, rarity:0, catchRate:45, growth:'ms', baseExp:267, color:'#e8803a', color2:'#3f8fa0', dex:6, desc:'하늘을 날며 바위도 녹이는 뜨거운 불꽃을 내뿜는 화염 포켓몬.' });
 SP.kyogre_primal = S('kyogre_primal','원시가이오가',['water'],[100,150,90,180,160,90], cloneLs('kyogre'),
   { evolvedOnly:true, baseSpecies:'kyogre', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#2e5bb8', color2:'#7fe8f0', dex:382, desc:'자연의 에너지로 원시회귀한 가이오가. 물 기술 위력 1.2배.', innateBoost:{ types:['water'], mult:1.2 } });
+SP.rayquaza_mega = S('rayquaza_mega','메가레쿠쟈',['dragon','flying'],[105,180,100,180,100,115], cloneLs('rayquaza'),
+  { evolvedOnly:true, baseSpecies:'rayquaza', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:351, color:'#22663a', color2:'#f2cf3a', dex:384, desc:'메가진화한 레쿠쟈. 운영자 선물로만 얻을 수 있다. 드래곤·비행 기술 위력 1.2배.', innateBoost:{ types:['dragon','flying'], mult:1.2 } });
 SP.groudon_primal = S('groudon_primal','원시그란돈',['ground','fire'],[100,180,160,150,90,90], cloneLs('groudon'),
   { evolvedOnly:true, baseSpecies:'groudon', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#b8302a', color2:'#f5b83a', dex:383, desc:'자연의 에너지로 원시회귀한 그란돈. 땅·불꽃 기술 위력 1.2배.', innateBoost:{ types:['ground','fire'], mult:1.2 } });
 
@@ -329,7 +331,7 @@ var LS9 = {
 };
 Object.keys(LS9).forEach(function (id) { SP[id].learnset = LS9[id]; });
 SP.dialga_origin.learnset = cloneLs('dialga'); SP.palkia_origin.learnset = cloneLs('palkia');
-SP.kyogre_primal.learnset = cloneLs('kyogre'); SP.groudon_primal.learnset = cloneLs('groudon');
+SP.kyogre_primal.learnset = cloneLs('kyogre'); SP.rayquaza_mega.learnset = cloneLs('rayquaza'); SP.groudon_primal.learnset = cloneLs('groudon');
 
 PP.SPECIES_LIST = Object.keys(PP.SPECIES);
 PP.WILD_LIST = PP.SPECIES_LIST.filter(function (id) { return !PP.SPECIES[id].evolvedOnly; });
