@@ -4517,11 +4517,16 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
   .mute{width:38px;height:38px;font-size:17px}
 }
 
-/* ---------- 메인 메뉴: PC와 모바일 같은 레이아웃 (좁은 화면은 아래 @media에서 세로로) ---------- */
+/* ---------- 메인 메뉴: PC 전용 레이아웃 (900px 이상) — 핸드폰은 .m-mob ---------- */
+.m-desk{display:none}
 @keyframes dkin{from{opacity:0}to{opacity:1}}
-body.onmain .chatbtn,body.onmain .mute{display:none}
-#scr-main.on{animation:none}
-.m-desk{display:grid;animation:dkin .3s ease-out}
+@media (min-width:900px){
+  #scr-main .m-mob{display:none}
+  #scr-main .m-desk{display:grid}
+  body.onmain .chatbtn,body.onmain .mute{display:none}
+  #scr-main.on{animation:none}
+  #scr-main .m-desk{animation:dkin .3s ease-out}
+}
 .m-desk{position:fixed;inset:0;z-index:5;grid-template-columns:minmax(340px,36%) 1fr;grid-template-rows:auto 1fr auto;
   gap:6px 48px;padding:26px clamp(32px,4vw,72px) 20px;overflow:hidden;isolation:isolate}
 .dk-bg{position:absolute;inset:-24px;z-index:-2;filter:blur(5px) saturate(.75);opacity:.6;pointer-events:none}
@@ -4584,89 +4589,41 @@ body.onmain .chatbtn,body.onmain .mute{display:none}
 .topnav h2{font-family:'Jua';color:#fff7e0;-webkit-text-stroke:1.6px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);letter-spacing:1px;transform:rotate(-1deg)}
 #modal-box h3{font-family:'Jua';color:#fff7e0;-webkit-text-stroke:1.3px var(--ink);paint-order:stroke fill;text-shadow:2px 2px 0 var(--ink);letter-spacing:1px}
 #dk-sbg,#dk-sinfo,#dk-skeys{display:none}
-/* ---------- 메인 외 화면: 메인 메뉴와 같은 화면 틀 (모든 화면 크기) ---------- */
-body:not(.inbattle):not(.onmain) #dk-sbg{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-body.dkshell #dk-sinfo{display:flex;position:fixed;top:16px;right:28px;z-index:30;transform:rotate(.6deg)}
-body.dkshell #dk-skeys{display:flex;position:fixed;right:30px;bottom:14px;z-index:30}
-body.dkshell .mute{display:none}
-body.dkshell #res-box,body.dkshell #scr-match>.card{margin-top:96px!important}
-body:not(.inbattle):not(.onmain) #app{position:relative;z-index:1;max-width:1260px;padding:22px clamp(32px,4vw,72px) 70px}
-body.dkshell .topnav{margin:4px 0 18px;padding-right:min(520px,40vw);min-height:64px}
-body.dkshell .topnav .coin,body.dkshell .topnav .spacer{display:none}
-body.dkshell .topnav h2{font-size:clamp(40px,3.8vw,58px);-webkit-text-stroke:2.6px var(--ink);text-shadow:5px 5px 0 var(--ink);transform:rotate(-2deg);letter-spacing:2px}
-body.dkshell .topnav [data-back]{background:none;border:0;box-shadow:none;font-family:'Jua';font-size:20px;color:var(--ink2);padding:4px 8px;min-height:0;order:2;align-self:flex-end;margin-bottom:6px}
-body.dkshell .topnav [data-back]:hover{color:var(--ink);transform:translateX(-4px)}
-body.dkshell .topnav h2{order:1}
-/* 탭이 있는 화면: 왼쪽 ◇ 목록 + 오른쪽 내용 */
-#scr-gacha.on,#scr-enhance.on{display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:40px;align-items:start}
-#scr-gacha>.topnav,#scr-enhance>.topnav{grid-column:1/-1}
-#scr-gacha>.tabs,#scr-enhance>.tabs{grid-column:1;grid-row:2/span 20}
-#scr-gacha>*:not(.topnav):not(.tabs),#scr-enhance>*:not(.topnav):not(.tabs){grid-column:2}
-.screen .tabs{flex-direction:column;gap:clamp(4px,1vh,12px);margin:10px 0 0 16px;padding-left:34px;align-items:flex-start}
-.screen .tabs::before{content:'';position:absolute;left:9px;top:-6px;bottom:-6px;width:2px;background:var(--ink);opacity:.55;border-radius:2px}
-.screen .tab{position:relative;border:0;background:none;border-radius:0;font-size:clamp(22px,3vh,30px);color:var(--ink2);padding:4px 10px;min-height:0;text-align:left;letter-spacing:1px;transition:transform .16s,color .16s}
-.screen .tab::before{content:'';position:absolute;left:-31px;top:50%;width:11px;height:11px;margin-top:-7px;border:2px solid var(--ink);background:var(--paper2);transform:rotate(45deg);transition:all .16s}
-.screen .tab.on,.screen .tab:hover{color:#fff7e0;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);transform:translateX(12px) rotate(-1.2deg);background:none}
-.screen .tab.on::before{background:var(--red,#e0533d);width:15px;height:15px;margin-top:-9px;left:-33px;box-shadow:2px 2px 0 var(--ink)}
-.machines{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
-body.dkshell .card{transform:rotate(-.3deg)}
-body.dkshell .card.lined{transform:rotate(.4deg)}
-#modal-box h3{font-size:30px}
-.chatpanel{box-shadow:6px 7px 0 var(--ink)}
+/* ---------- PC(900px 이상): 메인 메뉴와 같은 화면 틀 ---------- */
+@media (min-width:900px){
+  body:not(.inbattle):not(.onmain) #dk-sbg{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  body.dkshell #dk-sinfo{display:flex;position:fixed;top:16px;right:28px;z-index:30;transform:rotate(.6deg)}
+  body.dkshell #dk-skeys{display:flex;position:fixed;right:30px;bottom:14px;z-index:30}
+  body.dkshell .mute{display:none}
+  body.dkshell #res-box,body.dkshell #scr-match>.card{margin-top:96px!important}
+  body:not(.inbattle):not(.onmain) #app{position:relative;z-index:1;max-width:1260px;padding:22px clamp(32px,4vw,72px) 70px}
+  body.dkshell .topnav{margin:4px 0 18px;padding-right:min(520px,40vw);min-height:64px}
+  body.dkshell .topnav .coin,body.dkshell .topnav .spacer{display:none}
+  body.dkshell .topnav h2{font-size:clamp(40px,3.8vw,58px);-webkit-text-stroke:2.6px var(--ink);text-shadow:5px 5px 0 var(--ink);transform:rotate(-2deg);letter-spacing:2px}
+  body.dkshell .topnav [data-back]{background:none;border:0;box-shadow:none;font-family:'Jua';font-size:20px;color:var(--ink2);padding:4px 8px;min-height:0;order:2;align-self:flex-end;margin-bottom:6px}
+  body.dkshell .topnav [data-back]:hover{color:var(--ink);transform:translateX(-4px)}
+  body.dkshell .topnav h2{order:1}
+  /* 탭이 있는 화면: 왼쪽 ◇ 목록 + 오른쪽 내용 */
+  #scr-gacha.on,#scr-enhance.on{display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:40px;align-items:start}
+  #scr-gacha>.topnav,#scr-enhance>.topnav{grid-column:1/-1}
+  #scr-gacha>.tabs,#scr-enhance>.tabs{grid-column:1;grid-row:2/span 20}
+  #scr-gacha>*:not(.topnav):not(.tabs),#scr-enhance>*:not(.topnav):not(.tabs){grid-column:2}
+  .screen .tabs{flex-direction:column;gap:clamp(4px,1vh,12px);margin:10px 0 0 16px;padding-left:34px;align-items:flex-start}
+  .screen .tabs::before{content:'';position:absolute;left:9px;top:-6px;bottom:-6px;width:2px;background:var(--ink);opacity:.55;border-radius:2px}
+  .screen .tab{position:relative;border:0;background:none;border-radius:0;font-size:clamp(22px,3vh,30px);color:var(--ink2);padding:4px 10px;min-height:0;text-align:left;letter-spacing:1px;transition:transform .16s,color .16s}
+  .screen .tab::before{content:'';position:absolute;left:-31px;top:50%;width:11px;height:11px;margin-top:-7px;border:2px solid var(--ink);background:var(--paper2);transform:rotate(45deg);transition:all .16s}
+  .screen .tab.on,.screen .tab:hover{color:#fff7e0;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);transform:translateX(12px) rotate(-1.2deg);background:none}
+  .screen .tab.on::before{background:var(--red,#e0533d);width:15px;height:15px;margin-top:-9px;left:-33px;box-shadow:2px 2px 0 var(--ink)}
+  .machines{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+  body.dkshell .card{transform:rotate(-.3deg)}
+  body.dkshell .card.lined{transform:rotate(.4deg)}
+  #modal-box h3{font-size:30px}
+  .chatpanel{box-shadow:6px 7px 0 var(--ink)}
+}
 
 /* 키 안내는 마우스 없는 기기(터치)에서는 숨김 */
 @media (hover:none),(pointer:coarse){
   .dk-keys,body.dkshell #dk-skeys{display:none!important}
-}
-/* ---------- 좁은 화면(899px 이하): 같은 구조를 세로로 쌓기 ---------- */
-@media (max-width:899px){
-  /* 메인 */
-  .m-desk{display:flex;flex-direction:column;gap:8px;padding:10px 14px calc(16px + env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-  .m-desk>.dk-bg,.m-desk>.dk-dim{position:fixed}
-  .m-desk>.dk-dim{background:linear-gradient(180deg,rgba(214,186,140,.88) 0,rgba(214,186,140,.8) 55%,rgba(214,186,140,.6) 100%)}
-  .m-desk>.dk-top{order:0;align-self:flex-end;max-width:100%;transform:rotate(.4deg);padding:3px 4px 3px 12px;gap:6px 8px}
-  .dk-top .nm{font-size:18px}
-  .dk-top .rec{font-size:15px}
-  .dk-mute{width:44px;height:44px}
-  .dk-logo{order:1;align-self:center}
-  .dk-logo .logo{font-size:clamp(40px,12vw,60px)}
-  .dk-logo .logo[aria-label]{width:min(300px,72vw)!important}
-  .dk-left{order:2;overflow:hidden;padding:2px 0}
-  .dk-menu{margin:2px 0 0 6px;padding-left:32px;gap:0}
-  .dk-item{min-height:46px;align-items:center;gap:10px;padding:2px 10px;font-size:clamp(22px,6.6vw,28px);width:calc(100% - 16px);flex-wrap:nowrap}
-  .dk-item small{opacity:.6;font-size:15px;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .dk-item .dot{right:8px;top:50%;margin-top:-6px}
-  .dk-sep{width:120px;margin:6px 0 4px 10px}
-  .dk-right{order:3;align-items:stretch;gap:6px}
-  .dk-news{width:auto;transform:rotate(.4deg);padding:10px 12px 8px;margin:4px 2px 0}
-  .dk-news h3{font-size:15px}
-  .dk-slides{height:200px}
-  .dk-slide{grid-template-columns:minmax(0,1fr) 36%;gap:8px;transform:translateX(20px)}
-  .dk-slide.on{transform:none}
-  .dk-slide .ttl{font-size:20px;margin:6px 0 4px}
-  .dk-slide p{font-size:15px;line-height:1.3;margin:0 0 8px}
-  .dk-slide .pics{flex-wrap:nowrap}
-  .dk-slide .pics svg{max-height:110px}
-  .dk-slide .btn.small{min-height:44px;font-size:15px;padding:4px 10px}
-  .dk-nav{margin-top:4px}
-  .dk-arrow{width:44px;height:44px}
-  .dk-dots i{width:16px;height:16px}
-  .dk-hide{align-self:flex-end;min-height:44px;font-size:16px}
-  .dk-bottom{order:4;flex-direction:column;align-items:stretch}
-  .dk-pill{min-height:46px;justify-content:center;font-size:16px;flex-wrap:wrap}
-  /* 메인 외 화면 */
-  body:not(.inbattle):not(.onmain) #app{padding:10px 12px calc(76px + env(safe-area-inset-bottom))}
-  body.dkshell #app{padding-top:64px}
-  body.dkshell #dk-sinfo{position:absolute;top:8px;right:10px;left:auto;max-width:calc(100% - 20px);transform:rotate(.4deg);padding:3px 4px 3px 12px;gap:6px 8px}
-  body.dkshell #dk-skeys{display:none}
-  body.dkshell #res-box,body.dkshell #scr-match>.card{margin-top:8px!important}
-  body.dkshell .topnav{padding-right:0;min-height:52px;margin:2px 0 10px;flex-wrap:wrap;gap:4px 10px}
-  body.dkshell .topnav h2{font-size:clamp(30px,9vw,42px);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink);flex:1 1 auto;min-width:0}
-  body.dkshell .topnav [data-back]{min-height:44px;font-size:18px;margin-bottom:0;align-self:center}
-  #scr-gacha.on,#scr-enhance.on{display:block}
-  .screen .tabs{margin:4px 0 10px 6px;padding-left:32px;gap:0}
-  .screen .tab{min-height:46px;font-size:clamp(21px,6.2vw,26px);padding:2px 10px}
-  #modal-box h3{font-size:26px}
 }
 .tr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:640px){.tr-grid{grid-template-columns:1fr}}
@@ -4719,6 +4676,34 @@ body.dkshell .card.lined{transform:rotate(.4deg)}
 
 <!-- 메인 -->
 <section class="screen" id="scr-main">
+ <div class="m-mob">
+  <div class="row">
+    <div class="logo">포켓<span>페이퍼</span></div>
+    <div class="spacer"></div>
+    <button class="btn small ghost" id="m-acct" style="display:none;margin-right:6px">⚙ 계정</button>
+    <button class="btn small ghost" id="m-logout">로그아웃</button>
+  </div>
+  <div class="statbar">
+    <span class="jua" id="m-name" style="font-size:22px"></span>
+    <span class="coin"><i></i><span id="m-coins">0</span></span>
+    <span id="m-tier"></span>
+    <span class="small muted" id="m-record"></span>
+  </div>
+  <div class="card tape tl tilt-r" style="padding-bottom:10px">
+    <div class="row"><b class="jua">출전 팀</b><span class="small muted">(최대 3마리)</span></div>
+    <div class="teamstrip" id="m-team" style="margin-top:6px"></div>
+  </div>
+  <div class="menu">
+    <button class="btn red" data-go="normal">일반전<small>매칭 · 이기면 코인</small></button>
+    <button class="btn blue" data-go="ranked">경쟁전<small>점수로 티어 올리기</small></button>
+    <button class="btn yellow" data-go="gacha">뽑기<small>아이템 · 볼 · 포켓몬 얻기</small></button>
+    <button class="btn" data-go="bag">가방<small>아이템 사용</small></button>
+    <button class="btn purple" data-go="mons">내 포켓몬<small>팀 편성 · 상세</small></button>
+    <button class="btn" data-go="enhance" style="background:#f3cfa8">강화 · 진화<small>더 강하게!</small></button>
+    <button class="btn" data-go="trade" style="background:#cfe6c8">거래<small>포켓몬 · 코인 바꾸기</small></button>
+    <button class="btn" data-go="quest" style="background:#ffe9a8" id="m-quest">퀘스트<small>오늘의 할 일</small><span class="dot" id="q-dot"></span></button>
+  </div>
+ </div>
  <div class="m-desk" id="m-desk">
   <div class="dk-bg" id="dk-bg"></div><div class="dk-dim"></div>
   <div class="dk-logo"><div class="logo">포켓<span>페이퍼</span></div></div>
@@ -5144,6 +5129,8 @@ function guestToAccount() {
     account.guest = false; save = null; auMsg('로그인하거나 회원가입하면 게스트 기록을 옮길 수 있어요'); show('auth');
   });
 }
+$('m-acct').onclick = () => openAccount();
+$('m-logout').onclick = () => logout();
 async function logout() {
   if (account.user) { if (cloudT) await cloudSave(); try { await sb.auth.signOut(); } catch (e) {} }
   account.user = null; account.profileNick = null; account.guest = false; save = null; auMsg(''); show('auth');
@@ -5202,6 +5189,13 @@ function goMain() {
       ${refunds.map(x => `<div class="row" style="align-items:center;gap:8px;margin:4px 0"><div style="width:44px">${PP.art(x.m.species, { size: 44 })}</div><div class="jua">${esc(sp(x.m.species).name)} +${x.from} → +${x.to} · 강화 한도 조정으로 ${x.coins}코인 환불${x.shards ? ` · ${esc(itemName(x.shardItem))} ${x.shards}개` : ''}</div></div>`).join('')}
       <div class="center"><button class="btn green" id="rf-ok">확인</button></div>`).querySelector('#rf-ok').onclick = closeModal, 300);
   }
+  $('m-name').innerHTML = esc(save.name) + (isOwner() ? ownerBadge(save.name) : '') + (account.user ? '' : ' <span class="chip">게스트</span>');
+  $('m-name').style.cursor = 'pointer'; $('m-name').onclick = openAccount; $('m-acct').style.display = '';
+  $('m-coins').textContent = save.coins;
+  $('m-tier').innerHTML = tierBadge(save.rankPts);
+  $('m-record').textContent = `${save.wins}승 ${save.losses}패`;
+  $('m-logout').textContent = account.user ? '로그아웃' : '처음 화면';
+  $('m-team').innerHTML = teamMons().map(m => `<div class="mini">${PP.art(m.species, { size: 72 })}<div class="jua">${monName(m)}</div><div>Lv${m.level}</div></div>`).join('') || '<span class="muted">팀이 비어 있어요</span>';
   qDot();
   renderDesk();
   show('main');
@@ -5213,6 +5207,7 @@ function goTo(g) {   // 메인 메뉴 항목 열기 (◇ 메뉴 · 소식 카드
   else if (g === 'normal' || g === 'ranked') startMatch(g);
   else if (g === 'trade') openTrade();
 }
+document.querySelectorAll('#scr-main .m-mob [data-go]').forEach(b => b.onclick = () => goTo(b.dataset.go));
 
 // ---------- gacha ----------
 const MON_GACHA_PRICE = 60;
@@ -5610,7 +5605,7 @@ function qAdd(stat, n = 1) {
   persist(); qDot();
 }
 const qDone = q => { const d = QUESTS.find(x => x.id === q.id); return !!d && (save.quest.cnt[d.stat] || 0) >= d.goal; };
-function qDot() { if (!save) return; ensureQuests(); const on = save.quest.list.some(q => !q.claimed && qDone(q)); $('dk-qdot').classList.toggle('on', on); }
+function qDot() { if (!save) return; ensureQuests(); const on = save.quest.list.some(q => !q.claimed && qDone(q)); $('q-dot').classList.toggle('on', on); $('dk-qdot').classList.toggle('on', on); }
 function openQuests(stampIdx) {
   ensureQuests();
   const ms = 86400e3 - ((Date.now() + 9 * 3600e3) % 86400e3);
@@ -6473,6 +6468,7 @@ if (typeof PP.uiArt === 'function') {
 
 // ---------- 메인 메뉴 (PC·모바일 같은 레이아웃) ----------
 const canHover = () => window.matchMedia('(hover:hover)').matches;
+const isDesk = () => window.matchMedia('(min-width:900px)').matches;
 const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n1';
 const NEWS = [
   { tag: '새 포켓몬', ttl: '레쿠쟈 · 가이오가 · 그란돈 등장!', txt: '하늘·바다·대지의 전설 포켓몬이 덤불에 숨었어요. 가이오가·그란돈은 400코인으로 원시회귀!', pics: ['rayquaza', 'kyogre', 'groudon'], go: 'mon', btn: '포켓몬 얻으러 가기' },
@@ -6564,7 +6560,7 @@ $('dk-next').onclick = () => { snd('page'); newsShow(newsIdx + 1); };
 $('dk-news').addEventListener('mouseenter', () => newsHover = true);
 $('dk-news').addEventListener('mouseleave', () => newsHover = false);
 $('dk-hide').onchange = () => { try { localStorage.setItem(NEWS_KEY, $('dk-hide').checked ? NEWS_VER : ''); } catch (e) {} snd('tick'); $('dk-news').style.display = $('dk-hide').checked ? 'none' : ''; };
-newsT = setInterval(() => { if (current === 'main' && !newsHover && !document.hidden && !$('modal').classList.contains('on')) newsShow(newsIdx + 1); }, 6000);
+newsT = setInterval(() => { if (current === 'main' && isDesk() && !newsHover && !document.hidden && !$('modal').classList.contains('on')) newsShow(newsIdx + 1); }, 6000);
 // 키보드: ↑/↓ 이동, Enter 열기, Esc 뒤로
 const ESC_BACK = ['gacha', 'bag', 'mons', 'enhance', 'quest'];
 document.addEventListener('keydown', e => {
@@ -6578,7 +6574,7 @@ document.addEventListener('keydown', e => {
     if (ESC_BACK.includes(current) && save) { e.preventDefault(); snd('click'); goMain(); }
     return;
   }
-  if (typing || current !== 'main' || $('modal').classList.contains('on') || CHAT.open) return;
+  if (typing || current !== 'main' || !isDesk() || $('modal').classList.contains('on') || CHAT.open) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); dkSelect(dkSel + (e.key === 'ArrowDown' ? 1 : -1)); dkItems()[dkSel].focus({ preventScroll: false }); }
   else if (e.key === 'Enter' && !(tg && tg.closest && tg.closest('button,a,label') && !tg.classList.contains('dk-item'))) { e.preventDefault(); dkOpen(dkItems()[dkSel].dataset.dk); }
   else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (!newsHidden()) { snd('page'); newsShow(newsIdx + (e.key === 'ArrowRight' ? 1 : -1)); } }
@@ -6604,7 +6600,7 @@ function shellUpdate(id) {
 })();
 document.querySelectorAll('.screen .tab').forEach(t => t.addEventListener('mouseenter', () => { if (canHover() && !t.classList.contains('on')) snd('tick'); }));
 document.addEventListener('keydown', e => {   // 탭 화면: ↑/↓ 로 왼쪽 메뉴 이동
-  if (!TAB_SCREENS[current] || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  if (!isDesk() || !TAB_SCREENS[current] || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
   const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT')) return;
   if ($('modal').classList.contains('on') || $('gfx').classList.contains('on') || CHAT.open) return;
   const tabs = [...document.querySelectorAll(TAB_SCREENS[current])].filter(t => t.offsetParent !== null);
