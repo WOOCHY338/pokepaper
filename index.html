@@ -319,7 +319,7 @@ SP.mewtwo_mega_x = S('mewtwo_mega_x','메가뮤츠X',['psychic','fighting'],[106
 SP.mewtwo_mega_y = S('mewtwo_mega_y','메가뮤츠Y',['psychic'],[106,150,70,194,120,140], [],
   { evolvedOnly:true, baseSpecies:'mewtwo', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:351, color:'#c9c2d8', color2:'#9a6ad8', dex:150, desc:'메가진화한 뮤츠. 작아진 몸에 강력한 초능력이 담겨 있다. 야생 뮤츠가 가끔 이 모습으로 나타난다.' });
 SP.zygarde = S('zygarde','지가르데',['dragon','ground'],[216,100,121,91,95,85], [],
-  { evolvedOnly:true, legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:300, color:'#1d1f1c', color2:'#4fe06a', dex:718, desc:'모든 셀과 코어가 모인 퍼펙트폼 지가르데. 생태계를 지키는 질서 포켓몬. 지가르데 알을 지가르데 알 망치로 깨야 만날 수 있다.' });
+  { evolvedOnly:true, legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:300, color:'#1d1f1c', color2:'#4fe06a', dex:718, desc:'모든 셀과 코어가 모인 퍼펙트폼 지가르데. 생태계를 지키는 질서 포켓몬. 지가르데 알을 깨면 만날 수 있다.' });
 SP.groudon_primal = S('groudon_primal','원시그란돈',['ground','fire'],[100,180,160,150,90,90], cloneLs('groudon'),
   { evolvedOnly:true, baseSpecies:'groudon', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#b8302a', color2:'#f5b83a', dex:383, desc:'자연의 에너지로 원시회귀한 그란돈. 땅·불꽃 기술 위력 1.2배.', innateBoost:{ types:['ground','fire'], mult:1.2 } });
 
@@ -398,8 +398,8 @@ PP.ITEMS = {
   blackbelt:    I('blackbelt','검은띠','hold','지니게 하면 격투타입 기술의 위력이 1.2배.',{ boostTypes:['fighting'], mult:1.2, color:'#2e2e3a' }),
   enhance_ticket: I('enhance_ticket','확정강화권','enhance','다음 강화가 100% 성공한다. 코인과 기력의조각 없이 이것만으로 강화할 수 있다.',{ color:'#e8b04a' }),
   legend_ticket: I('legend_ticket','전설 확정권','legend','포켓몬 얻기에서 코인 대신 쓰면 덤불 3개에 모두 전설의 포켓몬이 숨는다. 배틀해서 볼로 잡아야 한다!',{ color:'#c9a2f0' }),
-  zygarde_egg:    I('zygarde_egg','지가르데 알','egg','지가르데가 잠든 신비한 알. 지가르데 알 망치가 있어야 깰 수 있다.',{ color:'#2a2d28' }),
-  zygarde_hammer: I('zygarde_hammer','지가르데 알 망치','key','지가르데 알을 깨는 망치. 스페셜 퀘스트(경쟁전 플래티넘 달성)에서만 얻을 수 있다.',{ color:'#4fe06a' }),
+  zygarde_egg:    I('zygarde_egg','지가르데 알','egg','지가르데가 잠든 신비한 알. 가방에서 깨면 지가르데를 만날 수 있다.',{ color:'#2a2d28' }),
+  zygarde_hammer: I('zygarde_hammer','지가르데 알 망치','key','예전에 쓰던 망치. 이제 알은 망치 없이 깰 수 있다.',{ color:'#4fe06a' }),
   zygarde_cell:   I('zygarde_cell','지가르데 셀','junk','꿈틀거리는 작은 초록 세포. 모아도 아무 일도 일어나지 않는다… 아마도.',{ color:'#7fe08a' }),
   zg_ticket10:    I('zg_ticket10','지가르데 뽑기 10연 무료권','event','이벤트 뽑기에서 지가르데 빙고 뽑기 10연을 무료로 한 번 할 수 있다.',{ color:'#9be8a6' }),
   lifeorb:      I('lifeorb','생명의구슬','hold','공격 기술의 위력이 1.3배가 되지만, 공격할 때마다 HP가 최대 HP의 1/10 줄어든다.',{ finalMult:1.3, color:'#b0306a' })
@@ -5910,11 +5910,11 @@ function renderZgBingo(box) {
   div.className = 'card machine tape zg-card'; div.style.marginTop = '0';
   div.innerHTML = `<h3>🎉 지가르데 빙고 뽑기</h3>
     <p class="small">한 번 뽑을 때마다 <b>아이템 1개</b>와 <b>빙고 숫자 1개</b>(1~25)를 얻어요. 이미 나온 숫자가 또 나올 수도 있어요!
-    가로·세로·대각선 줄을 채울 때마다 줄 보상, <b>12줄 전부(전체 빙고)</b>를 채우면 <b>지가르데 알</b>! 알은 <b>지가르데 알 망치</b>가 있어야 깰 수 있어요 (스페셜 퀘스트).</p>
+    가로·세로·대각선 줄을 채울 때마다 줄 보상, <b>12줄 전부(전체 빙고)</b>를 채우면 <b>지가르데 알</b>! 알은 가방에서 바로 깰 수 있어요. 경쟁전 플래티넘을 달성하면 무료 50뽑!</p>
     <div class="zg-top">
       <div>${zgBoardHtml(z, [], zgLineCells(z))}<div class="jua center" style="margin-top:6px;font-size:20px">빙고 ${lines} / 12줄 · ${z.round}번째 판</div></div>
       <div style="width:120px;text-align:center"><div style="width:110px;margin:0 auto">${PP.art('zygarde', { size: 110 })}</div>
-        <div style="width:64px;margin:4px auto">${PP.itemArt('zygarde_egg', 64)}</div><div class="small">지가르데 알 ${(save.bag.zygarde_egg | 0)}개 · 망치 ${(save.bag.zygarde_hammer | 0)}개</div></div>
+        <div style="width:64px;margin:4px auto">${PP.itemArt('zygarde_egg', 64)}</div><div class="small">지가르데 알 ${(save.bag.zygarde_egg | 0)}개</div></div>
     </div>
     <div class="row" style="justify-content:center;margin-top:12px;flex-wrap:wrap">
       <button class="btn green" data-n="1">1회 · ${G.price}코인</button>
@@ -5980,9 +5980,8 @@ function doZgGacha(n, free) {
 }
 async function openZgEgg() {
   if (!((save.bag.zygarde_egg | 0) > 0)) return toast('지가르데 알이 없어요');
-  if (!((save.bag.zygarde_hammer | 0) > 0)) return toast('지가르데 알 망치가 있어야 알을 깰 수 있어요! (스페셜 퀘스트: 경쟁전 플래티넘 달성)');
-  if (!(await confirmBox('지가르데 알 망치로 지가르데 알을 깰까요? 망치와 알이 하나씩 사라져요.', '깨기!'))) return;
-  bagAdd('zygarde_egg', -1); bagAdd('zygarde_hammer', -1);
+  if (!(await confirmBox('지가르데 알을 깰까요?', '깨기!'))) return;
+  bagAdd('zygarde_egg', -1);
   const m = baseMon('zygarde', 50); addMon(m); persist(); cloudSave && cloudSave();
   const box = modal(`<div class="center"><div id="zg-egg" style="width:150px;margin:10px auto;animation:shake .5s 3">${PP.itemArt('zygarde_egg', 150)}</div><div class="jua" id="zg-t" style="font-size:22px">쾅! 쾅! 쾅!</div></div>`, { lock: true });
   snd('gacha_roll');
@@ -6278,17 +6277,17 @@ function openQuests(stampIdx) {
   const ms = 86400e3 - ((Date.now() + 9 * 3600e3) % 86400e3);
   $('q-reset').textContent = `매일 밤 12시(한국 시간)에 새 퀘스트! 남은 시간 ${Math.floor(ms / 3600e3)}시간 ${Math.floor(ms % 3600e3 / 60e3)}분`;
   const box = $('q-list'); box.innerHTML = '';
-  {   // 스페셜 퀘스트 (한 번만): 경쟁전 플래티넘 달성 → 지가르데 알 망치
+  {   // 스페셜 퀘스트 (한 번만): 경쟁전 플래티넘 달성 → 지가르데 뽑기 무료 10연권 5장 (= 50뽑)
     if (tierOf(save.rankPts) >= 3) save.reachedPlat = true;
     const done = !!save.reachedPlat, got = !!save.spqPlat, pct = done ? 100 : Math.min(100, (save.rankPts | 0) / 300 * 100);
     const w = document.createElement('div'); w.className = 'spq'; w.style.gridColumn = '1/-1';
-    w.innerHTML = `<div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><div style="width:64px">${PP.itemArt('zygarde_hammer', 64)}</div>
+    w.innerHTML = `<div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><div style="width:64px">${PP.itemArt('zg_ticket10', 64)}</div>
       <div style="flex:1;min-width:180px"><div class="jua" style="font-size:20px">⭐ 스페셜 퀘스트 · 경쟁전 플래티넘 달성</div>
-      <div class="small">보상: 지가르데 알 망치 (지가르데 알을 깰 수 있는 유일한 방법!) · 한 번만 받을 수 있어요</div>
+      <div class="small">보상: 지가르데 빙고 뽑기 무료 50뽑 (10연 무료권 5장) · 한 번만 받을 수 있어요</div>
       <div class="qbar" style="margin-top:6px"><i style="width:${pct}%"></i></div><div class="small">${done ? '플래티넘 달성!' : `지금 ${save.rankPts | 0}점 / 300점`}</div></div>
-      <div>${got ? '<span class="jua">받았어요</span>' : `<button class="btn ${done ? 'green' : ''}" ${done ? '' : 'disabled'}>${done ? '망치 받기!' : '진행 중…'}</button>`}</div></div>`;
+      <div>${got ? '<span class="jua">받았어요</span>' : `<button class="btn ${done ? 'green' : ''}" ${done ? '' : 'disabled'}>${done ? '50뽑 받기!' : '진행 중…'}</button>`}</div></div>`;
     const b = w.querySelector('button');
-    if (b && done) b.onclick = () => { if (save.spqPlat) return; save.spqPlat = true; bagAdd('zygarde_hammer', 1); persist(); qDot(); snd('stamp'); toast('스페셜 퀘스트 완료! 지가르데 알 망치를 얻었어요'); openQuests(); };
+    if (b && done) b.onclick = () => { if (save.spqPlat) return; save.spqPlat = true; bagAdd('zg_ticket10', 5); persist(); cloudSave(); qDot(); snd('stamp'); toast('스페셜 퀘스트 완료! 지가르데 뽑기 무료 10연권 5장(50뽑)을 얻었어요'); openQuests(); };
     box.appendChild(w);
   }
   save.quest.list.forEach((q, i) => {
@@ -7159,7 +7158,7 @@ const isDesk = () => window.matchMedia('(min-width:900px)').matches;
 const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n3';
 const NEWS = [
   { tag: '새 포켓몬', ttl: '메가뮤츠 X · Y 출현!', txt: '야생에서 뮤츠가 나타나면 30% 확률로 메가진화한 모습! X일지 Y일지는 무작위. 볼로 잡으면 메가 모습 그대로 내 포켓몬이 돼요.', pics: ['mewtwo_mega_x', 'mewtwo_mega_y'], go: 'mon', btn: '포켓몬 얻으러 가기' },
-  { tag: '이벤트', ttl: '지가르데 빙고 뽑기 오픈!', txt: '1회 10코인 · 10연 100코인! 뽑을 때마다 빙고 숫자를 모아 줄 보상을 받고, 전체 빙고면 지가르데 알! 알은 스페셜 퀘스트(플래티넘) 보상 망치로 깨요. 일반전 하루 한 판이면 무료 10연권!', items: ['zygarde_egg', 'zygarde_hammer', 'zg_ticket10'], go: 'zygarde', btn: '빙고 뽑으러 가기' },
+  { tag: '이벤트', ttl: '지가르데 빙고 뽑기 오픈!', txt: '1회 10코인 · 10연 100코인! 뽑을 때마다 빙고 숫자를 모아 줄 보상을 받고, 전체 빙고면 지가르데 알! 알은 가방에서 바로 깨요. 경쟁전 플래티넘 달성하면 무료 50뽑, 일반전 하루 한 판이면 무료 10연권!', items: ['zygarde_egg', 'zg_ticket10'], go: 'zygarde', btn: '빙고 뽑으러 가기' },
   { tag: '새 포켓몬', ttl: '레쿠쟈 · 가이오가 · 그란돈 등장!', txt: '하늘·바다·대지의 전설 포켓몬이 덤불에 숨었어요. 가이오가·그란돈은 400코인으로 원시회귀!', pics: ['rayquaza', 'kyogre', 'groudon'], go: 'mon', btn: '포켓몬 얻으러 가기' },
   { tag: '새 포켓몬', ttl: '파이리 등장 + 리자몽 진화', txt: '이제 파이리를 첫 파트너로 고를 수 있어요. 코인을 모아 리자드(50) → 리자몽(150)으로 진화!', pics: ['charmander', 'charmeleon', 'charizard'], go: 'evo', btn: '진화하러 가기' },
   { tag: '뽑기', ttl: '볼 뽑기 & 전설 확정권 출시', txt: '볼 뽑기 30코인 — 마스터볼 1%! 스페셜 뽑기에서 전설 확정권(1%)을 얻으면 덤불 3개가 모두 전설!', items: ['pokeball', 'masterball', 'legend_ticket'], go: 'ball', btn: '뽑으러 가기' },

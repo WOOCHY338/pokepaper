@@ -307,7 +307,7 @@ SP.mewtwo_mega_x = S('mewtwo_mega_x','메가뮤츠X',['psychic','fighting'],[106
 SP.mewtwo_mega_y = S('mewtwo_mega_y','메가뮤츠Y',['psychic'],[106,150,70,194,120,140], [],
   { evolvedOnly:true, baseSpecies:'mewtwo', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:351, color:'#c9c2d8', color2:'#9a6ad8', dex:150, desc:'메가진화한 뮤츠. 작아진 몸에 강력한 초능력이 담겨 있다. 야생 뮤츠가 가끔 이 모습으로 나타난다.' });
 SP.zygarde = S('zygarde','지가르데',['dragon','ground'],[216,100,121,91,95,85], [],
-  { evolvedOnly:true, legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:300, color:'#1d1f1c', color2:'#4fe06a', dex:718, desc:'모든 셀과 코어가 모인 퍼펙트폼 지가르데. 생태계를 지키는 질서 포켓몬. 지가르데 알을 지가르데 알 망치로 깨야 만날 수 있다.' });
+  { evolvedOnly:true, legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:300, color:'#1d1f1c', color2:'#4fe06a', dex:718, desc:'모든 셀과 코어가 모인 퍼펙트폼 지가르데. 생태계를 지키는 질서 포켓몬. 지가르데 알을 깨면 만날 수 있다.' });
 SP.groudon_primal = S('groudon_primal','원시그란돈',['ground','fire'],[100,180,160,150,90,90], cloneLs('groudon'),
   { evolvedOnly:true, baseSpecies:'groudon', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#b8302a', color2:'#f5b83a', dex:383, desc:'자연의 에너지로 원시회귀한 그란돈. 땅·불꽃 기술 위력 1.2배.', innateBoost:{ types:['ground','fire'], mult:1.2 } });
 
@@ -386,8 +386,8 @@ PP.ITEMS = {
   blackbelt:    I('blackbelt','검은띠','hold','지니게 하면 격투타입 기술의 위력이 1.2배.',{ boostTypes:['fighting'], mult:1.2, color:'#2e2e3a' }),
   enhance_ticket: I('enhance_ticket','확정강화권','enhance','다음 강화가 100% 성공한다. 코인과 기력의조각 없이 이것만으로 강화할 수 있다.',{ color:'#e8b04a' }),
   legend_ticket: I('legend_ticket','전설 확정권','legend','포켓몬 얻기에서 코인 대신 쓰면 덤불 3개에 모두 전설의 포켓몬이 숨는다. 배틀해서 볼로 잡아야 한다!',{ color:'#c9a2f0' }),
-  zygarde_egg:    I('zygarde_egg','지가르데 알','egg','지가르데가 잠든 신비한 알. 지가르데 알 망치가 있어야 깰 수 있다.',{ color:'#2a2d28' }),
-  zygarde_hammer: I('zygarde_hammer','지가르데 알 망치','key','지가르데 알을 깨는 망치. 스페셜 퀘스트(경쟁전 플래티넘 달성)에서만 얻을 수 있다.',{ color:'#4fe06a' }),
+  zygarde_egg:    I('zygarde_egg','지가르데 알','egg','지가르데가 잠든 신비한 알. 가방에서 깨면 지가르데를 만날 수 있다.',{ color:'#2a2d28' }),
+  zygarde_hammer: I('zygarde_hammer','지가르데 알 망치','key','예전에 쓰던 망치. 이제 알은 망치 없이 깰 수 있다.',{ color:'#4fe06a' }),
   zygarde_cell:   I('zygarde_cell','지가르데 셀','junk','꿈틀거리는 작은 초록 세포. 모아도 아무 일도 일어나지 않는다… 아마도.',{ color:'#7fe08a' }),
   zg_ticket10:    I('zg_ticket10','지가르데 뽑기 10연 무료권','event','이벤트 뽑기에서 지가르데 빙고 뽑기 10연을 무료로 한 번 할 수 있다.',{ color:'#9be8a6' }),
   lifeorb:      I('lifeorb','생명의구슬','hold','공격 기술의 위력이 1.3배가 되지만, 공격할 때마다 HP가 최대 HP의 1/10 줄어든다.',{ finalMult:1.3, color:'#b0306a' })
