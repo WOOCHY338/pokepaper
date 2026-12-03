@@ -850,6 +850,7 @@ function loadLocal() { try { const raw = localStorage.getItem(SAVE_KEY); return 
 let cloudT = null;
 function persist() {
   if (!save) return;
+  save.savedAt = Date.now();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
   if (account.user && sb) { clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 1000); }
   document.querySelectorAll('.coins').forEach(c => c.textContent = save.coins);
@@ -990,6 +991,8 @@ async function onLoggedIn(user, nickHint) {
     return showLoadError(user, nickHint, e);   // 실패를 "기록 없음"으로 보지 않음
   }
   if (!cloud && local && local.owner === user.id) cloud = local;   // 업로드 전에 끊긴 이 기기 캐시
+  // 서버 저장(1초 뒤)이 끝나기 전에 새로고침하면 서버의 옛 기록으로 되돌아가던 문제 (무료 10연권 무한 사용 등) → 이 기기 기록이 더 최신이면 그걸 씀
+  else if (cloud && local && local.owner === user.id && (local.savedAt || 0) > (cloud.savedAt || 0)) cloud = local;
   auMsg('');
   let s = cloud;
   if (guest && guest.mons.length) s = await offerGuestTransfer(guest, cloud);
@@ -1259,8 +1262,10 @@ function renderZgBingo(box) {
   const fb = div.querySelector('[data-free]'); if (fb) fb.onclick = () => doZgGacha(10, true);
   box.appendChild(div);
 }
+let zgBusy = false;
 function doZgGacha(n, free) {
   const G = PP.EVENT_GACHA.zygarde;
+  if (zgBusy) return;
   if (free) { if (!((save.bag.zg_ticket10 | 0) > 0)) return toast('무료 10연권이 없어요'); bagAdd('zg_ticket10', -1); n = 10; }
   else { if (save.coins < G.price * n) return toast('코인이 부족해요'); save.coins -= G.price * n; }
   let z = zgBoard();
@@ -1282,7 +1287,8 @@ function doZgGacha(n, free) {
       z = save.zgBingo; fresh = [];
     }
   }
-  qAdd('gachas', n); persist(); snd('gacha_roll');
+  qAdd('gachas', n); persist(); cloudSave(); snd('gacha_roll');   // 바로 서버에도 저장
+  zgBusy = true; setTimeout(() => { zgBusy = false; }, 600);
   const rareHit = draws.some(d => d.item === 'zygarde_egg') || rewards.some(x => x.r.item === 'zygarde_egg');
   const fx = $('gfx');
   fx.innerHTML = '';
@@ -2071,6 +2077,7 @@ function finishBattle(ctx, r) {
   if (ctx.mode !== 'wild') { if (win) save.wins++; else if (lose) save.losses++; }
   let zgFree = false;
   if (ctx.mode === 'normal' && save.zgFreeDay !== kstDay()) { save.zgFreeDay = kstDay(); bagAdd('zg_ticket10', 1); zgFree = true; }
+  if (zgFree) setTimeout(cloudSave, 0);
   if (tierOf(save.rankPts) >= 3) save.reachedPlat = true;
   save.coins += coins;
   if (!(ctx.mode === 'wild' && r.winner == null && !caughtMon)) {
