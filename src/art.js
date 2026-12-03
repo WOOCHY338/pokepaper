@@ -239,6 +239,92 @@
     }
   };
 
+  // ---- 메가뮤츠X: 근육질, 뒤로 휜 굵은 머리 관이 어깨로 이어짐, 짧고 굵은 남색 꼬리, 주먹 + 파란 오라 ----
+  SP.mewtwo_mega_x = {
+    pal: { main: '#dedde8', dark: '#b3b1c6', purple: '#4f5cc4', purpleDark: '#3a4496', eye: '#3a78e0', aura: '#6fb8ff' },
+    gold: { main: 'g3', dark: 'g2', purple: 'g1', purpleDark: 'g2' },
+    draw: function (c) {
+      var s = '';
+      // 오라 (뒤)
+      s += '<g opacity=".8">' + glowLine([[60, 60], [44, 110], [58, 160], [96, 188], [140, 186], [170, 150], [176, 100], [160, 56]], c.aura, 2.2, { still: 1 }) + '</g>';
+      // 짧고 굵은 꼬리
+      s += T('M96 146 C 70 156, 48 176, 40 160 C 34 148, 44 140, 54 142', c.purple, 20);
+      s += O(54, 142, 11, 10, c.purple);
+      // 먼 쪽 팔 (굽혀서 주먹)
+      s += T('M96 80 C 76 92, 70 108, 80 118', c.dark, 13);
+      s += O(84, 120, 9, 8, c.dark);
+      // 먼 쪽 다리 (넓게 벌림)
+      s += S([[96, 138], [80, 158], [80, 176], [70, 194, 1], [98, 195], [98, 176], [108, 150]], c.dark);
+      // 몸통: 넓은 어깨·가슴
+      s += S([[92, 64], [76, 78], [80, 104], [92, 124], [90, 148], [130, 150], [128, 124], [140, 102], [142, 74], [124, 62]], c.main);
+      s += L([[96, 82], [110, 90], [128, 82]], { w: 2.2, op: .4 }) + L([[110, 90], [110, 104]], { w: 1.8, op: .35 });
+      // 배 (남색)
+      s += S([[96, 104], [94, 126], [102, 138], [124, 136], [130, 106], [112, 100]], c.purple);
+      s += L([[100, 116], [124, 116]], { color: c.purpleDark, w: 2, op: .6 });
+      // 가까운 다리
+      s += S([[112, 136], [106, 158], [118, 174], [110, 195, 1], [144, 195], [138, 172], [134, 148], [132, 134]], c.main);
+      s += L([[116, 160], [128, 156]], { w: 1.8, op: .35 });
+      // 머리 뒤 굵은 관 → 어깨로
+      s += T('M104 34 C 76 28, 62 50, 72 74 C 76 82, 84 84, 90 80', c.main, 13);
+      s += L([[96, 36], [76, 46], [72, 64]], { w: 1.8, op: .3 });
+      // 목
+      s += S([[106, 48], [104, 68], [122, 68], [122, 48]], c.main);
+      // 머리: 둥글고 작은 얼굴, 뒤로 짧게 솟은 볏
+      s += '<g transform="translate(118 46) scale(1.25) translate(-118 -46)">';
+      s += S([[100, 36], [96, 24, 1], [108, 26], [116, 20], [128, 22], [138, 30], [140, 40], [132, 50], [118, 54], [106, 50]], c.main);
+      s += K([[98, 26], [86, 14], [104, 22]], c.dark, { sw: SW * .7 });
+      s += K([[116, 34], [126, 31], [132, 35], [124, 39]], c.eye, { sw: SW * .5 }) + C(126, 34.5, 1.3, '#fff');
+      s += K([[134, 34], [138, 33], [138, 37]], c.eye, { sw: SW * .5 });
+      s += L([[128, 46], [136, 44]], { w: 1.8 }) + '</g>';
+      // 가까운 팔: 앞으로 내민 주먹
+      s += T('M128 76 C 146 84, 150 92, 158 86', c.main, 13);
+      s += O(164, 84, 10, 9, c.main) + L([[160, 80], [160, 88]], { w: 1.4, op: .4 }) + L([[166, 79], [166, 89]], { w: 1.4, op: .4 });
+      s += '<g opacity=".9">' + glowLine([[176, 76], [182, 84], [176, 94]], c.aura, 1.8, { still: 1 }) + glowLine([[72, 112], [68, 122], [74, 130]], c.aura, 1.6, { still: 1 }) + '</g>';
+      return s;
+    }
+  };
+
+  // ---- 메가뮤츠Y: 작고 날씬함, 머리 뒤에서 길게 늘어진 보라 꼬리(머리채), 가는 꼬리, 떠 있는 자세 + 보라 오라 ----
+  SP.mewtwo_mega_y = {
+    pal: { main: '#e6def0', dark: '#c3b4da', purple: '#a468da', purpleDark: '#7a44b4', eye: '#9b4fd8', aura: '#c89bff' },
+    gold: { main: 'g3', dark: 'g2', purple: 'g1', purpleDark: 'g2' },
+    draw: function (c) {
+      var s = '';
+      // 오라 고리
+      s += '<g opacity=".75">' + glowLine([[70, 40], [50, 90], [62, 150], [110, 176], [156, 156], [170, 100], [150, 44]], c.aura, 2, { still: 1 }) + '</g>';
+      // 머리 뒤에서 길게 늘어진 머리채
+      s += T('M108 38 C 84 44, 70 70, 64 104 C 58 140, 40 170, 22 188', c.purple, 9);
+      s += O(22, 188, 7, 6, c.purple);
+      // 가는 꼬리 (끝이 둥글게)
+      s += T('M106 134 C 120 156, 150 168, 170 160 C 184 154, 182 140, 170 140', c.purple, 7);
+      s += O(168, 140, 6.5, 6, c.purple);
+      // 먼 쪽 팔 (세 손가락)
+      s += T('M104 82 C 92 94, 84 104, 78 112', c.dark, 6);
+      s += C(74, 116, 3.6, c.dark, {}) + C(78, 119, 3.6, c.dark, {}) + C(71, 112, 3.6, c.dark, {});
+      // 먼 쪽 다리 (떠 있어서 발끝이 아래로)
+      s += S([[104, 128], [98, 146], [102, 164], [98, 180, 1], [110, 168], [112, 146]], c.dark);
+      // 몸통: 날씬
+      s += S([[104, 70], [96, 84], [98, 104], [102, 118], [100, 134], [122, 136], [122, 116], [126, 98], [126, 80], [118, 70]], c.main);
+      s += S([[100, 100], [100, 118], [106, 128], [120, 126], [122, 102], [112, 98]], c.purple);
+      // 가까운 다리
+      s += S([[112, 128], [110, 148], [118, 164], [116, 184, 1], [128, 166], [124, 146], [124, 130]], c.main);
+      // 가까운 팔 (손을 펼친 초능력 자세)
+      s += T('M120 82 C 134 88, 144 86, 152 76', c.main, 6);
+      s += C(156, 70, 3.6, c.main, {}) + C(160, 75, 3.6, c.main, {}) + C(152, 66, 3.6, c.main, {});
+      s += '<g opacity=".9">' + glowLine([[162, 60], [170, 68], [166, 80]], c.aura, 1.6, { still: 1 }) + '</g>';
+      // 목
+      s += S([[108, 56], [108, 72], [118, 72], [118, 56]], c.main);
+      // 머리: 작고 둥글게, 짧은 귀 두 개
+      s += '<g transform="translate(116 46) scale(1.1) translate(-116 -46)">';
+      s += K([[104, 34], [100, 22], [110, 30]], c.main, { sw: SW * .7 }) + K([[124, 30], [130, 18], [130, 32]], c.main, { sw: SW * .7 });
+      s += S([[102, 42], [104, 30], [116, 26], [130, 30], [136, 40], [130, 52], [116, 56], [106, 52]], c.main);
+      s += K([[114, 38], [122, 35], [128, 39], [121, 43]], c.eye, { sw: SW * .5 }) + C(123, 38.5, 1.2, '#fff');
+      s += L([[122, 50], [128, 48]], { w: 1.6 }) + '</g>';
+      s += '<g opacity=".9">' + sparkleShape(44, 60, 4, c.aura, { sw: 1.2 }) + sparkleShape(176, 120, 3.4, c.aura, { sw: 1.1 }) + '</g>';
+      return s;
+    }
+  };
+
   function palkiaBody(c, origin) {
     var s = '';
     // wings
@@ -1773,8 +1859,8 @@
   };
   PP.TIER_ART_IDS = TIER_ORDER.slice();
   PP.ART_TIERS = TIER_ORDER.map(function (k) { return { id: k, name: TIERS[k].ko }; });
-  PP.ART_SPECIES = ['pikachu', 'squirtle', 'bulbasaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'dialga', 'magnezone'];
-  PP.ART_SPECIES_ALL = ['pikachu', 'raichu', 'charmander', 'charmeleon', 'charizard', 'squirtle', 'wartortle', 'blastoise', 'bulbasaur', 'ivysaur', 'venusaur', 'lucario', 'mew', 'mewtwo', 'palkia', 'palkia_origin', 'dialga', 'dialga_origin', 'magnezone', 'rayquaza', 'rayquaza_mega', 'zygarde', 'kyogre', 'kyogre_primal', 'groudon', 'groudon_primal'];
+  PP.ART_SPECIES = ['pikachu', 'squirtle', 'bulbasaur', 'lucario', 'mew', 'mewtwo', 'mewtwo_mega_x', 'mewtwo_mega_y', 'palkia', 'dialga', 'magnezone'];
+  PP.ART_SPECIES_ALL = ['pikachu', 'raichu', 'charmander', 'charmeleon', 'charizard', 'squirtle', 'wartortle', 'blastoise', 'bulbasaur', 'ivysaur', 'venusaur', 'lucario', 'mew', 'mewtwo', 'mewtwo_mega_x', 'mewtwo_mega_y', 'palkia', 'palkia_origin', 'dialga', 'dialga_origin', 'magnezone', 'rayquaza', 'rayquaza_mega', 'zygarde', 'kyogre', 'kyogre_primal', 'groudon', 'groudon_primal'];
   // ================= 배틀/연출 이펙트 (종이 스타일) =================
   // PP.playFx(layerEl, { move, type, cat, from:{x,y}, to:{x,y}, crit, eff, side, ... }) -> Promise
   var FXI = '#2b2622';

@@ -1842,7 +1842,9 @@ function openBushes(mode, opt = {}) {
   bushMode = mode;
   const base = teamAvg();
   const ids = opt.legend ? legendPicks() : [0, 1, 2].map(() => randSpecies(false));
-  const picks = ids.map(id => ({ id, level: levelFor(id, base) }));
+  // 야생 뮤츠는 30% 확률로 메가진화 모습 (X·Y 반반)
+  const megaOf = id => id === 'mewtwo' && PP.SPECIES.mewtwo_mega_x && Math.random() < 0.3 ? (Math.random() < 0.5 ? 'mewtwo_mega_x' : 'mewtwo_mega_y') : id;
+  const picks = ids.map(id => ({ id: megaOf(id), level: levelFor(id, base) }));
   $('bush-title').textContent = mode === 'wild' ? '포켓몬 얻기' : mode === 'gacha' ? '포켓몬 뽑기' : '승리 보상!';
   $('bush-msg').textContent = opt.legend ? '전설의 기운이 느껴진다…! 덤불 하나를 골라 봐!' : mode === 'wild' ? '덤불 하나를 골라 봐! 무엇이 숨어 있을까?' : mode === 'gacha' ? '덤불 하나를 골라 봐! 어떤 포켓몬이 나올까?' : '이겼다! 덤불 하나를 골라 포켓몬을 데려가자!';
   $('bush-back').style.display = 'none';   // 입장료를 냈으니 뒤로 가기 없음
@@ -2629,8 +2631,9 @@ if (typeof PP.uiArt === 'function') {
 // ---------- 메인 메뉴 (PC·모바일 같은 레이아웃) ----------
 const canHover = () => window.matchMedia('(hover:hover)').matches;
 const isDesk = () => window.matchMedia('(min-width:900px)').matches;
-const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n2';
+const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n3';
 const NEWS = [
+  { tag: '새 포켓몬', ttl: '메가뮤츠 X · Y 출현!', txt: '야생에서 뮤츠가 나타나면 30% 확률로 메가진화한 모습! X일지 Y일지는 무작위. 볼로 잡으면 메가 모습 그대로 내 포켓몬이 돼요.', pics: ['mewtwo_mega_x', 'mewtwo_mega_y'], go: 'mon', btn: '포켓몬 얻으러 가기' },
   { tag: '이벤트', ttl: '지가르데 빙고 뽑기 오픈!', txt: '1회 10코인 · 10연 100코인! 뽑을 때마다 빙고 숫자를 모아 줄 보상을 받고, 전체 빙고면 지가르데 알! 알은 스페셜 퀘스트(플래티넘) 보상 망치로 깨요. 일반전 하루 한 판이면 무료 10연권!', items: ['zygarde_egg', 'zygarde_hammer', 'zg_ticket10'], go: 'zygarde', btn: '빙고 뽑으러 가기' },
   { tag: '새 포켓몬', ttl: '레쿠쟈 · 가이오가 · 그란돈 등장!', txt: '하늘·바다·대지의 전설 포켓몬이 덤불에 숨었어요. 가이오가·그란돈은 400코인으로 원시회귀!', pics: ['rayquaza', 'kyogre', 'groudon'], go: 'mon', btn: '포켓몬 얻으러 가기' },
   { tag: '새 포켓몬', ttl: '파이리 등장 + 리자몽 진화', txt: '이제 파이리를 첫 파트너로 고를 수 있어요. 코인을 모아 리자드(50) → 리자몽(150)으로 진화!', pics: ['charmander', 'charmeleon', 'charizard'], go: 'evo', btn: '진화하러 가기' },

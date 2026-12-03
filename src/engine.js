@@ -302,6 +302,10 @@ SP.kyogre_primal = S('kyogre_primal','원시가이오가',['water'],[100,150,90,
   { evolvedOnly:true, baseSpecies:'kyogre', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#2e5bb8', color2:'#7fe8f0', dex:382, desc:'자연의 에너지로 원시회귀한 가이오가. 물 기술 위력 1.2배.', innateBoost:{ types:['water'], mult:1.2 } });
 SP.rayquaza_mega = S('rayquaza_mega','메가레쿠쟈',['dragon','flying'],[105,180,100,180,100,115], cloneLs('rayquaza'),
   { evolvedOnly:true, baseSpecies:'rayquaza', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:351, color:'#22663a', color2:'#f2cf3a', dex:384, desc:'메가진화한 레쿠쟈. 운영자 선물로만 얻을 수 있다. 드래곤·비행 기술 위력 1.2배.', innateBoost:{ types:['dragon','flying'], mult:1.2 } });
+SP.mewtwo_mega_x = S('mewtwo_mega_x','메가뮤츠X',['psychic','fighting'],[106,190,100,154,100,130], [],
+  { evolvedOnly:true, baseSpecies:'mewtwo', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:351, color:'#b8b4c8', color2:'#7a5cc8', dex:150, desc:'메가진화한 뮤츠. 근육질 몸으로 격투 기술을 쓴다. 야생 뮤츠가 가끔 이 모습으로 나타난다.' });
+SP.mewtwo_mega_y = S('mewtwo_mega_y','메가뮤츠Y',['psychic'],[106,150,70,194,120,140], [],
+  { evolvedOnly:true, baseSpecies:'mewtwo', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:351, color:'#c9c2d8', color2:'#9a6ad8', dex:150, desc:'메가진화한 뮤츠. 작아진 몸에 강력한 초능력이 담겨 있다. 야생 뮤츠가 가끔 이 모습으로 나타난다.' });
 SP.zygarde = S('zygarde','지가르데',['dragon','ground'],[216,100,121,91,95,85], [],
   { evolvedOnly:true, legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:300, color:'#1d1f1c', color2:'#4fe06a', dex:718, desc:'모든 셀과 코어가 모인 퍼펙트폼 지가르데. 생태계를 지키는 질서 포켓몬. 지가르데 알을 지가르데 알 망치로 깨야 만날 수 있다.' });
 SP.groudon_primal = S('groudon_primal','원시그란돈',['ground','fire'],[100,180,160,150,90,90], cloneLs('groudon'),
@@ -334,7 +338,7 @@ var LS9 = {
 Object.keys(LS9).forEach(function (id) { SP[id].learnset = LS9[id]; });
 SP.dialga_origin.learnset = cloneLs('dialga'); SP.palkia_origin.learnset = cloneLs('palkia');
 SP.zygarde.learnset = [[1,'bite'],[1,'dragonbreath'],[1,'safeguard'],[9,'crunch'],[18,'dragondance'],[27,'earthpower'],[36,'dragonpulse'],[45,'earthquake'],[54,'extremespeed'],[63,'outrage']];
-SP.kyogre_primal.learnset = cloneLs('kyogre'); SP.rayquaza_mega.learnset = cloneLs('rayquaza'); SP.groudon_primal.learnset = cloneLs('groudon');
+SP.kyogre_primal.learnset = cloneLs('kyogre'); SP.mewtwo_mega_x.learnset = cloneLs('mewtwo'); SP.mewtwo_mega_y.learnset = cloneLs('mewtwo'); SP.rayquaza_mega.learnset = cloneLs('rayquaza'); SP.groudon_primal.learnset = cloneLs('groudon');
 
 PP.SPECIES_LIST = Object.keys(PP.SPECIES);
 PP.WILD_LIST = PP.SPECIES_LIST.filter(function (id) { return !PP.SPECIES[id].evolvedOnly; });
