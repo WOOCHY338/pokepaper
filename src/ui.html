@@ -1132,7 +1132,7 @@ function show(id) {
   current = id; window.scrollTo(0, 0); document.body.classList.toggle('inbattle', id === 'battle'); document.body.classList.toggle('onmain', id === 'main');
   document.body.classList.toggle('online', id === 'battle' && !!(B && B.online));
   if (typeof chatOnScreen === 'function') chatOnScreen(id);
-  try { if (PP.bgm) PP.bgm.play(id === 'battle' ? (B && B.kind === 'wild' ? 'wild' : B && B.mode === 'tower' ? 'tower' : 'battle') : 'menu'); } catch (e) {}
+  try { if (PP.bgm) { if (!PP.bgm.onchange) PP.bgm.onchange = m => { if (typeof toast === 'function' && !(PP.sfx && PP.sfx.isMuted())) toast(`♪ ${m.title} · ${m.genre}`); }; PP.bgm.shuffle(); } } catch (e) {}
   if (typeof shellUpdate === 'function') shellUpdate(id);
   if (typeof mbNavUpdate === 'function') mbNavUpdate(id);
   document.querySelectorAll('.coins').forEach(c => c.textContent = save ? save.coins : 0);
