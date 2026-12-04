@@ -175,6 +175,22 @@ h2{font-size:28px} h3{font-size:22px}
 .bingo .c.new{animation:zgstamp .5s both}
 .bingo .c.ln{box-shadow:0 0 0 3px #ffe066 inset}
 @keyframes zgstamp{0%{transform:scale(1.7) rotate(-12deg);opacity:0}70%{transform:scale(.92)}100%{transform:none;opacity:1}}
+.lg-teams{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+@media (max-width:600px){.lg-teams{grid-template-columns:1fr}}
+.lg-team{border:3px solid var(--ink);border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer;background:var(--paper,#fffaf0);box-shadow:3px 4px 0 var(--ink);transition:transform .12s;color:#2b2622}
+.lg-team:hover{transform:translateY(-3px) rotate(-1deg)}
+.lg-team .em{font-size:44px;line-height:1.1}.lg-team .nm{font-family:'Jua';font-size:21px}.lg-team .ds{font-size:14px;opacity:.8}
+.lg-team.sel{outline:4px dashed var(--ink);outline-offset:3px}
+.lg-podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:14px 0 6px}
+.lg-pod{flex:1;max-width:190px;text-align:center;color:#2b2622}
+.lg-pod .bx{border:3px solid var(--ink);border-bottom:0;border-radius:12px 12px 0 0;padding:8px 4px;box-shadow:3px 0 0 var(--ink)}
+.lg-pod .rk{font-family:'Jua';font-size:30px}.lg-pod .em{font-size:34px}.lg-pod .nm{font-family:'Jua';font-size:17px}.lg-pod .pt{font-family:'Jua';font-size:20px}
+.lg-pod.p1 .bx{min-height:170px}.lg-pod.p2 .bx{min-height:130px}.lg-pod.p3 .bx{min-height:100px}
+.lg-pod.mine .nm::after{content:' (우리 팀)';font-size:13px}
+.lg-open{font-family:'Jua';font-size:22px;text-align:center;padding:8px;border:3px dashed var(--ink);border-radius:12px;margin:8px 0}
+.lg-open.on{background:#c9f5c4}.lg-open.off{background:#eee3cf}
+.lg-row{display:flex;gap:8px;align-items:center;padding:4px 8px;border-bottom:2px dotted rgba(0,0,0,.2)}
+.zg-pity{margin:10px auto 0;max-width:420px;text-align:center}.zg-pity .bar{height:12px;border:2px solid var(--ink,#222);border-radius:8px;background:rgba(0,0,0,.25);overflow:hidden;margin:4px 0}.zg-pity .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ffe066)}
 .zg-lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin-top:10px;width:100%}
 .zg-lines .r{background:#f3ead8;color:#2b2622;border:2px solid var(--ink);border-radius:8px;padding:3px;text-align:center;font-size:12px;line-height:1.2}
 .zg-lines .r.got{background:#4fe06a;opacity:.75}
@@ -618,6 +634,67 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
 .tr-mon[disabled]{cursor:default;opacity:1;color:inherit}
 .tr-state{font-family:'Jua';padding:2px 8px;border:2px dashed var(--ink);border-radius:8px;align-self:flex-start}
 .tr-state.on{background:#bfe8a8;border-style:solid}
+
+/* ---------- 첫 실행 인트로 만화 (showIntro) ---------- */
+#ppintro{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom));
+  background-color:var(--kraft);background-image:inherit;color:var(--ink);font-family:'Jua',sans-serif;overscroll-behavior:contain;
+  animation:ppiFade .3s both;user-select:none;-webkit-user-select:none}
+#ppintro.bye{animation:ppiFade .25s reverse both}
+@keyframes ppiFade{from{opacity:0}to{opacity:1}}
+.ppi-top,.ppi-bot{width:min(980px,100%);display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.ppi-title{font-size:18px;background:var(--paper);border:3px solid var(--ink);border-radius:4px 8px 5px 9px;padding:2px 12px;box-shadow:2px 3px 0 var(--ink);rotate:-1.5deg;white-space:nowrap}
+#ppintro .btn{min-height:42px;padding:6px 14px;font-size:17px}
+#ppintro .ppi-next{min-width:128px;font-size:19px}
+.ppi-dots{display:flex;gap:7px;align-items:center}
+.ppi-dots i{width:12px;height:12px;border:2px solid var(--ink);background:var(--paper);transform:rotate(45deg);transition:background .2s}
+.ppi-dots i.on{background:var(--red)}
+.ppi-hint{font-family:'Gaegu';font-weight:700;font-size:16px;color:var(--ink2)}
+.ppi-stage{flex:1;min-height:0;width:min(980px,100%);display:flex;perspective:1600px;cursor:pointer}
+.ppi-page{flex:1;min-height:0;position:relative;display:grid;gap:10px;padding:12px;overflow:auto;
+  grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;grid-template-areas:"a a" "b c";
+  background:var(--paper);border:3px solid var(--ink);border-radius:4px 8px 5px 9px;box-shadow:5px 6px 0 var(--ink);transform-origin:left center}
+.ppi-page.p1{grid-template-areas:"a b" "c c"}
+.ppi-page.out{animation:ppiOut .34s ease-in forwards}
+.ppi-page.in{animation:ppiIn .4s ease-out both;transform-origin:right center}
+@keyframes ppiOut{to{transform:rotateY(-75deg);opacity:0}}
+@keyframes ppiIn{from{transform:rotateY(60deg);opacity:0}to{transform:none;opacity:1}}
+.ppi-panel{position:relative;overflow:hidden;min-height:0;border:3px dashed rgba(43,36,32,.22);border-radius:3px}
+.ppi-panel>*{visibility:hidden}
+.ppi-panel.on{border:3px solid var(--ink);background:#fffdf7;animation:ppiPop .45s cubic-bezier(.3,1.5,.5,1) both}
+.ppi-panel.on>*{visibility:visible}
+@keyframes ppiPop{from{opacity:0;transform:scale(.82) rotate(-1.5deg)}to{opacity:1;transform:none}}
+.ppi-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ppi-m{transform-box:fill-box;transform-origin:50% 100%}
+.ppi-panel.on .ppi-m.jump{animation:ppiJump .7s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s)}
+@keyframes ppiJump{0%{opacity:0;transform:translateY(70%) scale(.25) rotate(-25deg)}100%{opacity:1;transform:none}}
+.ppi-panel.on .ppi-m.zap{animation:ppiZap .9s .3s ease-in-out 2 both}
+@keyframes ppiZap{0%,100%{opacity:1}40%{opacity:.35}}
+.ppi-nar,.ppi-bub,.ppi-sfx{position:absolute;z-index:3}
+.ppi-panel.on .ppi-nar,.ppi-panel.on .ppi-bub,.ppi-panel.on .ppi-sfx{animation:ppiBub .35s .22s cubic-bezier(.3,1.6,.5,1) both}
+.ppi-panel.on .ppi-bub{animation-delay:.4s}
+@keyframes ppiBub{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.ppi-nar{top:6px;left:6px;max-width:74%;background:#fff3b8;border:2.5px solid var(--ink);padding:1px 9px;box-shadow:2px 2px 0 var(--ink);rotate:-1deg;
+  font-family:'Gaegu';font-weight:700;font-size:clamp(14px,.9vw + 9px,20px);line-height:1.25}
+.ppi-bub{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:5px 12px;max-width:50%;box-shadow:2px 2px 0 var(--ink);
+  font-size:clamp(13px,.9vw + 8px,20px);line-height:1.25;word-break:keep-all}
+.ppi-bub::after{content:'';position:absolute;width:13px;height:13px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0}
+.ppi-bub.t-bl::after{bottom:-8.5px;left:22px;transform:rotate(45deg)}
+.ppi-bub.t-br::after{bottom:-8.5px;right:22px;transform:rotate(45deg)}
+.ppi-bub.t-r::after{right:-8.5px;top:calc(50% - 7px);transform:rotate(-45deg)}
+.ppi-bub.t-l::after{left:-8.5px;top:calc(50% - 7px);transform:rotate(135deg)}
+.ppi-bub.think{border-radius:26px}
+.ppi-bub.think::after,.ppi-bub.think::before{content:'';position:absolute;background:#fff;border:3px solid var(--ink);border-radius:50%;transform:none}
+.ppi-bub.think::after{width:14px;height:14px;left:-14px;top:-14px}
+.ppi-bub.think::before{width:9px;height:9px;left:-28px;top:-28px}
+.ppi-sfx{font-size:clamp(24px,2.4vw + 12px,46px);color:#ffd84a;-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);rotate:-12deg;line-height:1;pointer-events:none}
+@media (max-width:700px){
+  .ppi-page{display:flex;flex-direction:column;gap:8px;padding:8px}
+  .ppi-panel{flex:1 1 0;min-height:150px}
+  .ppi-hint{display:none}
+  .ppi-title{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){#ppintro,#ppintro *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -674,6 +751,7 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
   <div class="mb-side l">
     <button class="mb-ic ev" data-mb="event"><b>🎉</b><span>이벤트</span></button>
     <button class="mb-ic" data-go="quest" id="m-quest"><b>📝</b><span>퀘스트</span><span class="dot" id="q-dot"></span></button>
+    <button class="mb-ic" data-go="league"><b>🏟</b><span>포켓리그</span></button>
     <button class="mb-ic" data-go="trade"><b>🤝</b><span>거래</span></button>
   </div>
   <div class="mb-side r">
@@ -708,6 +786,7 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
       <button class="dk-item" data-dk="mons">내 포켓몬<small>팀 편성 · 상세</small></button>
       <button class="dk-item" data-dk="bag">가방<small>아이템 사용</small></button>
       <button class="dk-item" data-dk="enhance">강화 · 진화<small>더 강하게!</small></button>
+      <button class="dk-item" data-dk="league">포켓리그<small>팀 대항전 · 매일 저녁 7~9시</small></button>
       <button class="dk-item" data-dk="trade">거래<small>포켓몬 · 코인 바꾸기</small></button>
       <button class="dk-item" data-dk="quest">퀘스트<small>오늘의 할 일</small><span class="dot" id="dk-qdot"></span></button>
       <button class="dk-item" data-dk="chat">채팅<small>전체 채팅</small><span class="cnt" id="dk-chat"></span></button>
@@ -764,6 +843,12 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
   <div class="topnav"><button class="btn small" data-back>← 뒤로</button><h2>오늘의 퀘스트</h2><div class="spacer"></div><span class="coin"><i></i><span class="coins">0</span></span></div>
   <p class="small muted" id="q-reset" style="margin:2px 0 8px"></p>
   <div class="quests" id="q-list"></div>
+</section>
+
+<!-- 포켓리그 -->
+<section class="screen" id="scr-league">
+  <div class="topnav"><button class="btn small" data-back>← 뒤로</button><h2>🏟 포켓리그</h2><div class="spacer"></div><span class="coin"><i></i><span class="coins">0</span></span></div>
+  <div id="lg-box"></div>
 </section>
 
 <!-- 덤불 -->
@@ -1211,12 +1296,14 @@ function goMain() {
   renderDesk();
   show('main');
   if (account.user) { tradeConnect(); checkGifts(); }
+  leagueOnMain();
 }
 function goTo(g) {   // 메인 메뉴 항목 열기 (◇ 메뉴 · 소식 카드에서 사용)
   if (g === 'gacha') openGacha(); else if (g === 'bag') openBag(); else if (g === 'mons') openMons();
   else if (g === 'wild') openBushes('wild'); else if (g === 'enhance') openEnhance(); else if (g === 'quest') openQuests();
   else if (g === 'normal' || g === 'ranked') startMatch(g);
   else if (g === 'trade') openTrade();
+  else if (g === 'league') openLeague();
 }
 document.querySelectorAll('#scr-main .m-mob [data-go]').forEach(b => b.onclick = () => { snd('click'); goTo(b.dataset.go); });
 // ---------- 핸드폰 메인 (탕탕특공대식): 옆 아이콘 · 아래 탭 ----------
@@ -1397,6 +1484,7 @@ function renderZgBingo(box) {
       ${free ? `<button class="btn purple" data-free="1">🎟 무료 10연 (${free}장)</button>` : ''}
     </div>
     <div class="small center" style="margin-top:6px">일반전을 하루 한 판 하면 무료 10연권 1장! (한국 시간 기준 하루 1번)</div>
+    <div class="zg-pity"><div class="jua">🔨 망치 천장 ${Math.min(save.zgSpent | 0, ZG_PITY)} / ${ZG_PITY}코인</div><div class="bar"><i style="width:${Math.min(100, (save.zgSpent | 0) / ZG_PITY * 100)}%"></i></div><div class="small">코인으로 뽑은 만큼 쌓여요. ${ZG_PITY}코인 쓰면 <b>지가르데 알 망치 확정!</b> (무료권은 안 쌓여요)</div></div>
     <div class="jua" style="margin-top:12px">줄 보상</div>
     <div class="zg-lines">${G.lines.slice(1).map((r, i) => `<div class="r ${i + 1 <= z.claimed ? 'got' : ''} ${i + 1 === z.claimed + 1 ? 'next' : ''} ${i === 11 ? 'big' : ''}"><b>${i === 11 ? '전체 빙고' : (i + 1) + '줄'}</b><br>${esc(zgRewardTxt(r))}</div>`).join('')}</div>
     <details style="margin-top:10px;text-align:left"><summary class="jua">확률표 보기</summary>
@@ -1406,11 +1494,14 @@ function renderZgBingo(box) {
   box.appendChild(div);
 }
 let zgBusy = false;
+const ZG_PITY = 3200;   // 망치 천장: 코인 누적 사용
 function doZgGacha(n, free) {
   const G = PP.EVENT_GACHA.zygarde;
   if (zgBusy) return;
   if (free) { if (!((save.bag.zg_ticket10 | 0) > 0)) return toast('무료 10연권이 없어요'); bagAdd('zg_ticket10', -1); n = 10; }
   else { if (save.coins < G.price * n) return toast('코인이 부족해요'); save.coins -= G.price * n; }
+  let pityHit = false;
+  if (!free) { save.zgSpent = (save.zgSpent | 0) + G.price * n; while (save.zgSpent >= ZG_PITY) { save.zgSpent -= ZG_PITY; bagAdd('zygarde_hammer', 1); pityHit = true; } }
   let z = zgBoard();
   const draws = [], rewards = []; let fresh = [], full = false;
   for (let i = 0; i < n; i++) {
@@ -1432,7 +1523,7 @@ function doZgGacha(n, free) {
   }
   qAdd('gachas', n); persist(); cloudSave(); snd('gacha_roll');   // 바로 서버에도 저장
   zgBusy = true; setTimeout(() => { zgBusy = false; }, 600);
-  const rareHit = draws.some(d => d.item === 'zygarde_egg' || d.item === 'zygarde_hammer') || rewards.some(x => x.r.item === 'zygarde_egg');
+  const rareHit = pityHit || draws.some(d => d.item === 'zygarde_egg' || d.item === 'zygarde_hammer') || rewards.some(x => x.r.item === 'zygarde_egg');
   const fx = $('gfx');
   fx.innerHTML = '';
   fx.classList.add('on');
@@ -1442,6 +1533,7 @@ function doZgGacha(n, free) {
     <div class="zg-balls">${draws.map((d, i) => `<div class="zg-ball ${d.item === 'zygarde_egg' || d.item === 'zygarde_hammer' ? 'rare' : ''}" style="animation-delay:${i * .12}s"><span class="n ${d.isNew ? '' : 'dup'}">${d.num}</span><div style="width:40px;margin:2px auto">${PP.itemArt(d.item, 40)}</div><div>${esc(itemName(d.item))}</div>${d.isNew ? '' : '<div class="small muted">이미 나온 숫자</div>'}</div>`).join('')}</div>
     <div style="display:flex;justify-content:center">${zgBoardHtml(z, fresh, zgLineCells(z))}</div>
     ${rewards.length ? `<div class="jua" style="font-size:22px;margin-top:10px;color:#ffe066">빙고! ${rewards.map(x => `${x.line === 12 ? '전체 빙고' : x.line + '줄'} → ${esc(zgRewardTxt(x.r))}`).join(' · ')}</div>` : `<div class="small" style="margin-top:8px">빙고 ${PP.bingoCount(z.marked)}줄 · 다음 줄 보상: ${esc(zgRewardTxt(G.lines[z.claimed + 1]))}</div>`}
+    ${pityHit ? '<div class="jua" style="font-size:24px;color:#ffb347;margin-top:6px">🔨 천장 달성! 지가르데 알 망치를 얻었어요!</div>' : ''}
     ${full ? '<div class="jua" style="font-size:24px;color:#4fe06a;margin-top:6px">🎊 전체 빙고! 지가르데 알을 얻었어요! 새 빙고판이 시작돼요.</div>' : ''}
     <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="g-ok">확인</button>
       ${(save.bag.zg_ticket10 | 0) > 0 ? '<button class="btn purple" id="g-free">🎟 무료 10연</button>' : `<button class="btn yellow" id="g-again" ${save.coins < G.price * n ? 'disabled' : ''}>한 번 더 (${G.price * n})</button>`}</div>`;
@@ -2139,7 +2231,7 @@ function enterBattle(ctx) {
   B = ctx; ctx.waits = new Set(); ctx.view = viewFrom(ctx.battle);
   document.querySelectorAll('#arena .ballfx, #arena .floaty').forEach(e => e.remove());
   $('fx-layer').innerHTML = '';
-  $('bt-mode').innerHTML = ({ wild: '야생 배틀', normal: '일반전', ranked: '경쟁전' })[ctx.mode] + (ctx.online ? ' · 온라인' : ctx.kind === 'ai' ? ' · AI 트레이너' : '') + ` · vs ${esc(ctx.battle.sides[1 - ctx.me].name)}`;
+  $('bt-mode').innerHTML = ({ wild: '야생 배틀', normal: '일반전', ranked: '경쟁전', league: '포켓리그' })[ctx.mode] + (ctx.online ? ' · 온라인' : ctx.kind === 'ai' ? ' · AI 트레이너' : '') + ` · vs ${esc(ctx.battle.sides[1 - ctx.me].name)}`;
   $('ctrl').classList.add('hide'); $('ctrl').innerHTML = ''; $('tbox').textContent = '';
   stopTimer(); show('battle'); renderAll();
 }
@@ -2198,7 +2290,7 @@ function finishBattle(ctx, r) {
     if (caught) { caughtMon = clone(wm); delete caughtMon.nick; caughtMon.hp = caughtMon.maxHp; caughtMon.status = null; (caughtMon.moves || []).forEach(x => x.pp = x.maxPp); addMon(caughtMon); }
     if (win || caught) coins = rint(10, 30);
     if (caught) qAdd('catches', 1);
-  } else if (ctx.mode === 'normal') { coins = win ? rint(25, 50) : rint(5, 20); }
+  } else if (ctx.mode === 'normal' || ctx.mode === 'league') { coins = win ? rint(25, 50) : rint(5, 20); }
   else if (ctx.mode === 'ranked') {
     coins = win ? rint(30, 60) : rint(5, 20);
     let perf = 0.5; try { perf = clamp(+PP.performance(b, me) || 0, 0, 1); } catch (e) {}
@@ -2229,6 +2321,7 @@ function finishBattle(ctx, r) {
   if (zgFree) html += `<div class="center" style="margin:6px 0"><span style="display:inline-block;width:40px;vertical-align:middle">${PP.itemArt('zg_ticket10', 40)}</span> <b class="jua">오늘의 일반전 보상: 지가르데 뽑기 10연 무료권!</b></div>`;
   if (caughtMon) html += `<div class="center">${PP.art(caughtMon.species, { size: 130 })}<div class="jua" style="font-size:20px">${monName(caughtMon)} Lv${caughtMon.level}을(를) 잡았다!</div></div>`;
   if (coins) html += `<p class="center"><span class="coin countup"><i></i>+<span id="res-coins">0</span></span></p>`;
+  if (ctx.mode === 'league' && (win || lose)) html += `<div class="center jua" id="res-league" style="font-size:20px;margin:6px 0">🏟 ${lgTeamTxt(save.leagueTeam)} 팀 점수 올리는 중…</div>`;
   if (ctx.mode === 'ranked') {
     html += `<div class="center jua" style="font-size:26px;color:${ptsDelta >= 0 ? '#2f8a2f' : '#b03020'}">${ptsDelta >= 0 ? '+' : ''}${ptsDelta}점</div>
       <div class="tierbox" id="res-tier">${tierBadge(oldPts)}</div>
@@ -2250,9 +2343,140 @@ function finishBattle(ctx, r) {
       } else $('res-tier').innerHTML = tierBadge(save.rankPts);
     }, 900);
   }
-  $('res-ok').onclick = () => reward ? openBushes('reward') : goMain();
+  if (ctx.mode === 'league' && (win || lose)) leagueReport(win);
+  $('res-ok').onclick = () => reward ? openBushes('reward') : ctx.mode === 'league' ? openLeague() : goMain();
   if (coins) countUp($('res-coins'), coins);
   B = null;
+}
+
+// ======================================================================
+// 포켓리그 (팀 3개 · 매일 19~21시 · 주간 1등 팀 600코인 + 하이퍼볼 2개)
+// 서버: pokepaper_league_members / pokepaper_league_points, rpc pp_league_report · pp_league_standings · pp_league_top
+// ======================================================================
+const LEAGUE_TEAMS = {
+  crayon: { em: '🖍', name: '크레용 드래곤즈', color: '#ff9b85', desc: '불꽃처럼 뜨겁게! 공격이 최고의 방어' },
+  pencil: { em: '✏', name: '연필 썬더볼츠', color: '#ffe27a', desc: '번개처럼 빠르게! 한 수 앞을 그린다' },
+  origami: { em: '🦢', name: '종이학 웨이브', color: '#9fd4ff', desc: '파도처럼 끈질기게! 끝까지 버틴다' },
+};
+const LEAGUE_OPEN_H = 19, LEAGUE_CLOSE_H = 21, LEAGUE_PRIZE = { coins: 600, item: 'ultraball', n: 2 };
+const lgTeamTxt = id => LEAGUE_TEAMS[id] ? LEAGUE_TEAMS[id].em + ' ' + LEAGUE_TEAMS[id].name : '?';
+function kstNow() { return new Date(Date.now() + 9 * 3600e3); }   // UTC 값으로 한국 시각을 읽음
+function leagueOpen() { const h = kstNow().getUTCHours(); return h >= LEAGUE_OPEN_H && h < LEAGUE_CLOSE_H; }
+function leagueWeek(offset = 0) {   // 한국 시간 월요일 (YYYY-MM-DD)
+  const k = kstNow(); const day = (k.getUTCDay() + 6) % 7;
+  const mon = new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate() - day + offset * 7));
+  return mon.toISOString().slice(0, 10);
+}
+function leagueCountdown() {
+  const k = kstNow(), h = k.getUTCHours(), m = k.getUTCMinutes();
+  const nowMin = h * 60 + m;
+  if (leagueOpen()) { const left = LEAGUE_CLOSE_H * 60 - nowMin; return `지금 열려 있어요! 끝까지 ${Math.floor(left / 60)}시간 ${left % 60}분`; }
+  let until = LEAGUE_OPEN_H * 60 - nowMin; if (until <= 0) until += 1440;
+  return `매일 저녁 7시~9시(한국 시간)에 열려요 · 열릴 때까지 ${Math.floor(until / 60)}시간 ${until % 60}분`;
+}
+let lgMember = null;   // 서버 가입 정보 { team, joined_at }
+async function leagueSync() {
+  if (!sb || !account.user) return;
+  try {
+    const { data } = await sb.from('pokepaper_league_members').select('team, joined_at').eq('user_id', account.user.id).maybeSingle();
+    if (data) { lgMember = data; if (save.leagueTeam !== data.team) { save.leagueTeam = data.team; persist(); } }
+    else if (save.leagueTeam && LEAGUE_TEAMS[save.leagueTeam]) {
+      const { error } = await sb.from('pokepaper_league_members').insert({ user_id: account.user.id, team: save.leagueTeam });
+      if (!error) lgMember = { team: save.leagueTeam, joined_at: new Date().toISOString() };
+    }
+  } catch (e) {}
+}
+function leaguePick(onDone) {
+  let pick = null;
+  const box = modal(`<h3>🏟 포켓리그 팀을 골라 줘!</h3>
+    <p>포켓리그는 <b>세 팀이 겨루는 팀 대항전</b>이에요. 매일 <b>저녁 7시~9시</b>에 리그전을 해서 팀 점수를 모으고, <b>매주 1등 팀</b>은 모두 <b>600코인 + 하이퍼볼 2개</b>를 받아요!</p>
+    <div class="lg-teams">${Object.entries(LEAGUE_TEAMS).map(([id, t]) => `<div class="lg-team" data-t="${id}" style="background:${t.color}"><div class="em">${t.em}</div><div class="nm">${esc(t.name)}</div><div class="ds">${esc(t.desc)}</div></div>`).join('')}</div>
+    <p class="small muted center">⚠ 한 번 고른 팀은 바꿀 수 없어요!</p>
+    <div class="center"><button class="btn green" id="lg-go" disabled style="font-size:22px">이 팀으로 할래!</button></div>`, { lock: true });
+  box.querySelectorAll('[data-t]').forEach(el => el.onclick = () => {
+    snd('tick'); pick = el.dataset.t; box.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('sel', x === el));
+    box.querySelector('#lg-go').disabled = false;
+  });
+  box.querySelector('#lg-go').onclick = async () => {
+    if (!pick) return;
+    if (!(await confirmBox(`${lgTeamTxt(pick)} 팀으로 할까요? 나중에 바꿀 수 없어요.`, '결정!'))) return leaguePick(onDone);
+    save.leagueTeam = pick; persist(); if (account.user) cloudSave();
+    snd('stamp'); toast(`${lgTeamTxt(pick)} 팀에 들어갔어요!`);
+    if (account.user) leagueSync().then(() => onDone && onDone()); else if (onDone) onDone();
+  };
+}
+let lgMainBusy = false;
+async function leagueOnMain() {
+  if (!save || lgMainBusy) return;
+  if (!save.leagueTeam || !LEAGUE_TEAMS[save.leagueTeam]) {
+    if (account.user) { lgMainBusy = true; await leagueSync(); lgMainBusy = false; }   // 다른 기기에서 이미 골랐으면 그대로
+    if (!save.leagueTeam && current === 'main' && !$('modal').classList.contains('on')) return leaguePick(() => leagueReward());
+    if (!save.leagueTeam) return;
+  }
+  leagueReward();
+}
+let lgRewardChecked = '';
+async function leagueReward() {
+  if (!sb || !account.user || !save.leagueTeam) return;
+  const prev = leagueWeek(-1);
+  if (save.leagueRewardWeek === prev || lgRewardChecked === prev + account.user.id) return;
+  lgRewardChecked = prev + account.user.id;
+  try {
+    if (!lgMember) await leagueSync();
+    if (!lgMember || new Date(lgMember.joined_at) >= new Date(leagueWeek(0) + 'T00:00:00+09:00')) return;   // 지난주가 끝난 뒤에 들어왔으면 없음
+    const { data } = await sb.rpc('pp_league_standings', { p_week: prev });
+    if (!data || !data.length) return;
+    const top = Math.max(...data.map(x => +x.points || 0));
+    const mine = data.find(x => x.team === save.leagueTeam);
+    if (top <= 0 || !mine || +mine.points !== top || save.leagueRewardWeek === prev) return;
+    save.leagueRewardWeek = prev; save.coins += LEAGUE_PRIZE.coins; bagAdd(LEAGUE_PRIZE.item, LEAGUE_PRIZE.n);
+    persist(); cloudSave(); SFX.win();
+    if (current === 'main') goMain();
+    modal(`<div class="center"><div style="font-size:60px">🏆</div><h3>지난주 포켓리그 우승!</h3>
+      <p class="jua" style="font-size:22px">${lgTeamTxt(save.leagueTeam)} 팀이 ${top}점으로 1등을 했어요!</p>
+      <p>우승 보상: <span class="coin"><i></i>${LEAGUE_PRIZE.coins}</span> + ${esc(itemName(LEAGUE_PRIZE.item))} ${LEAGUE_PRIZE.n}개</p>
+      <div style="width:70px;margin:0 auto">${PP.itemArt(LEAGUE_PRIZE.item, 70)}</div>
+      <button class="btn green" id="lgw-ok">받았어!</button></div>`).querySelector('#lgw-ok').onclick = closeModal;
+  } catch (e) { lgRewardChecked = ''; }
+}
+async function leagueReport(win) {
+  const el = () => $('res-league');
+  if (!sb || !account.user) { if (el()) el().textContent = '로그인해야 팀 점수가 올라가요'; return; }
+  try {
+    const { data, error } = await sb.rpc('pp_league_report', { p_win: !!win });
+    if (error) throw error;
+    const msg = data && data.ok ? `🏟 ${lgTeamTxt(save.leagueTeam)} 팀 +${data.points}점!`
+      : ({ closed: '리그 시간이 끝나서 점수는 안 올라갔어요 (저녁 7~9시)', cap: '이번 주 리그전 60판을 다 해서 점수는 안 올라갔어요', team: '팀이 없어서 점수가 안 올라갔어요', login: '로그인해야 팀 점수가 올라가요' })[data && data.reason] || '점수를 못 올렸어요';
+    if (el()) el().textContent = msg;
+  } catch (e) { if (el()) el().textContent = '서버 연결이 불안정해서 점수를 못 올렸어요'; }
+}
+async function openLeague() {
+  if (!save.leagueTeam) return leaguePick(openLeague);
+  show('league');
+  const box = $('lg-box'), my = LEAGUE_TEAMS[save.leagueTeam], open = leagueOpen();
+  box.innerHTML = `<div class="card lined tape" style="background:${my.color}">
+      <div class="row" style="align-items:center;gap:12px"><div style="font-size:56px">${my.em}</div><div><div class="small">내 팀</div><div class="jua" style="font-size:28px">${esc(my.name)}</div><div class="small">${esc(my.desc)}</div></div></div></div>
+    <div class="lg-open ${open ? 'on' : 'off'}">${open ? '🟢 ' : '🌙 '}${leagueCountdown()}</div>
+    <div class="center"><button class="btn ${open ? 'red' : ''}" id="lg-play" style="font-size:26px;padding:12px 36px" ${open && account.user ? '' : 'disabled'}>⚔ 리그전 시작</button>
+      <div class="small muted" style="margin-top:4px">${account.user ? '이기면 팀 +30점, 져도 +10점 · 한 주 60판까지 · 코인은 일반전처럼' : '리그전은 로그인한 계정만 할 수 있어요'}</div></div>
+    <div class="card lined" style="margin-top:12px"><h3>🏆 이번 주 팀 순위</h3><div id="lg-rank" class="center muted">불러오는 중…</div>
+      <h3 style="margin-top:12px">⭐ 이번 주 개인 TOP 3</h3><div id="lg-top" class="muted">불러오는 중…</div>
+      <div id="lg-me" class="small" style="margin-top:8px"></div>
+      <p class="small muted" style="margin-top:10px">매주 월요일 0시(한국 시간)에 새 주가 시작돼요. 지난주 1등 팀은 모두 <b>600코인 + 하이퍼볼 2개</b>! (다음에 들어올 때 자동으로 받아요)</p></div>`;
+  box.querySelector('#lg-play').onclick = () => { if (!leagueOpen()) { toast('리그는 저녁 7시~9시에만 열려요'); return openLeague(); } snd('click'); startMatch('league'); };
+  if (!sb) { $('lg-rank').textContent = '서버에 연결할 수 없어요'; $('lg-top').textContent = ''; return; }
+  try {
+    const [{ data: st }, { data: top }] = await Promise.all([sb.rpc('pp_league_standings'), sb.rpc('pp_league_top')]);
+    if (current !== 'league') return;
+    const rows = (st || []).slice(0, 3), order = [1, 0, 2].filter(i => rows[i]);
+    $('lg-rank').innerHTML = rows.length ? `<div class="lg-podium">${order.map(i => { const x = rows[i], t = LEAGUE_TEAMS[x.team] || {}; return `<div class="lg-pod p${i + 1} ${x.team === save.leagueTeam ? 'mine' : ''}"><div class="rk">${['🥇', '🥈', '🥉'][i]}</div><div class="bx" style="background:${t.color}"><div class="em">${t.em || ''}</div><div class="nm">${esc(t.name || x.team)}</div><div class="pt">${x.points}점</div><div class="small">참가 ${x.players}명 · 팀원 ${x.members}명</div></div></div>`; }).join('')}</div>` : '아직 기록이 없어요';
+    $('lg-top').innerHTML = (top && top.length) ? top.map((p, i) => `<div class="lg-row"><b class="jua">${['🥇', '🥈', '🥉'][i]}</b><span class="jua">${esc(p.nickname)}</span><span class="small">${lgTeamTxt(p.team)}</span><div class="spacer"></div><b class="jua">${p.points}점</b><span class="small">${p.wins}승/${p.games}판</span></div>`).join('') : '<div class="muted">아직 리그전을 한 사람이 없어요. 첫 번째가 되어 봐!</div>';
+    if (account.user) {
+      const { data: me } = await sb.from('pokepaper_league_points').select('points, wins, games').eq('user_id', account.user.id).eq('week', leagueWeek(0)).maybeSingle();
+      if (current === 'league' && $('lg-me')) $('lg-me').innerHTML = me ? `내 기록 (이번 주): <b>${me.points}점</b> · ${me.wins}승 / ${me.games}판` : '이번 주에 아직 리그전을 안 했어요';
+    }
+  } catch (e) { if ($('lg-rank')) $('lg-rank').textContent = '순위를 불러오지 못했어요'; }
+  leagueReward();
 }
 
 // ======================================================================
@@ -2271,7 +2495,7 @@ function startMatch(mode) {
   if (ban > 0 && ban <= 60) return toast(`기권해서 ${ban}초 동안 매칭을 할 수 없어요`);
   mmCleanup();
   Object.assign(MM, { on: true, mode, start: Date.now(), offer: null, busy: false, ready: false, room: null });
-  $('mt-title').textContent = mode === 'ranked' ? '경쟁전 상대 찾는 중…' : '일반전 상대 찾는 중…';
+  $('mt-title').textContent = mode === 'ranked' ? '경쟁전 상대 찾는 중…' : mode === 'league' ? '🏟 포켓리그 상대 찾는 중…' : '일반전 상대 찾는 중…';
   $('mt-info').innerHTML = `${esc(save.name)} · ${TIERS[myTier()]}`;
   $('mt-status').textContent = sb ? '매칭 서버 연결 중…' : '매칭 서버에 연결할 수 없어요';
   $('mt-ai').style.display = (!sb && mode !== 'ranked') ? '' : 'none';
@@ -2618,8 +2842,9 @@ if (typeof PP.uiArt === 'function') {
 // ---------- 메인 메뉴 (PC·모바일 같은 레이아웃) ----------
 const canHover = () => window.matchMedia('(hover:hover)').matches;
 const isDesk = () => window.matchMedia('(min-width:900px)').matches;
-const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n3';
+const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n4';
 const NEWS = [
+  { tag: '새 모드', ttl: '포켓리그 개막!', txt: '세 팀 중 하나를 골라 매일 저녁 7시~9시 리그전! 이기면 팀 +30점. 매주 1등 팀은 모두 600코인 + 하이퍼볼 2개!', items: ['ultraball'], go: 'league', btn: '포켓리그 가기' },
   { tag: '새 포켓몬', ttl: '메가뮤츠 X · Y 출현!', txt: '야생에서 뮤츠가 나타나면 30% 확률로 메가진화한 모습! X일지 Y일지는 무작위. 볼로 잡으면 메가 모습 그대로 내 포켓몬이 돼요.', pics: ['mewtwo_mega_x', 'mewtwo_mega_y'], go: 'mon', btn: '포켓몬 얻으러 가기' },
   { tag: '이벤트', ttl: '지가르데 빙고 뽑기 오픈!', txt: '1회 10코인 · 10연 100코인! 뽑을 때마다 빙고 숫자를 모아 줄 보상을 받고, 전체 빙고면 지가르데 알! 알은 같은 뽑기에서 나오는 망치로 깨요. 일반전 하루 한 판이면 무료 10연권!', items: ['zygarde_egg', 'zygarde_hammer', 'zg_ticket10'], go: 'zygarde', btn: '빙고 뽑으러 가기' },
   { tag: '새 포켓몬', ttl: '레쿠쟈 · 가이오가 · 그란돈 등장!', txt: '하늘·바다·대지의 전설 포켓몬이 덤불에 숨었어요. 가이오가·그란돈은 400코인으로 원시회귀!', pics: ['rayquaza', 'kyogre', 'groudon'], go: 'mon', btn: '포켓몬 얻으러 가기' },
@@ -2660,10 +2885,12 @@ function openHelp() {
     <h4>🏆 일반전 · 경쟁전</h4><p>일반전은 이기면 코인을 많이 받아요. 경쟁전은 성과에 따라 점수가 오르내리고, 100점마다 티어가 올라가요 (브론즈 → 포켓챔피언).</p>
     <h4>🎁 뽑기</h4><p>일반 뽑기(회복약·사탕), 스페셜 뽑기(지닌 물건·확정권), 볼 뽑기(몬스터볼~마스터볼). 포켓몬 얻기는 덤불을 골라 야생 포켓몬과 배틀하고 볼로 잡아요.</p>
     <h4>🔨 강화 · 진화</h4><p>코인으로 +10까지 강화해 능력치를 올려요. 진화는 정해진 코인만 모으면 바로!</p>
+    <h4>🏟 포켓리그</h4><p>세 팀(크레용 드래곤즈 · 연필 썬더볼츠 · 종이학 웨이브) 중 하나에 들어가 매일 저녁 7시~9시에 리그전! 이기면 팀 +30점, 져도 +10점. 매주 1등 팀은 600코인 + 하이퍼볼 2개.</p>
     <h4>📝 퀘스트</h4><p>매일 밤 12시(한국 시간)에 새 퀘스트 3개. 끝내면 코인 보상!</p>
     <h4>⌨ 조작 (PC)</h4><p>↑/↓ 로 메뉴 이동, Enter 로 열기, Esc 로 뒤로 가기.</p></div>
-    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn green" id="hp-ok">알겠어!</button></div>`);
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="hp-intro">📖 인트로 다시 보기</button><button class="btn green" id="hp-ok">알겠어!</button></div>`);
   box.querySelector('#hp-ok').onclick = closeModal;
+  box.querySelector('#hp-intro').onclick = () => { closeModal(); showIntro(); };
 }
 function newsHidden() { try { return localStorage.getItem(NEWS_KEY) === NEWS_VER; } catch (e) { return false; } }
 function newsShow(i) {
@@ -2674,6 +2901,7 @@ function newsShow(i) {
 function newsGo(n) {
   if (n.go === 'mon' || n.go === 'ball' || n.go === 'zygarde') { gachaTab = n.go; openGacha(); }
   else if (n.go === 'evo') { enhTab = 'evo'; openEnhance(); }
+  else if (n.go === 'league') openLeague();
 }
 function renderDesk() {
   if (!save) return;
@@ -2713,7 +2941,7 @@ $('dk-news').addEventListener('mouseleave', () => newsHover = false);
 $('dk-hide').onchange = () => { try { localStorage.setItem(NEWS_KEY, $('dk-hide').checked ? NEWS_VER : ''); } catch (e) {} snd('tick'); $('dk-news').style.display = $('dk-hide').checked ? 'none' : ''; };
 newsT = setInterval(() => { if (current === 'main' && isDesk() && !newsHover && !document.hidden && !$('modal').classList.contains('on')) newsShow(newsIdx + 1); }, 6000);
 // 키보드: ↑/↓ 이동, Enter 열기, Esc 뒤로
-const ESC_BACK = ['gacha', 'bag', 'mons', 'enhance', 'quest'];
+const ESC_BACK = ['gacha', 'bag', 'mons', 'enhance', 'quest', 'league'];
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tg = e.target, typing = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable);
@@ -2734,7 +2962,7 @@ document.addEventListener('keydown', e => {
 
 
 // ---------- PC 공통 화면 틀 (메인 외 화면) ----------
-const SHELL_SCREENS = ['gacha', 'bag', 'mons', 'enhance', 'quest', 'bush', 'match', 'result'];
+const SHELL_SCREENS = ['gacha', 'bag', 'mons', 'enhance', 'quest', 'league', 'bush', 'match', 'result'];
 const TAB_SCREENS = { gacha: '#g-tabs .tab', enhance: '#scr-enhance .tabs .tab' };
 function shellUpdate(id) {
   const on = SHELL_SCREENS.includes(id) && !!save;
@@ -2742,7 +2970,7 @@ function shellUpdate(id) {
   if (!on) return;
   $('dk-s-name').innerHTML = esc(save.name) + (isOwner() ? ownerBadge(save.name) : '') + (account.user ? '' : ' <span class="chip">게스트</span>');
   $('dk-s-tier').innerHTML = tierBadge(save.rankPts);
-  const back = ['gacha', 'bag', 'mons', 'enhance', 'quest'].includes(id);
+  const back = ['gacha', 'bag', 'mons', 'enhance', 'quest', 'league'].includes(id);
   $('dk-skeys').innerHTML = `<span>🖱 선택</span>${TAB_SCREENS[id] ? '<span><kbd>↑</kbd><kbd>↓</kbd> 메뉴 이동</span>' : ''}${back ? '<span><kbd>Esc</kbd> 뒤로</span>' : ''}`;
 }
 (function () {
@@ -3182,10 +3410,231 @@ async function tryFinishTrade() {
 }
 window.addEventListener('pagehide', () => { if (TRADE.cur && !TRADE.cur.done) TRADE.cur.send('cancel', {}); });
 
+// ---------- 첫 실행 인트로 만화 (showIntro) ----------
+const INTRO_KEY = 'pokepaper_intro_seen';
+function introSeen() { try { return localStorage.getItem(INTRO_KEY) === '1'; } catch (e) { return true; } }
+function showIntro() {
+  return new Promise(resolve => {
+    if (document.getElementById('ppintro')) return resolve();
+    const K = '#2b2420', SK = `stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+    const P = 'stroke="#3b3631" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+    const SKIN = '#f7d2ad', HAIR = '#231d1a', SHIRT = '#ffcf4a';
+    const bg = (w, h, inner) => `<svg class="ppi-bg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
+    const nar = (t, st = '') => `<div class="ppi-nar" style="${st}">${t}</div>`;
+    const bub = (t, st, tail = 'bl', cls = '') => `<div class="ppi-bub t-${tail} ${cls}" style="${st}">${t}</div>`;
+    const sfx = (t, st) => `<div class="ppi-sfx" style="${st}">${t}</div>`;
+    const mon = (sp, x, y, size, o = {}) => { let s = ''; try { s = PP.art(sp, { size, flip: !!o.flip }); } catch (e) {} return `<g class="ppi-m ${o.cls || ''}" style="--d:${o.d || 0}s"><g transform="translate(${x} ${y})">${s}</g></g>`; };
+    const limb = (d, c, w = 13) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w + 6}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const pencil = (x, y, a, len, c) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="0" y="-6" width="${len}" height="12" rx="2" fill="${c}" ${SK}/><path d="M0 -6 L-16 0 L0 6Z" fill="#f3d7a8" ${SK}/><path d="M-10 -2.3 L-16 0 L-10 2.3Z" fill="${c}"/></g>`;
+    const star = (x, y, r, c = '#fff3a0') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`;
+    // 한국 초등학생 (머리 중심 0,0 기준)
+    function kid(x, y, s, mood) {
+      let eyes, mouth;
+      if (mood === 'dream') {
+        eyes = [-11, 11].map(ex => `<ellipse cx="${ex}" cy="6" rx="6" ry="7.5" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="${ex + 2}" cy="2.5" r="3.8" fill="${K}"/><circle cx="${ex + 3.3}" cy="1.2" r="1.3" fill="#fff"/>`).join('');
+        mouth = `<ellipse cx="3" cy="21" rx="3" ry="3.6" fill="#b33a3a" stroke="${K}" stroke-width="2"/>`;
+      } else if (mood === 'grin') {
+        eyes = `<path d="M-16 9 Q-11 2 -6 9" fill="none" ${SK}/><path d="M6 9 Q11 2 16 9" fill="none" ${SK}/>`;
+        mouth = `<path d="M-10 16 Q0 31 10 16Z" fill="#b33a3a" ${SK}/>`;
+      } else {
+        eyes = [-11, 11].map(ex => `<ellipse cx="${ex}" cy="7" rx="3.6" ry="4.8" fill="${K}"/><circle cx="${ex + 1.2}" cy="5.4" r="1.3" fill="#fff"/>`).join('');
+        mouth = `<path d="M-6 19 Q0 25 6 19" fill="none" ${SK}/>`;
+      }
+      return `<g transform="translate(${x} ${y}) scale(${s})">
+        <path d="M-31 36 Q-36 70 -34 104 L34 104 Q36 70 31 36 Q0 27 -31 36Z" fill="${SHIRT}" ${SK}/>
+        <path d="M-32.5 62 L32.5 62 L33 72 L-33 72Z" fill="#5b8fd6"/>
+        <path d="M-10 32 Q0 41 10 32" fill="none" ${SK}/>
+        <ellipse cx="0" cy="-4" rx="38" ry="37" fill="${HAIR}" ${SK}/>
+        <ellipse cx="-31" cy="7" rx="6" ry="8" fill="${SKIN}" ${SK}/><ellipse cx="31" cy="7" rx="6" ry="8" fill="${SKIN}" ${SK}/>
+        <path d="M-30 -2 Q-31 34 0 35 Q31 34 30 -2 Q30 -20 0 -22 Q-30 -20 -30 -2Z" fill="${SKIN}" ${SK}/>
+        <path d="M-33 3 Q-37 -37 0 -40 Q37 -37 33 3 L27 -8 L20 0 L13 -11 L5 -2 L-3 -12 L-11 -2 L-18 -11 L-25 -1Z" fill="${HAIR}" ${SK}/>
+        <path d="M-14 -30 Q-4 -36 8 -33" fill="none" stroke="#5a4e48" stroke-width="3" stroke-linecap="round"/>
+        ${eyes}
+        <ellipse cx="-20" cy="16" rx="5" ry="3" fill="#f39a8e" opacity=".8"/><ellipse cx="20" cy="16" rx="5" ry="3" fill="#f39a8e" opacity=".8"/>
+        ${mouth}</g>`;
+    }
+    // 연필로 그린 피카츄 낙서 (공식 그림 아님, 직접 그린 낙서)
+    const doodle = `<path d="M24 44 L48 34 L40 22 L64 12 L56 0 L86 -18 L96 -4 L72 6 L80 18 L54 30 L58 44Z" fill="#ffe066" ${P}/>
+      <ellipse cx="0" cy="40" rx="30" ry="32" fill="#ffe066" ${P}/>
+      <path d="M-20 -30 L-44 -80 L-6 -40Z" fill="#ffe066" ${P}/><path d="M-44 -80 L-38 -67.5 L-34.5 -70Z" fill="${K}"/>
+      <path d="M20 -30 L46 -74 L6 -40Z" fill="#ffe066" ${P}/><path d="M46 -74 L39.5 -63 L36 -65.5Z" fill="${K}"/>
+      <ellipse cx="0" cy="-12" rx="40" ry="32" fill="#ffe066" ${P}/>
+      <circle cx="-15" cy="-16" r="5.5" fill="${K}"/><circle cx="-13.5" cy="-18" r="1.8" fill="#fff"/>
+      <circle cx="15" cy="-16" r="5.5" fill="${K}"/><circle cx="16.5" cy="-18" r="1.8" fill="#fff"/>
+      <circle cx="-28" cy="-1" r="7" fill="#e9573f" opacity=".9"/><circle cx="28" cy="-1" r="7" fill="#e9573f" opacity=".9"/>
+      <ellipse cx="0" cy="-8" rx="2" ry="1.3" fill="${K}"/><path d="M-7 -2 Q-3.5 3 0 -2 Q3.5 3 7 -2" fill="none" ${P}/>
+      <path d="M-14 26 Q-6 32 -2 26 M14 26 Q6 32 2 26" fill="none" ${P}/>
+      <ellipse cx="-16" cy="70" rx="10" ry="5" fill="#ffe066" ${P}/><ellipse cx="16" cy="70" rx="10" ry="5" fill="#ffe066" ${P}/>
+      <path d="M-20 52 l8 -8 M-14 58 l10 -10 M-6 62 l10 -10 M-30 -30 l8 -8 M-24 -36 l8 -8" stroke="#e0b830" stroke-width="2" stroke-linecap="round"/>`;
+
+    // 1. 방 (넓은 칸)
+    let lit = '';
+    [[392, 72, 36, '#b9b3cc'], [432, 56, 38, '#a9a3c2'], [474, 84, 56, '#c4bdd3']].forEach(([bx, by, bw, bc], b) => {
+      lit += `<rect x="${bx}" y="${by}" width="${bw}" height="${142 - by}" fill="${bc}" stroke="${K}" stroke-width="1.5"/>`;
+      for (let yy = by + 8, i = 0; yy < 134; yy += 11, i++) for (let xx = bx + 5, j = 0; xx < bx + bw - 6; xx += 9, j++)
+        lit += `<rect x="${xx}" y="${yy}" width="5" height="6" fill="${(i * 7 + j * 3 + b) % 4 ? '#ffe58a' : '#8d87a6'}"/>`;
+    });
+    let stripes = ''; for (let sx = 0; sx < 600; sx += 30) stripes += `<rect x="${sx}" y="0" width="12" height="232" fill="#ecdab4"/>`;
+    const trig = (cx, cy, a) => `<g transform="translate(${cx} ${cy}) rotate(${a})"><rect x="-6" y="-5" width="12" height="2.4" fill="${K}"/><rect x="-6" y="-1.2" width="12" height="2.4" fill="${K}"/><rect x="-6" y="2.6" width="12" height="2.4" fill="${K}"/></g>`;
+    const p1 = bg(600, 260, `<defs><linearGradient id="ppi-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b884"/><stop offset="1" stop-color="#9fb2dd"/></linearGradient></defs>
+      <rect width="600" height="260" fill="#f2e3c2"/>${stripes}
+      <rect y="232" width="600" height="28" fill="#d6ac72"/><path d="M0 232 H600 M60 232 L50 260 M170 232 L164 260 M300 232 L300 260 M430 232 L436 260 M545 232 L555 260" fill="none" ${SK} stroke-width="2"/>
+      <rect x="388" y="26" width="146" height="116" fill="url(#ppi-sky)"/><circle cx="508" cy="50" r="10" fill="#fff1b8"/>${lit}
+      <text x="451" y="70" font-family="Jua" font-size="9" text-anchor="middle" fill="#fff">103동</text>
+      <rect x="388" y="26" width="146" height="116" fill="none" ${SK} stroke-width="5"/><path d="M461 26 V142 M388 84 H534" fill="none" ${SK}/>
+      <rect x="380" y="140" width="162" height="8" fill="#fffaf0" ${SK}/>
+      <path d="M380 20 H566" ${SK} stroke-width="4"/><path d="M534 20 Q548 60 538 100 Q550 130 542 152 L562 152 L562 20Z" fill="#9cc7a0" ${SK}/>
+      <g transform="translate(118 60) rotate(-4)"><rect width="66" height="44" fill="#fff" ${SK}/>
+        <circle cx="33" cy="22" r="11" fill="#0047a0"/><path d="M22 22 A11 11 0 0 1 44 22 A5.5 5.5 0 0 1 33 22 A5.5 5.5 0 0 0 22 22Z" fill="#cd2e3a"/>
+        ${trig(11, 9, 56)}${trig(55, 35, 56)}${trig(55, 9, -56)}${trig(11, 35, -56)}
+        <rect x="24" y="-6" width="20" height="9" fill="rgba(246,226,140,.85)" transform="rotate(-6 34 -2)"/></g>
+      <g transform="translate(196 28) rotate(3)"><rect width="52" height="64" fill="#fffaf0" ${SK} stroke-width="2"/>
+        <text x="26" y="14" font-family="Jua" font-size="11" text-anchor="middle" fill="${K}">시간표</text>
+        <path d="M4 20 H48 M4 30 H48 M4 40 H48 M4 50 H48 M4 60 H48 M17 20 V60 M30 20 V60 M43 20 V60" stroke="#a9c4e8" stroke-width="1.3"/></g>
+      ${kid(300, 92, 1, 'happy')}
+      <path d="M470 110 L430 166 L506 166Z" fill="#fff3a0" opacity=".4"/>
+      <rect x="160" y="166" width="320" height="12" rx="3" fill="#c8935a" ${SK}/>
+      <rect x="172" y="178" width="296" height="54" fill="#b07a45" ${SK}/><rect x="290" y="186" width="80" height="24" rx="3" fill="#bf8a52" ${SK} stroke-width="2"/><circle cx="330" cy="198" r="3" fill="${K}"/>
+      ${pencil(197, 114, 98, 34, '#e05a47')}${pencil(205, 110, 90, 36, '#5b8fd6')}${pencil(212, 116, 84, 32, '#6bb35a')}${pencil(218, 112, 78, 34, '#f2c84b')}
+      <rect x="190" y="138" width="32" height="28" rx="3" fill="#7fb6d9" ${SK}/>
+      <path d="M448 166 L452 158 L472 158 L476 166Z" fill="#5b8fd6" ${SK}/><path d="M462 158 L446 118 L466 94" fill="none" ${SK} stroke-width="4"/><path d="M452 84 L488 96 L470 113Z" fill="#5b8fd6" ${SK}/>
+      <path d="M240 170 L300 160 L362 170 L300 177Z" fill="#fffdf4" ${SK}/><path d="M300 160 V177" ${SK} stroke-width="2"/>
+      ${limb('M274 132 Q250 152 268 163', SHIRT)}${limb('M326 132 Q352 150 334 161', SHIRT)}
+      ${pencil(272, 158, -60, 30, '#e05a47')}
+      <circle cx="268" cy="164" r="7" fill="${SKIN}" ${SK}/><circle cx="334" cy="162" r="7" fill="${SKIN}" ${SK}/>
+      <g transform="translate(108 170) rotate(-6)"><path d="M6 10 Q6 0 28 0 Q50 0 50 10 L52 62 L4 62Z" fill="#e05a47" ${SK}/><path d="M18 0 Q28 -14 38 0" fill="none" ${SK}/>
+        <rect x="12" y="30" width="32" height="24" rx="5" fill="#f07a62" ${SK}/><path d="M14 36 H42" stroke="${K}" stroke-width="2" stroke-dasharray="3 3"/><rect x="20" y="12" width="16" height="10" fill="#fff3b8" ${SK} stroke-width="2"/></g>`)
+      + nar('어느 저녁, 서울의 한 아파트.')
+      + bub('숙제 끝! 이제 그림 그려야지~', 'right:4%;top:8%', 'bl');
+
+    // 2. 공책에 그리는 손 (작은 칸)
+    let rings = ''; for (let rx = 62; rx < 300; rx += 16) rings += `<ellipse cx="${rx}" cy="28" rx="4" ry="8" fill="none" stroke="#777" stroke-width="2.5"/><circle cx="${rx}" cy="37" r="2.4" fill="${K}"/>`;
+    const p2 = bg(360, 260, `<rect width="360" height="260" fill="#c8935a"/><path d="M0 40 Q90 30 180 46 T360 40 M0 150 Q120 140 200 156 T360 150 M0 230 Q90 222 200 236 T360 228" fill="none" stroke="#b07a45" stroke-width="2"/>
+      ${pencil(26, 70, 70, 80, '#e05a47')}
+      <g transform="rotate(-4 180 140)"><rect x="46" y="28" width="262" height="230" rx="4" fill="#fffdf5" ${SK}/>${rings}
+        <g transform="translate(160 140) scale(.95)">${doodle}</g>
+        <path d="M272 86 Q260 66 272 52 Q276 66 286 62 Q294 80 280 90Z" fill="none" stroke="#e05a47" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="206" y="240" font-family="Gaegu" font-weight="700" font-size="20" fill="#555">피카츄 ★</text></g>
+      ${pencil(236, 236, -12, 120, '#6bb35a')}
+      ${limb('M282 100 Q320 80 372 60', SHIRT, 22)}
+      ${pencil(258, 122, -50, 70, '#f2c84b')}
+      <ellipse cx="282" cy="100" rx="15" ry="12" fill="${SKIN}" ${SK}/><path d="M270 104 Q264 110 270 114" fill="none" ${SK} stroke-width="2"/>`)
+      + nar('색연필로 쓱쓱, 하나씩 정성껏.')
+      + bub('꼬리는… 번개 모양!', 'left:5%;bottom:7%', 'r');
+
+    // 3. 상상하는 아이 (작은 칸)
+    const cloud = [[230, 70, 30], [262, 46, 32], [302, 54, 30], [320, 86, 26], [284, 100, 30], [244, 98, 24]];
+    const p3 = bg(360, 260, `<defs><radialGradient id="ppi-dream" cx=".7" cy=".3" r=".8"><stop offset="0" stop-color="#fff8d8"/><stop offset="1" stop-color="#cfe0f5"/></radialGradient></defs>
+      <rect width="360" height="260" fill="url(#ppi-dream)"/>${star(40, 40, 8)}${star(190, 160, 7)}${star(340, 150, 9)}${star(200, 24, 6)}
+      <circle cx="160" cy="96" r="6" fill="#fff" ${SK}/><circle cx="180" cy="80" r="9" fill="#fff" ${SK}/>
+      ${cloud.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${K}" stroke-width="6"/>`).join('')}
+      ${cloud.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}
+      <g transform="translate(240 66)"><path d="M0 -14 L-8 2 L-1 2 L-5 16 L9 -3 L1 -3 L5 -14Z" fill="#ffd84a" ${SK} stroke-width="2"/></g>
+      <g transform="translate(276 50)"><path d="M0 14 Q-12 6 -6 -6 Q-2 2 0 -14 Q8 -2 10 4 Q12 12 0 14Z" fill="#ff8a3d" ${SK} stroke-width="2"/></g>
+      <g transform="translate(306 78)"><path d="M0 -13 Q10 2 8 7 Q4 14 0 14 Q-4 14 -8 7 Q-10 2 0 -13Z" fill="#5b8fd6" ${SK} stroke-width="2"/></g>
+      <g transform="translate(270 96)"><path d="M-12 6 Q-10 -12 12 -8 Q10 10 -12 6Z" fill="#6bb35a" ${SK} stroke-width="2"/><path d="M-10 5 L9 -6" stroke="${K}" stroke-width="1.5"/></g>
+      ${kid(110, 128, 1.35, 'dream')}
+      ${limb('M60 262 Q52 212 90 182', SHIRT, 20)}${limb('M160 262 Q168 212 130 182', SHIRT, 20)}
+      <ellipse cx="92" cy="178" rx="13" ry="10" fill="${SKIN}" ${SK}/><ellipse cx="128" cy="178" rx="13" ry="10" fill="${SKIN}" ${SK}/>`)
+      + nar('그리고 상상했어.')
+      + bub('얘네가 진짜로 살아나서<br>배틀하면 어떨까…?', 'right:4%;bottom:7%', 'x', 'think');
+
+    // 4. 공책에서 튀어나오는 포켓몬 (작은 칸)
+    let rays = ''; for (let i = 0; i < 16; i += 2) { const a1 = i * Math.PI / 8 + .1, a2 = a1 + Math.PI / 8; rays += `<path d="M180 210 L${(180 + 420 * Math.cos(a1)).toFixed(1)} ${(210 - 420 * Math.sin(a1)).toFixed(1)} L${(180 + 420 * Math.cos(a2)).toFixed(1)} ${(210 - 420 * Math.sin(a2)).toFixed(1)}Z" fill="#f9d65c" opacity=".85"/>`; }
+    const scraps = [[50, 96, 20], [318, 60, -30], [118, 150, 45], [250, 150, 15], [30, 190, -20], [330, 190, 35]].map(([x, y, a]) => `<rect x="${x}" y="${y}" width="11" height="15" fill="#fffdf5" ${SK} stroke-width="2" transform="rotate(${a} ${x} ${y})"/>`).join('');
+    const p4 = bg(360, 260, `<rect width="360" height="260" fill="#2f3a5c"/>${rays}<circle cx="180" cy="214" r="62" fill="#fffbe0" opacity=".9"/>${scraps}
+      ${star(30, 40, 9)}${star(336, 120, 8)}${star(176, 150, 6)}
+      <path d="M70 252 L90 198 L180 208 L270 198 L290 252 L180 260Z" fill="#fffdf5" ${SK}/><path d="M180 208 V260 M100 214 L170 222 M96 228 L170 236 M260 214 L190 222 M264 228 L190 236" fill="none" ${SK} stroke-width="1.5"/>
+      ${mon('pikachu', 8, 92, 96, { cls: 'jump', d: .3 })}${mon('squirtle', 88, 54, 90, { cls: 'jump', d: .5 })}${mon('bulbasaur', 176, 58, 90, { cls: 'jump', d: .7, flip: true })}${mon('charmander', 254, 88, 96, { cls: 'jump', d: .9, flip: true })}`)
+      + nar('그 순간— 공책이 반짝!')
+      + sfx('팔락!', 'right:5%;bottom:6%');
+
+    // 5. 종이 배틀 (작은 칸)
+    const p5 = bg(360, 260, `<rect width="360" height="150" fill="#cfe6f2"/><rect y="150" width="360" height="110" fill="#bfdca0"/><path d="M0 150 H360" ${SK}/>
+      <ellipse cx="60" cy="40" rx="26" ry="10" fill="#fff" ${SK} stroke-width="2"/><ellipse cx="300" cy="28" rx="22" ry="8" fill="#fff" ${SK} stroke-width="2"/>
+      <ellipse cx="82" cy="222" rx="72" ry="18" fill="#a9cf86" ${SK}/><ellipse cx="272" cy="172" rx="64" ry="16" fill="#a9cf86" ${SK}/>
+      ${mon('charmander', 214, 66, 112, { flip: true, cls: 'zap' })}
+      ${mon('pikachu', 20, 112, 122)}
+      <path d="M128 156 L166 118 L176 136 L214 100 L222 118 L262 90 L232 130 L222 114 L182 146 L172 130Z" fill="#ffe14d" ${SK}/>
+      <path d="M262 84 L272 98 L288 92 L280 106 L294 116 L276 116 L272 132 L262 118 L248 124 L254 108 L240 98 L256 98Z" fill="#fff" ${SK} stroke-width="2"/>`)
+      + nar('종이 배틀, 시작!')
+      + sfx('지지직!', 'left:38%;top:14%')
+      + bub('피카츄, 10만볼트!', 'right:4%;bottom:7%', 'r');
+
+    // 6. 마지막 (넓은 칸)
+    let rays6 = ''; for (let i = 0; i < 18; i += 2) { const a1 = i * Math.PI / 9, a2 = a1 + Math.PI / 9; rays6 += `<path d="M300 110 L${(300 + 500 * Math.cos(a1)).toFixed(1)} ${(110 - 500 * Math.sin(a1)).toFixed(1)} L${(300 + 500 * Math.cos(a2)).toFixed(1)} ${(110 - 500 * Math.sin(a2)).toFixed(1)}Z" fill="#ffe39a"/>`; }
+    const p6 = bg(600, 260, `<rect width="600" height="260" fill="#fff4cf"/>${rays6}${star(150, 40, 9)}${star(470, 50, 10)}${star(520, 150, 7)}${star(90, 130, 7)}
+      ${limb('M326 132 Q350 160 338 190', SHIRT)}
+      ${kid(300, 96, 1, 'grin')}
+      ${pencil(246, 30, 90, 34, '#e05a47')}
+      ${limb('M274 132 Q250 110 246 72', SHIRT)}<circle cx="246" cy="66" r="8" fill="${SKIN}" ${SK}/>${star(232, 16, 9, '#fff')}
+      <rect x="0" y="200" width="600" height="60" fill="#c8935a"/><path d="M0 200 H600" ${SK}/>
+      <path d="M210 252 L232 214 L300 220 L368 214 L390 252 L300 258Z" fill="#fffdf5" ${SK}/><path d="M300 220 V258" ${SK} stroke-width="1.5"/>
+      ${mon('bulbasaur', 112, 150, 88)}${mon('squirtle', 182, 156, 82)}${mon('pikachu', 334, 152, 86, { flip: true })}${mon('charmander', 404, 140, 96, { flip: true })}`)
+      + bub('이제 너의 그림으로<br>배틀을 시작해 봐!', 'right:4%;top:7%', 'bl');
+
+    const PAGES = [[p1, p2, p3], [p4, p5, p6]], TOTAL = 6;
+    const ov = document.createElement('div');
+    ov.id = 'ppintro';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '포켓페이퍼 인트로 만화');
+    ov.innerHTML = `<div class="ppi-top"><div class="ppi-title">포켓페이퍼 · 프롤로그</div><button class="btn ppi-skip">건너뛰기 ▶▶</button></div>
+      <div class="ppi-stage"></div>
+      <div class="ppi-bot"><div class="ppi-dots">${'<i></i>'.repeat(TOTAL)}</div><span class="ppi-hint">화면을 눌러도 넘어가요</span><button class="btn yellow ppi-next">다음 ▶</button></div>`;
+    document.body.appendChild(ov);
+    const stage = ov.querySelector('.ppi-stage'), nextBtn = ov.querySelector('.ppi-next'), dots = ov.querySelectorAll('.ppi-dots i');
+    const oldOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    let pi = 0, shown = 0, busy = false, done = false;
+    const step = () => pi * 3 + shown;
+    function renderPage(i, anim) {
+      stage.innerHTML = `<div class="ppi-page p${i}${anim ? ' in' : ''}">` + PAGES[i].map((p, k) => `<div class="ppi-panel" style="grid-area:${'abc'[k]}">${p}</div>`).join('') + '</div>';
+    }
+    function update() {
+      dots.forEach((d, k) => d.classList.toggle('on', k < step()));
+      const last = step() >= TOTAL;
+      nextBtn.textContent = last ? '시작하기! ▶' : '다음 ▶';
+      nextBtn.classList.toggle('green', last); nextBtn.classList.toggle('yellow', !last);
+    }
+    function reveal() {
+      const pg = stage.firstElementChild, el = pg.children[shown];
+      el.classList.add('on'); shown++; update();
+      if (el.offsetTop + el.offsetHeight > pg.scrollTop + pg.clientHeight) pg.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
+    }
+    function next() {
+      if (busy || done) return;
+      if (shown < PAGES[pi].length) { snd('tick'); return reveal(); }
+      if (pi < PAGES.length - 1) {
+        busy = true; snd('page');
+        stage.firstElementChild.classList.add('out');
+        setTimeout(() => { pi++; shown = 0; renderPage(pi, true); reveal(); busy = false; }, 340);
+        return;
+      }
+      finish();
+    }
+    function finish() {
+      if (done) return; done = true;
+      try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) {}
+      window.removeEventListener('keydown', onKey, true);
+      snd('click'); ov.classList.add('bye');
+      setTimeout(() => { ov.remove(); document.body.style.overflow = oldOverflow; resolve(); }, 250);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return finish(); }
+      if (e.target && e.target.closest && e.target.closest('#ppintro button')) { e.stopPropagation(); return; }
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); next(); }
+    }
+    window.addEventListener('keydown', onKey, true);
+    stage.addEventListener('click', next);
+    nextBtn.addEventListener('click', e => { e.stopPropagation(); next(); });
+    ov.querySelector('.ppi-skip').addEventListener('click', e => { e.stopPropagation(); finish(); });
+    renderPage(0, false); reveal();
+  });
+}
+
 // ---------- boot ----------
 window.__pp = { get save() { return save; }, get B() { return B; }, account, MM, persist, goMain, CLIENT_ID, SAVE_KEY };
 (async function boot() {
   show('auth');
+  if (!introSeen()) await showIntro();
   if (sb) {
     try {
       const { data } = await sb.auth.getSession();

@@ -211,13 +211,48 @@ var MOVE_ROWS = [
  ['hypervoice','하이퍼보이스','normal','special',90,100,10,{},'시끄러운 큰 목소리로 공격한다.'],
  ['fly','공중날기','flying','physical',90,95,15,{charge:'하늘 높이 날아올랐다!',semiInv:'fly'},'1턴째에 하늘로 날아올라 공격을 피하고 2턴째에 공격한다.'],
  ['petalblizzard','꽃보라','grass','physical',90,100,15,{},'꽃보라를 거세게 일으켜 공격한다.'],
+ /* 테오키스 · 칠색조 · 루나아라 · 자시안 · 자마젠타 (9세대 레벨업 기술) */
+ ['wrap','김밥말이','normal','physical',15,90,20,{bind:true},'긴 몸이나 덩굴로 4~5턴 휘감는다. 매 턴 최대 HP의 1/8 데미지, 그동안 교체할 수 없다.'],
+ ['leer','째려보기','normal','status',0,100,30,{foeStats:{def:-1}},'날카로운 눈빛으로 노려봐 상대의 방어를 1랭크 떨어뜨린다.'],
+ ['nightshade','나이트헤드','ghost','special',0,100,15,{fixedDmg:'level'},'무서운 환영을 보여 자신의 레벨만큼 데미지를 준다.'],
+ ['teleport','순간이동','psychic','status',0,0,20,{priority:-6,selfSwitch:true},'반드시 나중에 움직이며, 동료와 교체한다(HP 비율이 가장 높은 동료로 자동 교체).'],
+ ['knockoff','탁쳐서떨구기','dark','physical',65,100,20,{powerFn:'knockoff'},'상대를 탁 쳐서 공격한다. 상대가 지닌 물건이 있으면 위력이 1.5배.'],
+ ['psyshock','사이코쇼크','psychic','special',80,100,10,{useDef:true},'염동력을 실체화해 공격한다. 상대의 특방이 아닌 방어로 데미지를 계산한다.'],
+ ['gravity','중력','psychic','status',0,0,5,{gravity:true},'5턴 동안 중력을 강하게 한다. 모든 기술이 잘 맞고, 비행타입·전자부유도 땅타입 기술에 맞는다.'],
+ ['skillswap','스킬스왑','psychic','status',0,0,10,{noEffect:true},'상대와 특성을 바꾼다. 특성이 없는 포켓페이퍼에서는 실패한다.'],
+ ['zenheadbutt','사념의박치기','psychic','physical',80,90,15,{sec:{chance:20,flinch:true}},'생각의 힘을 이마에 모아 부딪친다. 20% 확률로 상대를 풀죽게 한다.'],
+ ['cosmicpower','코스믹파워','psychic','status',0,0,20,{selfStats:{def:1,spd:1}},'우주의 힘을 받아 방어와 특수방어를 1랭크 올린다.'],
+ ['psychoboost','사이코부스트','psychic','special',140,90,5,{afterStats:{spa:-2}},'온 힘을 다해 공격한다. 사용 후 자신의 특수공격이 2랭크 떨어진다.'],
+ ['gust','바람일으키기','flying','special',40,100,35,{},'날개로 바람을 일으켜 공격한다. 공중날기 중인 상대에게도 맞는다.'],
+ ['whirlwind','날려버리기','normal','status',0,0,20,{priority:-6,forceOut:true},'상대를 날려 보내 다른 포켓몬으로 강제로 교체시킨다. 반드시 나중에 움직인다.'],
+ ['weatherball','웨더볼','normal','special',50,100,10,{weatherBall:true},'날씨의 힘으로 공격한다. 비가 오면 물타입, 쾌청이면 불꽃타입이 되고 위력이 2배.'],
+ ['extrasensory','신통력','psychic','special',80,100,20,{sec:{chance:10,flinch:true}},'보이지 않는 신비한 힘으로 공격한다. 10% 확률로 상대를 풀죽게 한다.'],
+ ['sacredfire','성스러운불꽃','fire','physical',100,95,5,{sec:{chance:50,status:'brn'}},'신비한 불꽃으로 태운다. 50% 확률로 화상.'],
+ ['sunnyday','쾌청','fire','status',0,0,5,{weather:'sun'},'5턴 동안 햇살을 강하게 한다. 불꽃 기술 위력 1.5배, 물 기술 위력 절반, 솔라빔을 바로 쓸 수 있다.'],
+ ['skyattack','불새','flying','physical',140,90,5,{charge:'격렬한 빛에 휩싸였다!',crit:1,sec:{chance:30,flinch:true}},'1턴째에 힘을 모으고 2턴째에 부딪친다. 급소에 맞기 쉽고 30% 확률로 풀죽게 한다.'],
+ ['overheat','오버히트','fire','special',130,90,5,{afterStats:{spa:-2}},'전력으로 불꽃을 뿜는다. 사용 후 자신의 특수공격이 2랭크 떨어진다.'],
+ ['moongeistbeam','섀도레이','ghost','special',100,100,5,{},'루나아라의 전용기. 달빛을 머금은 괴이한 빛을 쏘아 공격한다.'],
+ ['hypnosis','최면술','psychic','status',0,60,20,{status:'slp'},'최면을 걸어 상대를 잠재운다.'],
+ ['confuseray','이상한빛','ghost','status',0,100,10,{confuse:true},'수상한 빛을 보여 상대를 혼란시킨다.'],
+ ['moonlight','달의불빛','fairy','status',0,0,5,{heal:0.5},'달의 힘으로 최대 HP의 절반을 회복한다.'],
+ ['nightdaze','나이트버스트','dark','special',85,95,10,{sec:{chance:40,foeStats:{acc:-1}}},'칠흑의 충격파를 날린다. 40% 확률로 상대의 명중률을 1랭크 떨어뜨린다.'],
+ ['moonblast','문포스','fairy','special',95,100,15,{sec:{chance:30,foeStats:{spa:-1}}},'달의 힘을 빌려 공격한다. 30% 확률로 상대의 특수공격을 1랭크 떨어뜨린다.'],
+ ['phantomforce','고스트다이브','ghost','physical',90,100,10,{charge:'모습을 감췄다!',semiInv:'phantom',breakProtect:true},'1턴째에 모습을 감춰 공격을 피하고 2턴째에 공격한다. 방어 중인 상대도 공격할 수 있다.'],
+ ['dreameater','꿈먹기','psychic','special',100,100,15,{drain:0.5,needSleep:true},'잠든 상대의 꿈을 먹는다. 준 데미지의 절반만큼 회복. 상대가 잠들어 있지 않으면 실패한다.'],
+ ['wideguard','와이드가드','rock','status',0,0,10,{priority:3,noEffect:true},'여러 대상을 노리는 기술을 막는다. 1대1 배틀에서는 실패한다.'],
+ ['howl','멀리짖기','normal','status',0,0,40,{selfStats:{atk:1}},'크게 짖어 기합을 넣어 공격을 1랭크 올린다.'],
+ ['sacredsword','성스러운칼','fighting','physical',90,100,15,{ignoreStages:true},'긴 뿔이나 칼날로 벤다. 상대의 방어·회피 랭크 변화를 무시한다.'],
+ ['ironhead','아이언헤드','steel','physical',80,100,15,{sec:{chance:30,flinch:true}},'강철처럼 단단한 머리로 부딪친다. 30% 확률로 상대를 풀죽게 한다.'],
+ ['nobleroar','부르짖기','normal','status',0,100,30,{foeStats:{atk:-1,spa:-1}},'위협하듯 울부짖어 상대의 공격과 특수공격을 1랭크씩 떨어뜨린다.'],
+ ['gigaimpact','기가임팩트','normal','physical',150,90,5,{recharge:true},'온 힘을 다해 부딪친다. 다음 턴은 움직일 수 없다.'],
+ ['bodypress','바디프레스','fighting','physical',80,100,10,{useOwnDef:true},'몸으로 덮쳐 누른다. 자신의 공격 대신 방어가 높을수록 데미지가 커진다.'],
  ['struggle','발버둥','typeless','physical',50,0,1,{struggle:true},'쓸 수 있는 기술이 없을 때 발버둥친다. 최대 HP의 1/4을 반동으로 받는다.']
 ];
 PP.MOVES = {};
 MOVE_ROWS.forEach(function (r) {
   var m = { id:r[0], name:r[1], type:r[2], cat:r[3], power:r[4], acc:r[5], pp:r[6], priority:0, desc:r[8] };
   var x = r[7]; Object.keys(x).forEach(function (k) { m[k] = x[k]; });
-  m.target = (m.cat !== 'status' || m.foeStats || m.status || m.confuse || m.leechSeed || m.worrySeed || m.disable || m.transform || m.reflectType || m.healFoe || m.swapStages || m.lockOn) ? 'foe' : 'self';
+  m.target = (m.cat !== 'status' || m.foeStats || m.status || m.confuse || m.leechSeed || m.worrySeed || m.disable || m.transform || m.reflectType || m.healFoe || m.swapStages || m.lockOn || m.forceOut) ? 'foe' : 'self';
   PP.MOVES[m.id] = m;
 });
 
@@ -267,7 +302,22 @@ PP.SPECIES = {
     { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#3f6fc8', color2:'#d94b4b', dex:382, desc:'큰비를 내려 바다를 넓혔다고 전해지는 해저 포켓몬.' }),
   groudon: S('groudon','그란돈',['ground'],[100,150,140,100,90,90],
     [],
-    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#c8443a', color2:'#3a3a40', dex:383, desc:'햇살을 강하게 해 대륙을 넓혔다고 전해지는 대륙 포켓몬.' })
+    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#c8443a', color2:'#3a3a40', dex:383, desc:'햇살을 강하게 해 대륙을 넓혔다고 전해지는 대륙 포켓몬.' }),
+  deoxys: S('deoxys','테오키스',['psychic'],[50,150,50,150,50,150],
+    [],
+    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:270, color:'#e0603a', color2:'#3fb6b0', dex:386, desc:'운석에 붙어 온 우주 바이러스가 변이해 태어났다는 DNA 포켓몬. 가슴의 수정체로 생각한다.' }),
+  hooh: S('hooh','칠색조',['fire','flying'],[106,130,90,110,154,90],
+    [],
+    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:306, color:'#e8483a', color2:'#f2c84a', dex:250, desc:'일곱 빛깔로 빛나는 날개로 세계의 하늘을 날아다닌다는 무지개 포켓몬.' }),
+  lunala: S('lunala','루나아라',['psychic','ghost'],[137,113,89,137,107,97],
+    [],
+    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:340, color:'#2e2a5c', color2:'#f2d36a', dex:792, desc:'달의 화신이라 불리는 문 포켓몬. 넓은 날개로 빛을 빨아들여 낮을 밤으로 바꾼다.' }),
+  zacian: S('zacian','자시안',['fairy'],[92,120,115,80,115,138],
+    [],
+    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#3f7fc8', color2:'#d8484a', dex:888, desc:'옛날 가라르를 구했다는 전설의 영웅 포켓몬(역전의 용사). 아름다운 몸놀림으로 적을 압도한다.' }),
+  zamazenta: S('zamazenta','자마젠타',['fighting'],[92,120,115,80,115,138],
+    [],
+    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#2f5aa8', color2:'#c8443a', dex:889, desc:'자시안과 함께 가라르를 지켰다는 전설의 영웅 포켓몬(역전의 용사). 어떤 공격도 받아내는 방패 같은 몸.' })
 };
 
 /* 진화형 (덤불·보상에 등장하지 않음: evolvedOnly, rarity 0) */
@@ -334,6 +384,13 @@ var LS9 = {
   rayquaza: [[1,'scaryface'],[1,'twister'],[1,'ancientpower'],[1,'airslash'],[1,'dragonascent'],[9,'crunch'],[18,'dragondance'],[27,'extremespeed'],[36,'dragonpulse'],[45,'hypervoice'],[54,'rest'],[63,'fly'],[72,'hurricane'],[81,'outrage'],[90,'hyperbeam']],
   kyogre: [[1,'bodyslam'],[1,'scaryface'],[1,'ancientpower'],[1,'waterpulse'],[1,'originpulse'],[9,'aquatail'],[18,'calmmind'],[27,'muddywater'],[36,'icebeam'],[45,'sheercold'],[54,'aquaring'],[72,'hydropump'],[81,'doubleedge'],[90,'waterspout']],
   groudon: [[1,'scaryface'],[1,'ancientpower'],[1,'mudshot'],[1,'lavaplume'],[1,'precipiceblades'],[9,'earthpower'],[18,'bulkup'],[27,'earthquake'],[36,'hammerarm'],[45,'fissure'],[54,'rest'],[72,'fireblast'],[81,'solarbeam'],[90,'eruption']],
+  // 테오키스(노말폼)·칠색조·루나아라·자시안·자마젠타(역전의 용사): PokeAPI scarlet-violet level-up.
+  // 루나아라의 섀도레이는 원작에서 진화할 때(Lv0) 배우지만 여기선 야생으로만 나와서 1로 둠. 자마젠타 바디프레스는 사용자 요청 전용기(원작 레벨업 아님).
+  deoxys: [[1,'wrap'],[1,'leer'],[7,'nightshade'],[13,'teleport'],[19,'knockoff'],[25,'psyshock'],[31,'psychic'],[37,'gravity'],[43,'skillswap'],[49,'zenheadbutt'],[55,'cosmicpower'],[61,'recover'],[67,'psychoboost'],[73,'hyperbeam']],
+  hooh: [[1,'gust'],[1,'whirlwind'],[1,'ancientpower'],[1,'weatherball'],[9,'lifedew'],[18,'safeguard'],[27,'calmmind'],[36,'extrasensory'],[45,'recover'],[54,'sacredfire'],[63,'sunnyday'],[72,'fireblast'],[81,'futuresight'],[90,'skyattack'],[99,'overheat']],
+  lunala: [[1,'confusion'],[1,'hypnosis'],[1,'teleport'],[1,'cosmicpower'],[1,'moongeistbeam'],[7,'nightshade'],[14,'confuseray'],[21,'airslash'],[28,'shadowball'],[35,'moonlight'],[42,'nightdaze'],[49,'psychic'],[56,'moonblast'],[63,'phantomforce'],[70,'dreameater'],[77,'wideguard']],
+  zacian: [[1,'bite'],[1,'quickattack'],[1,'metalclaw'],[1,'howl'],[1,'quickguard'],[1,'sacredsword'],[11,'slash'],[22,'swordsdance'],[33,'ironhead'],[44,'nobleroar'],[55,'crunch'],[66,'moonblast'],[77,'closecombat'],[88,'gigaimpact']],
+  zamazenta: [[1,'bite'],[1,'quickattack'],[1,'metalclaw'],[1,'howl'],[1,'wideguard'],[1,'bodypress'],[11,'slash'],[22,'irondefense'],[33,'ironhead'],[44,'metalburst'],[55,'crunch'],[66,'moonblast'],[77,'closecombat'],[88,'gigaimpact']],
 };
 Object.keys(LS9).forEach(function (id) { SP[id].learnset = LS9[id]; });
 SP.dialga_origin.learnset = cloneLs('dialga'); SP.palkia_origin.learnset = cloneLs('palkia');
@@ -880,8 +937,15 @@ function movePower(b, s, mv, atkMon, defMon) {
       return r >= 4 ? 150 : r >= 3 ? 120 : r >= 2 ? 80 : r >= 1 ? 60 : 40;
     }
     if (mv.powerFn === 'gyroball') return Math.min(150, Math.floor(25 * ts / us) + 1);
+    if (mv.powerFn === 'knockoff') { var km = defMon || act(b, 1 - s); return km && km.item ? Math.floor(mv.power * 1.5) : mv.power; }
   }
   return mv.power;
+}
+// 중력: 땅 기술이 비행타입·전자부유에도 맞음
+function gravityOn(b) { return !!(b.field && b.field.gravity > 0); }
+function typeEffG(b, type, types) {
+  if (type === 'ground' && gravityOn(b)) types = types.filter(function (t) { return t !== 'flying'; });
+  return PP.typeEff(type, types);
 }
 
 // 데미지 계산 (rng 미사용). o: { crit, roll, atkMon, defMon (기본은 현재 액티브), defSide }
@@ -892,9 +956,10 @@ function calcDamage(b, s, mv, o) {
   var useAStages = !o.atkMon || o.atkMon === act(b, s);
   var useDStages = !o.defMon || o.defMon === act(b, 1 - s);
   var type = mv.type;
-  var eff = type === 'typeless' ? 1 : PP.typeEff(type, useDStages ? typesOf(b, 1 - s) : spc(dm).types);
-  if (type === 'ground' && useDStages && D.volatile.magnetRise > 0) eff = 0;
+  var eff = type === 'typeless' ? 1 : typeEffG(b, type, useDStages ? typesOf(b, 1 - s) : spc(dm).types);
+  if (type === 'ground' && useDStages && D.volatile.magnetRise > 0 && !gravityOn(b)) eff = 0;
   if (!eff) return { dmg:0, eff:0 };
+  if (mv.fixedDmg === 'level') return { dmg:Math.max(1, am.level), eff:1 };   // 나이트헤드: 레벨만큼 고정 데미지
   var power = movePower(b, s, mv, o.atkMon && !useAStages ? am : null, o.defMon && !useDStages ? dm : null);
   if (!power) return { dmg:0, eff:eff };   // 고정 데미지 기술(카운터·일격필살 등)은 따로 처리
   var it = am.item && PP.ITEMS[am.item];
@@ -902,8 +967,8 @@ function calcDamage(b, s, mv, o) {
   if (asp.innateBoost && asp.innateBoost.types.indexOf(type) >= 0) power = Math.floor(power * asp.innateBoost.mult);
   else if (it && it.boostTypes && it.boostTypes.indexOf(type) >= 0 && (!it.species || it.species === am.species || it.species === asp.baseSpecies)) power = Math.floor(power * it.mult);
   var phys = mv.cat === 'physical';
-  var ak = phys ? 'atk' : 'spa', dk = (phys || mv.useDef) ? 'def' : 'spd';
-  var as = useAStages ? A.stages[ak] : 0, ds = useDStages ? D.stages[dk] : 0;
+  var ak = mv.useOwnDef ? 'def' : phys ? 'atk' : 'spa', dk = (phys || mv.useDef) ? 'def' : 'spd';   // 바디프레스: 자신의 방어로 계산
+  var as = useAStages ? A.stages[ak] : 0, ds = (useDStages && !mv.ignoreStages) ? D.stages[dk] : 0;   // 성스러운칼: 상대 랭크 무시
   if (o.crit) { if (as < 0) as = 0; if (ds > 0) ds = 0; }
   var a = Math.floor(am.stats[ak] * stageMul(as)), d = Math.max(1, Math.floor(dm.stats[dk] * stageMul(ds)));
   if (it && it.statMult && it.species === am.species) a *= it.statMult;
@@ -913,6 +978,7 @@ function calcDamage(b, s, mv, o) {
   if (type !== 'typeless' && (useAStages ? typesOf(b, s) : spc(am).types).indexOf(type) >= 0) dmg = Math.floor(dmg * 1.5);
   var F = b.field || {};
   if (F.weather === 'rain') { if (type === 'water') dmg = Math.floor(dmg * 1.5); else if (type === 'fire') dmg = Math.floor(dmg * 0.5); }
+  if (F.weather === 'sun') { if (type === 'fire') dmg = Math.floor(dmg * 1.5); else if (type === 'water') dmg = Math.floor(dmg * 0.5); }
   if (F.terrain === 'electric' && type === 'electric') dmg = Math.floor(dmg * 1.3);
   dmg = Math.floor(dmg * eff);
   if (phys && am.status === 'brn') dmg = Math.floor(dmg / 2);
@@ -1096,8 +1162,15 @@ function useMove(b, ev, s, a, ctx) {
   }
   v.lastMove = mv.id; b.lastMoveUsed = mv.id;
   var sure = !!v.lockOn && !mv.lockOn; if (sure) v.lockOn = false;   // 록온: 다음 기술 필중
+  // 웨더볼: 비 → 물, 쾌청 → 불꽃, 위력 2배
+  var WF = b.field || {};
+  if (mv.weatherBall && (WF.weather === 'rain' || WF.weather === 'sun')) {
+    var wb = {}; Object.keys(mv).forEach(function (k) { wb[k] = mv[k]; });
+    wb.type = WF.weather === 'rain' ? 'water' : 'fire'; wb.power = mv.power * 2; mv = wb;
+  }
+  var sunSkip = mv.id === 'solarbeam' && WF.weather === 'sun';   // 쾌청이면 솔라빔을 바로 발사
 
-  if (mv.charge && !wasCharging) { v.charging = slot; if (mv.semiInv) v.semiInv = mv.semiInv; txt(b, ev, J(name, '은는') + ' ' + mv.charge); return; }
+  if (mv.charge && !wasCharging && !sunSkip) { v.charging = slot; if (mv.semiInv) v.semiInv = mv.semiInv; txt(b, ev, J(name, '은는') + ' ' + mv.charge); return; }
   v.charging = null; v.semiInv = null;
   var rampEnd = false;
   if (mv.rampage) {
@@ -1115,7 +1188,7 @@ function useMove(b, ev, s, a, ctx) {
     if (mv.breakProtect) { D.volatile.protect = false; D.volatile.quickGuard = false; txt(b, ev, J(fname, '은는') + ' 지키기가 풀렸다!'); }
     else { txt(b, ev, J(fname, '은는') + ' 공격으로부터 몸을 지켰다!'); cancel(); return; }
   }
-  if (D.volatile.semiInv && !sure && ['thunder','hurricane','twister'].indexOf(mv.id) < 0) { txt(b, ev, '하지만 ' + fname + '에게는 맞지 않았다!'); cancel(); return; }
+  if (D.volatile.semiInv && !sure && (D.volatile.semiInv !== 'fly' || ['thunder','hurricane','twister','gust'].indexOf(mv.id) < 0)) { txt(b, ev, '하지만 ' + fname + '에게는 맞지 않았다!'); cancel(); return; }
 
   // 타입 무효
   var eff, dTypes = typesOf(b, 1 - s);
@@ -1124,11 +1197,12 @@ function useMove(b, ev, s, a, ctx) {
     if ((mv.powder || mv.leechSeed) && dTypes.indexOf('grass') >= 0) eff = 0;
     if (mv.status === 'par' && mv.type === 'electric' && PP.typeEff('electric', dTypes) === 0) eff = 0;
   } else {
-    eff = mv.type === 'typeless' ? 1 : PP.typeEff(mv.type, dTypes);
-    if (mv.type === 'ground' && D.volatile.magnetRise > 0) eff = 0;
+    eff = mv.type === 'typeless' ? 1 : typeEffG(b, mv.type, dTypes);
+    if (mv.type === 'ground' && D.volatile.magnetRise > 0 && !gravityOn(b)) eff = 0;
   }
   if (mv.ohko === 'ice' && dTypes.indexOf('ice') >= 0) eff = 0;
   if (eff === 0) { txt(b, ev, fname + '에게는 효과가 없는 것 같다...'); cancel(); return; }
+  if (mv.needSleep && dm.status !== 'slp') { txt(b, ev, fname + '에게는 효과가 없는 것 같다...'); return; }   // 꿈먹기
 
   // 일격필살 (땅가르기·절대영도): 명중 = 30(절대영도는 얼음타입 아니면 20) + 레벨 차, 랭크 무시
   if (mv.ohko) {
@@ -1143,7 +1217,7 @@ function useMove(b, ev, s, a, ctx) {
   // 명중
   var rainSure = (b.field && b.field.weather === 'rain') && (mv.id === 'thunder' || mv.id === 'hurricane');
   if (mv.acc > 0 && !sure && !rainSure) {
-    var hit = mv.acc * accMul(A.stages.acc - D.stages.eva);
+    var hit = mv.acc * accMul(A.stages.acc - (mv.ignoreStages ? 0 : D.stages.eva)) * (gravityOn(b) ? 5 / 3 : 1);
     if (rnd(b) * 100 >= hit) { txt(b, ev, '하지만 ' + fname + '에게는 맞지 않았다!'); cancel(); return; }
   }
 
@@ -1181,7 +1255,7 @@ function useMove(b, ev, s, a, ctx) {
   var total = 0, n = 0, lastEff = 1;
   for (var h = 0; h < hits; h++) {
     if (act(b, 1 - s).hp <= 0 || m.hp <= 0) break;
-    var cs = Math.min(3, mv.crit || 0), crit = rnd(b) < CRIT[cs];
+    var cs = Math.min(3, mv.crit || 0), crit = rnd(b) < CRIT[cs] && !mv.fixedDmg;
     var roll = (85 + rint(b, 16)) / 100;
     var res = calcDamage(b, s, mv, { crit:crit, roll:roll });
     lastEff = res.eff;
@@ -1212,7 +1286,7 @@ function useMove(b, ev, s, a, ctx) {
     if (sc.selfStats && m.hp > 0) changeStats(b, ev, s, sc.selfStats);
   }
   // 회오리불꽃: 4~5턴 가두기
-  if (mv.bind && total > 0 && target.hp > 0 && !(D.volatile.bound > 0)) { D.volatile.bound = 4 + rint(b, 2); txt(b, ev, J(fname, '은는') + ' ' + mv.name + '에 갇혔다!'); }
+  if (mv.bind && total > 0 && target.hp > 0 && !(D.volatile.bound > 0)) { D.volatile.bound = 4 + rint(b, 2); D.volatile.boundBy = mv.name; txt(b, ev, J(fname, '은는') + ' ' + mv.name + '에 갇혔다!'); }
   // 반동/자신 효과
   if (m.hp > 0 && mv.recoil && total > 0) { txt(b, ev, J(name, '은는') + ' 반동으로 데미지를 입었다!'); hurt(b, ev, s, Math.max(1, Math.floor(total * mv.recoil)), { reason:'recoil' }); }
   if (m.hp > 0 && mv.struggle) { txt(b, ev, J(name, '은는') + ' 반동으로 데미지를 입었다!'); hurt(b, ev, s, Math.max(1, Math.floor(m.maxHp / 4)), { reason:'recoil' }); }
@@ -1257,7 +1331,20 @@ function selfMove(b, ev, s, mv) {
   var F = fieldOf(b);
   if (mv.weather) {
     if (F.weather === mv.weather) { txt(b, ev, '하지만 실패하고 말았다!'); return; }
-    F.weather = mv.weather; F.wTurns = 5; txt(b, ev, '비가 내리기 시작했다!'); return;
+    F.weather = mv.weather; F.wTurns = 5; txt(b, ev, mv.weather === 'sun' ? '햇살이 강해졌다!' : '비가 내리기 시작했다!'); return;
+  }
+  if (mv.gravity) {
+    if (F.gravity > 0) { txt(b, ev, '하지만 실패하고 말았다!'); return; }
+    F.gravity = 5; txt(b, ev, '중력이 강해졌다!');
+    for (var gs = 0; gs < 2; gs++) { var gv = b.sides[gs].volatile; if (gv.magnetRise > 0) { gv.magnetRise = 0; txt(b, ev, J(nm(b, gs), '은는') + ' 중력 때문에 땅으로 떨어졌다!'); } }
+    return;
+  }
+  if (mv.selfSwitch) {   // 순간이동: HP 비율이 가장 높은 동료와 교체
+    var st = switchTargets(b, s);
+    if (!st.length) { txt(b, ev, '하지만 실패하고 말았다!'); return; }
+    var sb = st[0];
+    st.forEach(function (i) { var x = A.team[i], y = A.team[sb]; if (x.hp / x.maxHp > y.hp / y.maxHp) sb = i; });
+    doSwitch(b, ev, s, sb, true); return;
   }
   if (mv.terrain) {
     if (F.terrain === mv.terrain) { txt(b, ev, '하지만 실패하고 말았다!'); return; }
@@ -1313,6 +1400,12 @@ function foeStatusMove(b, ev, s, mv) {
   if (mv.foeStats) { changeStats(b, ev, 1 - s, mv.foeStats, true); return; }
   var A = b.sides[s], v = A.volatile, name = nm(b, s), dm = act(b, 1 - s);
   if (mv.lockOn) { v.lockOn = true; txt(b, ev, J(name, '은는') + ' ' + JR(fname) + ' 조준을 맞췄다!'); return; }
+  if (mv.forceOut) {   // 날려버리기: 상대를 무작위 동료와 강제 교체 (교체할 동료가 없으면 실패)
+    var ft = switchTargets(b, 1 - s);
+    if (!ft.length) { txt(b, ev, '하지만 실패하고 말았다!'); return; }
+    txt(b, ev, J(fname, '은는') + ' 날려 보내졌다!');
+    doSwitch(b, ev, 1 - s, ft[rint(b, ft.length)], false); return;
+  }
   if (mv.worrySeed) {
     if (D.volatile.insomnia) { txt(b, ev, '하지만 실패하고 말았다!'); return; }
     D.volatile.insomnia = true; txt(b, ev, J(fname, '은는') + ' 불면 상태가 되었다!');
@@ -1377,8 +1470,9 @@ function endOfTurn(b, ev) {
     if (m.hp > 0 && v.aquaRing && m.hp < m.maxHp) { heal(b, ev, s, Math.max(1, Math.floor(m.maxHp / 16))); txt(b, ev, nm(b, s) + '의 아쿠아링이 체력을 회복시켰다!'); }
     if (m.hp > 0 && v.bound > 0) {
       v.bound--;
-      if (v.bound === 0) txt(b, ev, J(nm(b, s), '은는') + ' 회오리불꽃에서 풀려났다!');
-      else { txt(b, ev, J(nm(b, s), '은는') + ' 회오리불꽃의 데미지를 입었다!'); hurt(b, ev, s, Math.max(1, Math.floor(m.maxHp / 8)), { reason:'bind' }); if (checkEnd(b, ev, 1 - s)) return; }
+      var bn = v.boundBy || '회오리불꽃';
+      if (v.bound === 0) txt(b, ev, J(nm(b, s), '은는') + ' ' + bn + '에서 풀려났다!');
+      else { txt(b, ev, J(nm(b, s), '은는') + ' ' + bn + '의 데미지를 입었다!'); hurt(b, ev, s, Math.max(1, Math.floor(m.maxHp / 8)), { reason:'bind' }); if (checkEnd(b, ev, 1 - s)) return; }
     }
     if (v.disabled) { v.disabled.turns--; if (v.disabled.turns <= 0) { v.disabled = null; if (m.hp > 0) txt(b, ev, nm(b, s) + '의 사슬묶기가 풀렸다!'); } }
   }
@@ -1397,7 +1491,8 @@ function endOfTurn(b, ev) {
   }
   // 날씨 · 필드
   var F = fieldOf(b);
-  if (F.weather && --F.wTurns <= 0) { F.weather = null; txt(b, ev, '비가 그쳤다!'); }
+  if (F.weather && --F.wTurns <= 0) { txt(b, ev, F.weather === 'sun' ? '햇살이 원래대로 돌아왔다!' : '비가 그쳤다!'); F.weather = null; }
+  if (F.gravity > 0 && --F.gravity <= 0) { F.gravity = 0; txt(b, ev, '중력이 원래대로 돌아왔다!'); }
   if (F.terrain && --F.tTurns <= 0) { F.terrain = null; txt(b, ev, '발밑의 전기가 사라졌다!'); }
   for (var s2 = 0; s2 < 2; s2++) {
     var S2 = b.sides[s2];
@@ -1537,6 +1632,7 @@ function scoreMove(b, s, slot, level) {
   if (mv.cat !== 'status') {
     var e = estimate(b, s, mv);
     if (!e.eff) return 0;
+    if (mv.needSleep && dm.status !== 'slp') return 0;   // 꿈먹기는 잠든 상대에게만
     var sc = Math.min(1, e.avg / Math.max(1, dm.hp)) * 100;
     if (level !== 'normal' && e.min >= dm.hp) sc += 60 + (mv.priority > 0 ? 40 : 0) + e.acc * 20;
     if (mv.recharge && e.min < dm.hp) sc *= 0.75;
@@ -1575,7 +1671,9 @@ function scoreMove(b, s, slot, level) {
   if (mv.screen) return A.screens[mv.screen] > 0 ? 0 : (mv.screen === 'safeguard' || mv.screen === 'mist') ? 8 : 18;
   var F = b.field || {};
   if (mv.noEffect || mv.healFoe) return 0;
-  if (mv.weather) return F.weather === mv.weather ? 0 : (m.moves.some(function (x) { return PP.MOVES[x.id].type === 'water' && PP.MOVES[x.id].cat !== 'status'; }) ? 20 : 2);
+  if (mv.weather) { var wt = mv.weather === 'sun' ? 'fire' : 'water'; return F.weather === mv.weather ? 0 : (m.moves.some(function (x) { return PP.MOVES[x.id].type === wt && PP.MOVES[x.id].cat !== 'status'; }) ? 20 : 2); }
+  if (mv.gravity) return F.gravity > 0 ? 0 : 3;
+  if (mv.selfSwitch || mv.forceOut) return 2;
   if (mv.terrain) return F.terrain === mv.terrain ? 0 : (m.moves.some(function (x) { return PP.MOVES[x.id].type === 'electric' && PP.MOVES[x.id].cat !== 'status'; }) ? 20 : 2);
   if (mv.rest) return (m.status === 'slp' || hpR > 0.4) ? 0 : 45;
   if (mv.aquaRing) return v.aquaRing ? 0 : hpR > 0.5 ? 14 : 4;
