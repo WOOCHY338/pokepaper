@@ -570,6 +570,10 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
   background:rgba(255,250,240,.82);border:2px solid var(--ink);border-radius:20px;padding:5px 8px 5px 16px;box-shadow:2px 3px 0 var(--ink);transform:rotate(.6deg)}
 .dk-top .nm{font-family:'Jua';font-size:20px}
 .dk-top .rec{font-size:16px;color:var(--ink2)}
+.online-n{display:none;font-size:14px;color:var(--ink2);white-space:nowrap;align-items:center;gap:5px}
+.online-n.on{display:inline-flex}
+.online-n.on::before{content:"";width:8px;height:8px;border-radius:50%;background:#3fae5a;box-shadow:0 0 0 2px rgba(63,174,90,.25)}
+.mb-online{font-size:12px;margin-right:6px}
 .dk-mute{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font-size:18px;cursor:pointer}
 .dk-left{grid-column:1;grid-row:2;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 0 6px 4px;scrollbar-width:none}
 .dk-menu{position:relative;margin:6px 0 0 16px;padding-left:34px;display:flex;flex-direction:column;gap:clamp(0px,.6vh,8px)}
@@ -773,6 +777,7 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
       <span class="mb-who"><span class="jua mb-nm" id="m-name"></span><span class="mb-tier" id="m-tier"></span></span>
     </button>
     <div class="spacer"></div>
+    <span class="online-n mb-online"></span>
     <span class="mb-pill"><span class="coin"><i></i><span id="m-coins">0</span></span></span>
     <button class="mb-snd" id="mb-snd" aria-label="소리 켜기/끄기">🔊</button>
     <button class="btn small ghost" id="m-logout" style="display:none">로그아웃</button>
@@ -806,7 +811,7 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
  <div class="m-desk" id="m-desk">
   <div class="dk-bg" id="dk-bg"></div><div class="dk-dim"></div>
   <div class="dk-logo"><div class="logo">포켓<span>페이퍼</span></div></div>
-  <div class="dk-top"><span class="nm" id="dk-name"></span><span class="coin"><i></i><span class="coins" id="dk-coins">0</span></span><span id="dk-tier"></span><span class="rec" id="dk-rec"></span><button class="dk-mute" id="mute3" aria-label="소리 켜기/끄기">🔊</button></div>
+  <div class="dk-top"><span class="nm" id="dk-name"></span><span class="coin"><i></i><span class="coins" id="dk-coins">0</span></span><span id="dk-tier"></span><span class="rec" id="dk-rec"></span><span class="online-n"></span><button class="dk-mute" id="mute3" aria-label="소리 켜기/끄기">🔊</button></div>
   <nav class="dk-left" aria-label="메인 메뉴">
     <div class="dk-menu" id="dk-menu">
       <button class="dk-item" data-dk="play">플레이<small>일반전 · 경쟁전 · 포켓타워</small></button>
@@ -932,7 +937,7 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
 
 </div>
 <div id="dk-sbg" aria-hidden="true"><div class="dk-bg" id="dk-sbg-art"></div><div class="dk-dim"></div></div>
-<div class="dk-top" id="dk-sinfo"><span class="nm" id="dk-s-name"></span><span class="coin"><i></i><span class="coins">0</span></span><span id="dk-s-tier"></span><button class="dk-mute" id="mute4" aria-label="소리 켜기/끄기">🔊</button></div>
+<div class="dk-top" id="dk-sinfo"><span class="nm" id="dk-s-name"></span><span class="coin"><i></i><span class="coins">0</span></span><span id="dk-s-tier"></span><span class="online-n"></span><button class="dk-mute" id="mute4" aria-label="소리 켜기/끄기">🔊</button></div>
 <div class="dk-keys" id="dk-skeys"></div>
 <nav class="mb-nav" id="mb-nav" aria-label="하단 메뉴">
   <button data-nav="gacha"><b id="mb-n-gacha">🎁</b><span>뽑기</span></button>
@@ -1627,16 +1632,45 @@ function openBag() {
 }
 function pickMonFor(itemId, after) {
   const it = PP.ITEMS[itemId] || {};
-  const box = modal(`<h3>${esc(it.name)} — 누구에게?</h3><div class="pick" id="pk"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="pk-x">닫기</button></div>`);
+  const isLv = it.kind === 'levelup';
+  let maxOn = true; try { maxOn = localStorage.getItem('pokepaper_candymax') !== '0'; } catch (e) {}
+  const box = modal(`<h3>${esc(it.name)} — 누구에게?</h3>${isLv ? `<label class="row" style="gap:6px;margin:0 0 8px;cursor:pointer"><input type="checkbox" id="pk-max"${maxOn ? ' checked' : ''}> <span class="jua">한 번에 최대 레벨까지</span> <span class="small muted">(필요한 만큼 한꺼번에 사용)</span></label>` : ''}<div class="pick" id="pk"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="pk-x">닫기</button></div>`);
   box.querySelector('#pk-x').onclick = closeModal;
   const pk = box.querySelector('#pk');
-  for (const m of save.mons) {
-    const b = document.createElement('button');
-    b.innerHTML = `${PP.art(m.species, { size: 48 })}<span>${monName(m)}<br><span class="small">Lv${m.level} · HP ${m.hp}/${m.maxHp}${it.kind === 'hold' && m.item ? ' · ' + esc(itemName(m.item)) : ''}</span></span>`;
-    if (it.kind !== 'hold' && typeof PP.canUseItem === 'function') { try { b.disabled = !PP.canUseItem(m, itemId); } catch (e) {} }
-    b.onclick = () => { closeModal(); useItemOn(m, itemId); after && after(); };
-    pk.appendChild(b);
+  const draw = () => {
+    pk.textContent = '';
+    for (const m of save.mons) {
+      const b = document.createElement('button');
+      const n = isLv && maxOn ? candyNeed(m, itemId) : 0;
+      b.innerHTML = `${PP.art(m.species, { size: 48 })}<span>${monName(m)}<br><span class="small">Lv${m.level}${n ? ` → Lv${Math.min(PP_MAXLV, m.level + n * (it.levels || 1))} · ${n}개` : ` · HP ${m.hp}/${m.maxHp}`}${it.kind === 'hold' && m.item ? ' · ' + esc(itemName(m.item)) : ''}</span></span>`;
+      if (it.kind !== 'hold' && typeof PP.canUseItem === 'function') { try { b.disabled = !PP.canUseItem(m, itemId); } catch (e) {} }
+      b.onclick = () => { closeModal(); if (n > 1) useCandyMax(m, itemId, n); else useItemOn(m, itemId); after && after(); };
+      pk.appendChild(b);
+    }
+  };
+  if (isLv) box.querySelector('#pk-max').onchange = e => { maxOn = e.target.checked; try { localStorage.setItem('pokepaper_candymax', maxOn ? '1' : '0'); } catch (x) {} draw(); };
+  draw();
+}
+const PP_MAXLV = 100;
+function candyNeed(m, itemId) {   // 최대 레벨까지 필요한 개수 (가진 개수까지만)
+  const per = (PP.ITEMS[itemId] || {}).levels || 1;
+  return Math.max(0, Math.min(save.bag[itemId] | 0, Math.ceil((PP_MAXLV - m.level) / per)));
+}
+function useCandyMax(m, itemId, n) {
+  const before = (m.moves || []).map(x => x.id), lv = m.level;
+  let used = 0;
+  for (let i = 0; i < n && save.bag[itemId] > 0 && m.level < PP_MAXLV; i++) {
+    let r; try { r = PP.useItemOutside(m, itemId); } catch (e) { r = null; }
+    if (!r || !r.ok) break;
+    bagAdd(itemId, -1); used++;
   }
+  if (!used) return toast('효과가 없다…');
+  persist();
+  const learned = (m.moves || []).map(x => x.id).filter(x => !before.includes(x));
+  let msg = `${esc((PP.ITEMS[itemId] || {}).name)} ${used}개 사용!<br>${monName(m)}의 레벨이 ${lv} → ${m.level}이(가) 되었다!`;
+  if (learned.length) msg += '<br>' + learned.map(x => `${esc((PP.MOVES[x] || {}).name || x)}을(를) 배웠다!`).join('<br>');
+  modal(`<div class="center">${PP.art(m.species, { size: 120 })}<p class="jua" style="font-size:20px">${msg}</p><button class="btn green" id="ok1">좋아!</button></div>`).querySelector('#ok1').onclick = closeModal;
+  snd('levelup');
 }
 function useItemOn(m, itemId) {
   const it = PP.ITEMS[itemId] || {};
@@ -3018,7 +3052,33 @@ function chatSend(text) {
   chatRecv(CHAT.tab, msg, true);
   return true;
 }
+// ---------- 접속자 수 (Realtime presence, 탭 하나 = 1명) ----------
+const ONLINE = { ch: null, n: 0, key: 'p' + Math.random().toString(36).slice(2, 10), retryT: 0 };
+function onlineConnect() {
+  if (!sb || ONLINE.ch || typeof sb.channel !== 'function') return;
+  let ch;
+  try { ch = sb.channel('pokepaper-online', { config: { presence: { key: ONLINE.key } } }); } catch (e) { return; }
+  ONLINE.ch = ch;
+  const upd = () => { try { onlineShow(Object.keys(ch.presenceState() || {}).length); } catch (e) {} };
+  ch.on('presence', { event: 'sync' }, upd);
+  ch.subscribe(async st => {
+    if (ONLINE.ch !== ch) return;
+    if (st === 'SUBSCRIBED') { try { await ch.track({ t: Date.now() }); } catch (e) {} upd(); }
+    else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
+      ONLINE.ch = null; onlineShow(0); try { sb.removeChannel(ch); } catch (e) {}
+      clearTimeout(ONLINE.retryT); ONLINE.retryT = setTimeout(onlineConnect, 30000);
+    }
+  });
+}
+function onlineShow(n) {
+  ONLINE.n = n;
+  document.querySelectorAll('.online-n').forEach(el => {
+    el.textContent = n > 0 ? `${n.toLocaleString()}명 접속 중` : '';
+    el.classList.toggle('on', n > 0);
+  });
+}
 function chatOnScreen(id) {
+  if (id === 'main' && save) onlineConnect();
   if (id === 'main' && save && !CHAT.failed) chatConnect();
   $('chat-btn').style.display = (id === 'auth' || id === 'start') ? 'none' : '';
   if (id === 'battle' && !(B && B.online) && CHAT.open) chatOpen(false);
