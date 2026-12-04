@@ -3064,13 +3064,16 @@ const CODE_GIFTS = [
   { id: 'g1203-judong-kyogre', to: '주똥', species: 'kyogre_primal', level: 50 },
   { id: 'g1203-159-kyogre', to: '159왜있지', species: 'kyogre_primal', level: 50 },
   { id: 'g1203-judong-rayquaza-mega', to: '주똥', species: 'rayquaza_mega', level: 50 },
+  { id: 'g1204-eom-coins500', to: '엄', coins: 500 },
 ];
 function codeGifts() {
   if (!account.user || !save || !account.profileNick) return [];
   save.giftsGot = Array.isArray(save.giftsGot) ? save.giftsGot : [];
   const got = [];
   for (const g of CODE_GIFTS) {
-    if (g.to !== account.profileNick || save.giftsGot.includes(g.id) || !PP.SPECIES[g.species]) continue;
+    if (g.to !== account.profileNick || save.giftsGot.includes(g.id)) continue;
+    if (g.coins) { save.giftsGot.push(g.id); save.coins = (save.coins | 0) + g.coins; got.push({ coins: g.coins }); continue; }
+    if (!PP.SPECIES[g.species]) continue;
     save.giftsGot.push(g.id);
     const m = baseMon(g.species, g.level); addMon(m); got.push(m);
   }
