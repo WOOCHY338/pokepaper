@@ -67,6 +67,7 @@ test('배틀 시뮬: AI(easy/normal/hard)는 합법 행동만, 모든 기술 실
         const a = PP.aiChoose(b, s, lvl), v = PP.validActions(b, s);
         if (a.type === 'move') ok(v.mustSwitch ? false : (v.moves[a.slot] || v.locked || v.struggle || v.waiting), 'seed ' + seed + ' AI 불법 기술 ' + J(a) + ' ' + J(v));
         else if (a.type === 'switch') ok(v.switches.includes(a.index), 'seed ' + seed + ' AI 불법 교체 ' + J(a) + ' ' + J(v));
+        else if (a.type === 'ult') ok(v.canUlt && a.bonus >= 0 && a.bonus <= 1, 'seed ' + seed + ' AI 불법 궁극기 ' + J(a) + ' ' + J(v));
         else ok(false, 'AI 이상한 행동 ' + J(a));
         if (s === 0 && a.type === 'move' && !b.needSwitch[0]) { const m = b.sides[0].team[b.sides[0].active]; if (m.moves[a.slot]) used[m.moves[a.slot].id] = 1; }
         return a;

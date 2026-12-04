@@ -833,7 +833,7 @@ PP.newBattle = function (opts) {
     var team = JSON.parse(JSON.stringify(src.team || [])).map(sanitizeMon);
     var a = 0; for (var i = 0; i < team.length; i++) if (team[i].hp > 0) { a = i; break; }
     b.sides.push({ name: src.name || (s === 0 ? '나' : '상대'), team:team, active:a, stages:zeroStages(), volatile:{},
-      screens:{ reflect:0, lightscreen:0, safeguard:0, mist:0 }, kos:0, future:null });
+      screens:{ reflect:0, lightscreen:0, safeguard:0, mist:0 }, kos:0, future:null, shields:PP.ULT_SHIELDS });
   }
   if (!alive(b.sides[0]) || !alive(b.sides[1])) {
     b.over = true; b.winner = alive(b.sides[0]) ? 0 : (alive(b.sides[1]) ? 1 : null); b.reason = 'ko';
@@ -1044,6 +1044,7 @@ PP.validActions = function (b, side) {
   if (!anyUsable(b, side)) { res.struggle = true; res.moves = [true, false, false, false]; }
   res.switches = v.bound > 0 ? [] : switchTargets(b, side);   // 회오리불꽃에 갇히면 교체 불가
   res.canItem = true;
+  res.ult = m.ult | 0; res.canUlt = PP.canUlt(b, side);
   return res;
 };
 
@@ -1052,6 +1053,7 @@ function normAction(b, s, a) {
   a = a || {};
   if (a.type === 'forfeit' || a.type === 'run' || a.type === 'ball') return a;   // 기술이 고정된 턴에도 기권·도망·볼은 됨 (BUG-U8)
   if (ls != null) return { type:'move', slot:ls, locked:true };
+  if (a.type === 'ult' && PP.canUlt(b, s)) return { type:'ult', bonus:Math.max(0, Math.min(1, +a.bonus || 0)) };
   if (a.type === 'item' && PP.ITEMS[a.item]) return { type:'item', item:a.item, target:(a.target == null ? b.sides[s].active : a.target) };
   if (a.type === 'switch' && !(b.sides[s].volatile.bound > 0) && switchTargets(b, s).indexOf(a.index) >= 0) return { type:'switch', index:a.index };
   if (!anyUsable(b, s)) return { type:'move', slot:0, struggle:true };
@@ -1163,6 +1165,7 @@ function useMove(b, ev, s, a, ctx) {
     }
   }
   if (m.status === 'par' && rnd(b) < 0.25) { txt(b, ev, J(name, '은는') + ' 몸이 저려서 움직일 수 없다!'); cancel(); return; }
+  if (a.type === 'ult') { doUlt(b, ev, s, a, ctx); return; }   // 못 움직이면 게이지는 그대로
 
   var mv, slot = a.slot;
   if (a.struggle || !m.moves[slot]) {
@@ -1236,6 +1239,7 @@ function useMove(b, ev, s, a, ctx) {
     if (!sure && rnd(b) * 100 >= oacc) { txt(b, ev, '하지만 ' + fname + '에게는 맞지 않았다!'); return; }
     var od = dm.hp; dm.hp = 0;
     ev.push({ t:'damage', side:1 - s, hp:0, maxHp:dm.maxHp, eff:1, crit:false, amount:od, reason:'move' });
+    gainUlt(b, ev, s, od);
     txt(b, ev, '일격필살!'); faint(b, ev, 1 - s); return;
   }
 
@@ -1254,6 +1258,7 @@ function useMove(b, ev, s, a, ctx) {
     if (!lh || lh.turn !== b.turn || (mv.counter !== 'any' && lh.cat !== mv.counter)) { txt(b, ev, '하지만 실패하고 말았다!'); return; }
     var cd = Math.max(1, Math.min(dm.hp, Math.floor(lh.amount * mv.counterMult)));
     dm.hp -= cd; ev.push({ t:'damage', side:1 - s, hp:dm.hp, maxHp:dm.maxHp, eff:1, crit:false, amount:cd, reason:'move' });
+    gainUlt(b, ev, s, cd);
     if (dm.hp <= 0) faint(b, ev, 1 - s);
     return;
   }
@@ -1261,6 +1266,7 @@ function useMove(b, ev, s, a, ctx) {
   if (mv.finalGambit) {
     var gd = Math.max(1, Math.min(dm.hp, m.hp));
     dm.hp -= gd; ev.push({ t:'damage', side:1 - s, hp:dm.hp, maxHp:dm.maxHp, eff:1, crit:false, amount:gd, reason:'move' });
+    gainUlt(b, ev, s, gd);
     if (dm.hp <= 0) faint(b, ev, 1 - s);
     hurt(b, ev, s, m.hp, { reason:'recoil' });
     return;
@@ -1292,6 +1298,7 @@ function useMove(b, ev, s, a, ctx) {
     ev.push({ t:'damage', side:1 - s, hp:tm.hp, maxHp:tm.maxHp, eff:res.eff, crit:crit, amount:d, reason:'move' });
     if (tm.hp <= 0) break;
   }
+  gainUlt(b, ev, s, total);
   if (lastEff > 1) txt(b, ev, '효과가 굉장했다!');
   else if (lastEff < 1) txt(b, ev, '효과가 별로인 듯하다...');
   if (mv.multi) txt(b, ev, n + '번 맞았다!');
@@ -1528,6 +1535,116 @@ function endOfTurn(b, ev) {
   }
 }
 
+/* ───────────── 궁극기 ─────────────
+   포켓몬마다 하나. 상대에게 기술 데미지를 총 ULT_COST만큼 넣으면 1번 쓸 수 있음 (배틀마다 0부터, 최대 1번 저장).
+   행동: { type:'ult', bonus:0~1 } — bonus = 탭 미니게임 결과 (데미지 ×0.7~1.3). 반드시 맞고 지키기도 뚫음, 무효 타입엔 절반. */
+PP.ULT_COST = 300;
+PP.ULT_SHIELDS = 2;   // 배틀마다 트레이너당 방어막 개수
+function U(name, type, power, fx, desc) { return { name:name, type:type, power:power, fx:fx || {}, desc:desc }; }
+PP.ULTS = {
+  pikachu:       U('볼트 레일건', 'electric', 130, { status:'par', chance:30 }, '볼의 전기를 한 점에 모아 쏜다. 30% 마비.'),
+  raichu:        U('천둥 대폭주', 'electric', 150, { selfStats:{ spe:1 } }, '꼬리로 번개를 끌어모아 내리꽂는다. 스피드 상승.'),
+  charmander:    U('꼬리불꽃 폭발', 'fire', 130, { status:'brn', chance:30 }, '꼬리 불꽃을 터뜨린다. 30% 화상.'),
+  charmeleon:    U('홍련 할퀴기', 'fire', 140, { status:'brn', chance:30 }, '불타는 발톱으로 연속해서 할퀸다. 30% 화상.'),
+  charizard:     U('블레이즈 버스트', 'fire', 150, { status:'brn', chance:50 }, '하늘 높이 올라가 업화를 내뿜는다. 50% 화상.'),
+  squirtle:      U('거품 해일', 'water', 130, { foeStats:{ spe:-1 } }, '거품 파도로 덮친다. 상대 스피드 하락.'),
+  wartortle:     U('소용돌이 꼬리', 'water', 140, { foeStats:{ atk:-1 } }, '꼬리로 소용돌이를 일으킨다. 상대 공격 하락.'),
+  blastoise:     U('하이드로 일제사격', 'water', 150, { foeStats:{ spd:-1 } }, '등껍질의 대포를 한꺼번에 쏜다. 상대 특방 하락.'),
+  bulbasaur:     U('덩굴 대폭발', 'grass', 130, { drain:0.5 }, '덩굴로 휘감아 기운을 빨아들인다. 데미지 절반 회복.'),
+  ivysaur:       U('꽃봉오리 포격', 'grass', 140, { drain:0.5 }, '꽃봉오리에서 에너지를 쏜다. 데미지 절반 회복.'),
+  venusaur:      U('플라워 스톰', 'grass', 150, { drain:0.5, foeStats:{ spe:-1 } }, '꽃잎 폭풍으로 휩쓴다. 절반 회복 + 상대 스피드 하락.'),
+  chikorita:     U('향기 잎사귀 폭풍', 'grass', 130, { healSelf:0.25 }, '머리 잎의 향기와 함께 잎사귀를 날린다. HP 1/4 회복.'),
+  grookey:       U('드럼 비트 연타', 'grass', 130, { selfStats:{ atk:1 } }, '나뭇가지로 리듬을 두드려 땅을 흔든다. 공격 상승.'),
+  rowlet:        U('그림자 깃털 화살', 'flying', 130, { selfStats:{ spe:1 } }, '소리 없이 날아 깃털 화살을 쏜다. 스피드 상승.'),
+  lucario:       U('파동 대폭발', 'fighting', 150, { selfStats:{ spa:1, atk:1 } }, '온몸의 파동을 한 점에 모아 터뜨린다. 공격·특공 상승.'),
+  mew:           U('무지개 사이코 버블', 'psychic', 150, { selfStats:{ atk:1, def:1, spa:1, spd:1, spe:1 } }, '모든 기술의 유전자가 빛난다. 모든 능력 상승.'),
+  mewtwo:        U('사이코 붕괴', 'psychic', 160, { foeStats:{ spd:-2 } }, '염동력으로 공간째 짓누른다. 상대 특방 크게 하락.'),
+  mewtwo_mega_x: U('사이코 브레이커 X', 'fighting', 170, { foeStats:{ def:-2 } }, '염동력을 두른 주먹으로 꿰뚫는다. 상대 방어 크게 하락.'),
+  mewtwo_mega_y: U('사이코 노바 Y', 'psychic', 170, { foeStats:{ spd:-2 } }, '꼬리 끝의 초능력 구체를 폭발시킨다. 상대 특방 크게 하락.'),
+  dialga:        U('시간의 붕괴', 'steel', 160, { foeStats:{ spe:-2 } }, '시간을 멈춰 세우고 금속 포효를 쏟아낸다. 상대 스피드 크게 하락.'),
+  dialga_origin: U('시간의 붕괴 · 오리진', 'steel', 170, { foeStats:{ spe:-2 } }, '근원의 힘으로 시간을 부순다. 상대 스피드 크게 하락.'),
+  palkia:        U('공간의 붕괴', 'water', 160, { foeStats:{ def:-1, spd:-1 } }, '공간을 찢어 쏟아지는 물살. 상대 방어·특방 하락.'),
+  palkia_origin: U('공간의 붕괴 · 오리진', 'water', 170, { foeStats:{ def:-1, spd:-1 } }, '근원의 힘으로 공간을 찢는다. 상대 방어·특방 하락.'),
+  magnezone:     U('자기장 레일캐논', 'electric', 150, { status:'par', chance:50 }, '자기장으로 가속한 포탄을 쏜다. 50% 마비.'),
+  rayquaza:      U('천공 낙하', 'flying', 160, { selfStats:{ atk:1 } }, '오존층에서 수직으로 내리꽂힌다. 공격 상승.'),
+  rayquaza_mega: U('메가 천공 낙하', 'flying', 175, { selfStats:{ atk:1, spe:1 } }, '유성처럼 빛나며 내리꽂힌다. 공격·스피드 상승.'),
+  kyogre:        U('근원의 대해일', 'water', 160, { foeStats:{ spe:-1 } }, '바다 전체를 일으켜 덮친다. 상대 스피드 하락.'),
+  kyogre_primal: U('원시의 대해일', 'water', 175, { foeStats:{ spe:-1 } }, '원시의 바다가 모든 것을 삼킨다. 상대 스피드 하락.'),
+  groudon:       U('단애의 대분화', 'ground', 160, { status:'brn', chance:30 }, '대지를 갈라 용암을 뿜어낸다. 30% 화상.'),
+  groudon_primal:U('원시의 대분화', 'ground', 175, { status:'brn', chance:50 }, '원시의 대지가 불타오른다. 50% 화상.'),
+  deoxys:        U('사이코 부스트 오메가', 'psychic', 160, { selfStats:{ spa:1, atk:1 } }, 'DNA의 힘을 폭주시킨다. 공격·특공 상승.'),
+  hooh:          U('성스러운 무지개 불꽃', 'fire', 160, { status:'brn', chance:50, healSelf:0.25 }, '무지개 불꽃으로 감싼다. 50% 화상 + HP 1/4 회복.'),
+  lunala:        U('섀도 문 레이', 'ghost', 160, { foeStats:{ spd:-1 } }, '달의 빛을 모아 쏘아낸다. 상대 특방 하락.'),
+  zacian:        U('거대한 성검', 'fairy', 160, { selfStats:{ atk:1 } }, '검의 빛으로 모든 것을 벤다. 공격 상승.'),
+  zamazenta:     U('거대한 성방패', 'fighting', 160, { selfStats:{ def:1, spd:1 } }, '방패째 부딪힌다. 방어·특방 상승.'),
+  zygarde:       U('천 개의 대지', 'ground', 160, { healSelf:0.3 }, '셀이 모여 대지를 뒤흔든다. HP 30% 회복.')
+};
+PP.ultOf = function (speciesId) {
+  var sp = PP.SPECIES[speciesId];
+  var u = PP.ULTS[speciesId] || (sp && sp.baseSpecies && PP.ULTS[sp.baseSpecies]);
+  if (!u) u = U('필살 일격', (sp && sp.types[0]) || 'normal', 140, {}, '온 힘을 다해 공격한다.');
+  var cat = sp && sp.base.atk > sp.base.spa ? 'physical' : 'special';
+  return { name:u.name, type:u.type, power:u.power, fx:u.fx, desc:u.desc, cat:cat };
+};
+PP.ultGrade = function (bonus) { bonus = +bonus || 0; return bonus >= 0.9 ? '엑설런트' : bonus >= 0.6 ? '그레이트' : bonus >= 0.3 ? '나이스' : '아쉬워'; };
+PP.canUlt = function (b, s) {
+  if (!b || b.over || b.needSwitch[0] || b.needSwitch[1]) return false;
+  var m = act(b, s);
+  return !!m && m.hp > 0 && (m.ult | 0) >= PP.ULT_COST && lockedSlot(b, s) == null;
+};
+function gainUlt(b, ev, s, dmg) {
+  var m = act(b, s);
+  if (!m || m.hp <= 0 || !(dmg > 0)) return;
+  var before = m.ult | 0, now = Math.min(PP.ULT_COST, before + Math.floor(dmg));
+  if (now === before) return;
+  m.ult = now;
+  ev.push({ t:'ultg', side:s, index:b.sides[s].active, ult:now, full:now >= PP.ULT_COST && before < PP.ULT_COST });
+}
+function doUlt(b, ev, s, a, ctx) {
+  var m = act(b, s), name = nm(b, s), u = PP.ultOf(m.species), D = b.sides[1 - s];
+  var bonus = Math.max(0, Math.min(1, +a.bonus || 0)), grade = PP.ultGrade(bonus);
+  m.ult = 0;
+  v_reset(b, s);
+  ev.push({ t:'ult', side:s, species:m.species, name:u.name, type:u.type, cat:u.cat, bonus:bonus, grade:grade });
+  ev.push({ t:'ultg', side:s, index:b.sides[s].active, ult:0 });
+  txt(b, ev, name + '의 궁극기 ' + u.name + '!');
+  txt(b, ev, grade + '! (' + Math.round((0.7 + 0.6 * bonus) * 100) + '% 위력)');
+  var dm = act(b, 1 - s), fname = nm(b, 1 - s);
+  if (dm.hp <= 0) { txt(b, ev, '하지만 상대가 없다!'); return; }
+  // 방어막: 상대가 이번 턴 방어막을 켜 두었고 남아 있으면 궁극기를 막음 (데미지 1, 추가 효과 없음)
+  if (ctx && ctx.shield[1 - s] && (D.shields | 0) > 0) {
+    D.shields--;
+    ev.push({ t:'shield', side:1 - s, left:D.shields });
+    txt(b, ev, J(D.name, '은는') + ' 방어막으로 궁극기를 막았다! (남은 방어막 ' + D.shields + '개)');
+    var sd = Math.min(dm.hp, 1); dm.hp -= sd;
+    ev.push({ t:'damage', side:1 - s, hp:dm.hp, maxHp:dm.maxHp, eff:1, crit:false, amount:sd, reason:'move', ult:true, shielded:true });
+    if (dm.hp <= 0) faint(b, ev, 1 - s);
+    return;
+  }
+  if (D.volatile.protect || D.volatile.quickGuard) { D.volatile.protect = false; D.volatile.quickGuard = false; txt(b, ev, '궁극기가 ' + fname + '의 방어를 뚫었다!'); }
+  var mv = { id:'ult', name:u.name, type:u.type, cat:u.cat, power:u.power, acc:0, pp:1, priority:0 };
+  var res = calcDamage(b, s, mv, { crit:false, roll:0.7 + 0.6 * bonus });
+  if (!res.eff) { mv.type = 'typeless'; res = calcDamage(b, s, mv, { crit:false, roll:(0.7 + 0.6 * bonus) * 0.5 }); res.eff = 0.5; }
+  var d = Math.max(1, Math.min(dm.hp, res.dmg));
+  dm.hp -= d;
+  D.volatile.lastHit = { amount:d, cat:u.cat, turn:b.turn };
+  ev.push({ t:'damage', side:1 - s, hp:dm.hp, maxHp:dm.maxHp, eff:res.eff, crit:false, amount:d, reason:'move', ult:true });
+  if (res.eff > 1) txt(b, ev, '효과가 굉장했다!');
+  else if (res.eff < 1) txt(b, ev, '효과가 별로인 듯하다...');
+  if (dm.hp <= 0) faint(b, ev, 1 - s);
+  var fx = u.fx || {};
+  if (dm.hp > 0) {
+    if (fx.status && rnd(b) * 100 < (fx.chance || 100) && canStatus(b, 1 - s, fx.status)) setStatus(b, ev, 1 - s, fx.status);
+    if (fx.foeStats) changeStats(b, ev, 1 - s, fx.foeStats, true);
+  }
+  if (m.hp > 0) {
+    if (fx.drain && heal(b, ev, s, Math.max(1, Math.floor(d * fx.drain)))) txt(b, ev, JR(fname) + '부터 체력을 흡수했다!');
+    if (fx.healSelf && heal(b, ev, s, Math.max(1, Math.floor(m.maxHp * fx.healSelf)))) txt(b, ev, J(name, '은는') + ' 체력을 회복했다!');
+    if (fx.selfStats) changeStats(b, ev, s, fx.selfStats);
+  }
+}
+function v_reset(b, s) { var v = b.sides[s].volatile; v.protectCount = 0; }
+
 PP.resolveTurn = function (b, actions) {
   var ev = [];
   if (b.over) return ev;
@@ -1541,7 +1658,7 @@ PP.resolveTurn = function (b, actions) {
   }
   b.turn++;
   var acts = [normAction(b, 0, actions[0]), normAction(b, 1, actions[1])];
-  var ctx = { moved:[false,false] };
+  var ctx = { moved:[false,false], shield:[!!(actions[0] && actions[0].shield), !!(actions[1] && actions[1].shield)] };
   // 항복
   for (var s = 0; s < 2; s++) if (acts[s].type === 'forfeit') {
     txt(b, ev, J(b.sides[s].name, '은는') + ' 항복했다!');
@@ -1567,9 +1684,10 @@ PP.resolveTurn = function (b, actions) {
     else if (a.type === 'ball') { ctx.moved[s] = true; if (doBall(b, ev, s, a)) return ev; }
   }
   // 기술
-  var movers = [0, 1].filter(function (x) { return acts[x].type === 'move'; });
+  var movers = [0, 1].filter(function (x) { return acts[x].type === 'move' || acts[x].type === 'ult'; });
   var pri = movers.map(function (x) {
     var m = act(b, x), sl = acts[x];
+    if (sl.type === 'ult') return { s:x, p:0 };
     var mv = sl.struggle || !m.moves[sl.slot] ? PP.MOVES.struggle : PP.MOVES[m.moves[sl.slot].id];
     if (sl.locked && b.sides[x].volatile.recharge) return { s:x, p:0 };
     return { s:x, p:mv.priority || 0 };
@@ -1748,6 +1866,11 @@ PP.aiChoose = function (b, side, level, rand) {
   if (va.mustSwitch) return { type:'switch', index:pickSwitch(b, side, level, r, va.switches) };
   var first = va.moves.indexOf(true);
   if (va.waiting || va.locked || va.struggle) return { type:'move', slot:Math.max(0, first) };
+  // 궁극기: 차면 대부분 바로 씀. 미니게임 실력은 AI 수준별로
+  if (va.canUlt && r() < (level === 'easy' ? 0.6 : 0.9)) {
+    var lo = level === 'easy' ? 0.25 : level === 'hard' ? 0.7 : 0.45;
+    return { type:'ult', bonus:Math.min(1, lo + r() * 0.35) };
+  }
   var slots = []; va.moves.forEach(function (ok, i) { if (ok) slots.push(i); });
   if (!slots.length) return { type:'move', slot:0 };
   if (level === 'easy') return { type:'move', slot:slots[Math.floor(r() * slots.length)] };
@@ -1780,6 +1903,22 @@ PP.aiChoose = function (b, side, level, rand) {
   scores.sort(function (x, y) { return y.sc - x.sc; });
   return { type:'move', slot:scores[0].slot };
 };
+
+// 방어막: 상대 궁극기가 찼고 방어막이 있으면, 맞으면 위험할 때(또는 무작위로) 켬
+(function () {
+  var base = PP.aiChoose;
+  PP.aiChoose = function (b, side, level, rand) {
+    var a = base(b, side, level, rand);
+    try {
+      if (a && a.type !== 'switch' && !b.over && PP.canUlt(b, 1 - side) && (b.sides[side].shields | 0) > 0) {
+        var m = act(b, side), r = (rand || aiRand(b, side))();
+        var danger = m.hp / m.maxHp < 0.6 || b.sides[side].shields >= 2;
+        a.shield = level === 'easy' ? r < 0.5 : danger ? r < 0.9 : r < 0.4;
+      }
+    } catch (e) {}
+    return a;
+  };
+})();
 
 PP.EVOLUTIONS_FROM = {};
 Object.keys(PP.EVOLUTIONS).forEach(function (k) { PP.EVOLUTIONS[k].forEach(function (e) { PP.EVOLUTIONS_FROM[e.to] = k; }); });

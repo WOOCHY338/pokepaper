@@ -845,7 +845,7 @@ PP.newBattle = function (opts) {
     var team = JSON.parse(JSON.stringify(src.team || [])).map(sanitizeMon);
     var a = 0; for (var i = 0; i < team.length; i++) if (team[i].hp > 0) { a = i; break; }
     b.sides.push({ name: src.name || (s === 0 ? '나' : '상대'), team:team, active:a, stages:zeroStages(), volatile:{},
-      screens:{ reflect:0, lightscreen:0, safeguard:0, mist:0 }, kos:0, future:null });
+      screens:{ reflect:0, lightscreen:0, safeguard:0, mist:0 }, kos:0, future:null, shields:PP.ULT_SHIELDS });
   }
   if (!alive(b.sides[0]) || !alive(b.sides[1])) {
     b.over = true; b.winner = alive(b.sides[0]) ? 0 : (alive(b.sides[1]) ? 1 : null); b.reason = 'ko';
@@ -1056,6 +1056,7 @@ PP.validActions = function (b, side) {
   if (!anyUsable(b, side)) { res.struggle = true; res.moves = [true, false, false, false]; }
   res.switches = v.bound > 0 ? [] : switchTargets(b, side);   // 회오리불꽃에 갇히면 교체 불가
   res.canItem = true;
+  res.ult = m.ult | 0; res.canUlt = PP.canUlt(b, side);
   return res;
 };
 
@@ -1064,6 +1065,7 @@ function normAction(b, s, a) {
   a = a || {};
   if (a.type === 'forfeit' || a.type === 'run' || a.type === 'ball') return a;   // 기술이 고정된 턴에도 기권·도망·볼은 됨 (BUG-U8)
   if (ls != null) return { type:'move', slot:ls, locked:true };
+  if (a.type === 'ult' && PP.canUlt(b, s)) return { type:'ult', bonus:Math.max(0, Math.min(1, +a.bonus || 0)) };
   if (a.type === 'item' && PP.ITEMS[a.item]) return { type:'item', item:a.item, target:(a.target == null ? b.sides[s].active : a.target) };
   if (a.type === 'switch' && !(b.sides[s].volatile.bound > 0) && switchTargets(b, s).indexOf(a.index) >= 0) return { type:'switch', index:a.index };
   if (!anyUsable(b, s)) return { type:'move', slot:0, struggle:true };
@@ -1175,6 +1177,7 @@ function useMove(b, ev, s, a, ctx) {
     }
   }
   if (m.status === 'par' && rnd(b) < 0.25) { txt(b, ev, J(name, '은는') + ' 몸이 저려서 움직일 수 없다!'); cancel(); return; }
+  if (a.type === 'ult') { doUlt(b, ev, s, a, ctx); return; }   // 못 움직이면 게이지는 그대로
 
   var mv, slot = a.slot;
   if (a.struggle || !m.moves[slot]) {
@@ -1248,6 +1251,7 @@ function useMove(b, ev, s, a, ctx) {
     if (!sure && rnd(b) * 100 >= oacc) { txt(b, ev, '하지만 ' + fname + '에게는 맞지 않았다!'); return; }
     var od = dm.hp; dm.hp = 0;
     ev.push({ t:'damage', side:1 - s, hp:0, maxHp:dm.maxHp, eff:1, crit:false, amount:od, reason:'move' });
+    gainUlt(b, ev, s, od);
     txt(b, ev, '일격필살!'); faint(b, ev, 1 - s); return;
   }
 
@@ -1266,6 +1270,7 @@ function useMove(b, ev, s, a, ctx) {
     if (!lh || lh.turn !== b.turn || (mv.counter !== 'any' && lh.cat !== mv.counter)) { txt(b, ev, '하지만 실패하고 말았다!'); return; }
     var cd = Math.max(1, Math.min(dm.hp, Math.floor(lh.amount * mv.counterMult)));
     dm.hp -= cd; ev.push({ t:'damage', side:1 - s, hp:dm.hp, maxHp:dm.maxHp, eff:1, crit:false, amount:cd, reason:'move' });
+    gainUlt(b, ev, s, cd);
     if (dm.hp <= 0) faint(b, ev, 1 - s);
     return;
   }
@@ -1273,6 +1278,7 @@ function useMove(b, ev, s, a, ctx) {
   if (mv.finalGambit) {
     var gd = Math.max(1, Math.min(dm.hp, m.hp));
     dm.hp -= gd; ev.push({ t:'damage', side:1 - s, hp:dm.hp, maxHp:dm.maxHp, eff:1, crit:false, amount:gd, reason:'move' });
+    gainUlt(b, ev, s, gd);
     if (dm.hp <= 0) faint(b, ev, 1 - s);
     hurt(b, ev, s, m.hp, { reason:'recoil' });
     return;
@@ -1304,6 +1310,7 @@ function useMove(b, ev, s, a, ctx) {
     ev.push({ t:'damage', side:1 - s, hp:tm.hp, maxHp:tm.maxHp, eff:res.eff, crit:crit, amount:d, reason:'move' });
     if (tm.hp <= 0) break;
   }
+  gainUlt(b, ev, s, total);
   if (lastEff > 1) txt(b, ev, '효과가 굉장했다!');
   else if (lastEff < 1) txt(b, ev, '효과가 별로인 듯하다...');
   if (mv.multi) txt(b, ev, n + '번 맞았다!');
@@ -1540,6 +1547,116 @@ function endOfTurn(b, ev) {
   }
 }
 
+/* ───────────── 궁극기 ─────────────
+   포켓몬마다 하나. 상대에게 기술 데미지를 총 ULT_COST만큼 넣으면 1번 쓸 수 있음 (배틀마다 0부터, 최대 1번 저장).
+   행동: { type:'ult', bonus:0~1 } — bonus = 탭 미니게임 결과 (데미지 ×0.7~1.3). 반드시 맞고 지키기도 뚫음, 무효 타입엔 절반. */
+PP.ULT_COST = 300;
+PP.ULT_SHIELDS = 2;   // 배틀마다 트레이너당 방어막 개수
+function U(name, type, power, fx, desc) { return { name:name, type:type, power:power, fx:fx || {}, desc:desc }; }
+PP.ULTS = {
+  pikachu:       U('볼트 레일건', 'electric', 130, { status:'par', chance:30 }, '볼의 전기를 한 점에 모아 쏜다. 30% 마비.'),
+  raichu:        U('천둥 대폭주', 'electric', 150, { selfStats:{ spe:1 } }, '꼬리로 번개를 끌어모아 내리꽂는다. 스피드 상승.'),
+  charmander:    U('꼬리불꽃 폭발', 'fire', 130, { status:'brn', chance:30 }, '꼬리 불꽃을 터뜨린다. 30% 화상.'),
+  charmeleon:    U('홍련 할퀴기', 'fire', 140, { status:'brn', chance:30 }, '불타는 발톱으로 연속해서 할퀸다. 30% 화상.'),
+  charizard:     U('블레이즈 버스트', 'fire', 150, { status:'brn', chance:50 }, '하늘 높이 올라가 업화를 내뿜는다. 50% 화상.'),
+  squirtle:      U('거품 해일', 'water', 130, { foeStats:{ spe:-1 } }, '거품 파도로 덮친다. 상대 스피드 하락.'),
+  wartortle:     U('소용돌이 꼬리', 'water', 140, { foeStats:{ atk:-1 } }, '꼬리로 소용돌이를 일으킨다. 상대 공격 하락.'),
+  blastoise:     U('하이드로 일제사격', 'water', 150, { foeStats:{ spd:-1 } }, '등껍질의 대포를 한꺼번에 쏜다. 상대 특방 하락.'),
+  bulbasaur:     U('덩굴 대폭발', 'grass', 130, { drain:0.5 }, '덩굴로 휘감아 기운을 빨아들인다. 데미지 절반 회복.'),
+  ivysaur:       U('꽃봉오리 포격', 'grass', 140, { drain:0.5 }, '꽃봉오리에서 에너지를 쏜다. 데미지 절반 회복.'),
+  venusaur:      U('플라워 스톰', 'grass', 150, { drain:0.5, foeStats:{ spe:-1 } }, '꽃잎 폭풍으로 휩쓴다. 절반 회복 + 상대 스피드 하락.'),
+  chikorita:     U('향기 잎사귀 폭풍', 'grass', 130, { healSelf:0.25 }, '머리 잎의 향기와 함께 잎사귀를 날린다. HP 1/4 회복.'),
+  grookey:       U('드럼 비트 연타', 'grass', 130, { selfStats:{ atk:1 } }, '나뭇가지로 리듬을 두드려 땅을 흔든다. 공격 상승.'),
+  rowlet:        U('그림자 깃털 화살', 'flying', 130, { selfStats:{ spe:1 } }, '소리 없이 날아 깃털 화살을 쏜다. 스피드 상승.'),
+  lucario:       U('파동 대폭발', 'fighting', 150, { selfStats:{ spa:1, atk:1 } }, '온몸의 파동을 한 점에 모아 터뜨린다. 공격·특공 상승.'),
+  mew:           U('무지개 사이코 버블', 'psychic', 150, { selfStats:{ atk:1, def:1, spa:1, spd:1, spe:1 } }, '모든 기술의 유전자가 빛난다. 모든 능력 상승.'),
+  mewtwo:        U('사이코 붕괴', 'psychic', 160, { foeStats:{ spd:-2 } }, '염동력으로 공간째 짓누른다. 상대 특방 크게 하락.'),
+  mewtwo_mega_x: U('사이코 브레이커 X', 'fighting', 170, { foeStats:{ def:-2 } }, '염동력을 두른 주먹으로 꿰뚫는다. 상대 방어 크게 하락.'),
+  mewtwo_mega_y: U('사이코 노바 Y', 'psychic', 170, { foeStats:{ spd:-2 } }, '꼬리 끝의 초능력 구체를 폭발시킨다. 상대 특방 크게 하락.'),
+  dialga:        U('시간의 붕괴', 'steel', 160, { foeStats:{ spe:-2 } }, '시간을 멈춰 세우고 금속 포효를 쏟아낸다. 상대 스피드 크게 하락.'),
+  dialga_origin: U('시간의 붕괴 · 오리진', 'steel', 170, { foeStats:{ spe:-2 } }, '근원의 힘으로 시간을 부순다. 상대 스피드 크게 하락.'),
+  palkia:        U('공간의 붕괴', 'water', 160, { foeStats:{ def:-1, spd:-1 } }, '공간을 찢어 쏟아지는 물살. 상대 방어·특방 하락.'),
+  palkia_origin: U('공간의 붕괴 · 오리진', 'water', 170, { foeStats:{ def:-1, spd:-1 } }, '근원의 힘으로 공간을 찢는다. 상대 방어·특방 하락.'),
+  magnezone:     U('자기장 레일캐논', 'electric', 150, { status:'par', chance:50 }, '자기장으로 가속한 포탄을 쏜다. 50% 마비.'),
+  rayquaza:      U('천공 낙하', 'flying', 160, { selfStats:{ atk:1 } }, '오존층에서 수직으로 내리꽂힌다. 공격 상승.'),
+  rayquaza_mega: U('메가 천공 낙하', 'flying', 175, { selfStats:{ atk:1, spe:1 } }, '유성처럼 빛나며 내리꽂힌다. 공격·스피드 상승.'),
+  kyogre:        U('근원의 대해일', 'water', 160, { foeStats:{ spe:-1 } }, '바다 전체를 일으켜 덮친다. 상대 스피드 하락.'),
+  kyogre_primal: U('원시의 대해일', 'water', 175, { foeStats:{ spe:-1 } }, '원시의 바다가 모든 것을 삼킨다. 상대 스피드 하락.'),
+  groudon:       U('단애의 대분화', 'ground', 160, { status:'brn', chance:30 }, '대지를 갈라 용암을 뿜어낸다. 30% 화상.'),
+  groudon_primal:U('원시의 대분화', 'ground', 175, { status:'brn', chance:50 }, '원시의 대지가 불타오른다. 50% 화상.'),
+  deoxys:        U('사이코 부스트 오메가', 'psychic', 160, { selfStats:{ spa:1, atk:1 } }, 'DNA의 힘을 폭주시킨다. 공격·특공 상승.'),
+  hooh:          U('성스러운 무지개 불꽃', 'fire', 160, { status:'brn', chance:50, healSelf:0.25 }, '무지개 불꽃으로 감싼다. 50% 화상 + HP 1/4 회복.'),
+  lunala:        U('섀도 문 레이', 'ghost', 160, { foeStats:{ spd:-1 } }, '달의 빛을 모아 쏘아낸다. 상대 특방 하락.'),
+  zacian:        U('거대한 성검', 'fairy', 160, { selfStats:{ atk:1 } }, '검의 빛으로 모든 것을 벤다. 공격 상승.'),
+  zamazenta:     U('거대한 성방패', 'fighting', 160, { selfStats:{ def:1, spd:1 } }, '방패째 부딪힌다. 방어·특방 상승.'),
+  zygarde:       U('천 개의 대지', 'ground', 160, { healSelf:0.3 }, '셀이 모여 대지를 뒤흔든다. HP 30% 회복.')
+};
+PP.ultOf = function (speciesId) {
+  var sp = PP.SPECIES[speciesId];
+  var u = PP.ULTS[speciesId] || (sp && sp.baseSpecies && PP.ULTS[sp.baseSpecies]);
+  if (!u) u = U('필살 일격', (sp && sp.types[0]) || 'normal', 140, {}, '온 힘을 다해 공격한다.');
+  var cat = sp && sp.base.atk > sp.base.spa ? 'physical' : 'special';
+  return { name:u.name, type:u.type, power:u.power, fx:u.fx, desc:u.desc, cat:cat };
+};
+PP.ultGrade = function (bonus) { bonus = +bonus || 0; return bonus >= 0.9 ? '엑설런트' : bonus >= 0.6 ? '그레이트' : bonus >= 0.3 ? '나이스' : '아쉬워'; };
+PP.canUlt = function (b, s) {
+  if (!b || b.over || b.needSwitch[0] || b.needSwitch[1]) return false;
+  var m = act(b, s);
+  return !!m && m.hp > 0 && (m.ult | 0) >= PP.ULT_COST && lockedSlot(b, s) == null;
+};
+function gainUlt(b, ev, s, dmg) {
+  var m = act(b, s);
+  if (!m || m.hp <= 0 || !(dmg > 0)) return;
+  var before = m.ult | 0, now = Math.min(PP.ULT_COST, before + Math.floor(dmg));
+  if (now === before) return;
+  m.ult = now;
+  ev.push({ t:'ultg', side:s, index:b.sides[s].active, ult:now, full:now >= PP.ULT_COST && before < PP.ULT_COST });
+}
+function doUlt(b, ev, s, a, ctx) {
+  var m = act(b, s), name = nm(b, s), u = PP.ultOf(m.species), D = b.sides[1 - s];
+  var bonus = Math.max(0, Math.min(1, +a.bonus || 0)), grade = PP.ultGrade(bonus);
+  m.ult = 0;
+  v_reset(b, s);
+  ev.push({ t:'ult', side:s, species:m.species, name:u.name, type:u.type, cat:u.cat, bonus:bonus, grade:grade });
+  ev.push({ t:'ultg', side:s, index:b.sides[s].active, ult:0 });
+  txt(b, ev, name + '의 궁극기 ' + u.name + '!');
+  txt(b, ev, grade + '! (' + Math.round((0.7 + 0.6 * bonus) * 100) + '% 위력)');
+  var dm = act(b, 1 - s), fname = nm(b, 1 - s);
+  if (dm.hp <= 0) { txt(b, ev, '하지만 상대가 없다!'); return; }
+  // 방어막: 상대가 이번 턴 방어막을 켜 두었고 남아 있으면 궁극기를 막음 (데미지 1, 추가 효과 없음)
+  if (ctx && ctx.shield[1 - s] && (D.shields | 0) > 0) {
+    D.shields--;
+    ev.push({ t:'shield', side:1 - s, left:D.shields });
+    txt(b, ev, J(D.name, '은는') + ' 방어막으로 궁극기를 막았다! (남은 방어막 ' + D.shields + '개)');
+    var sd = Math.min(dm.hp, 1); dm.hp -= sd;
+    ev.push({ t:'damage', side:1 - s, hp:dm.hp, maxHp:dm.maxHp, eff:1, crit:false, amount:sd, reason:'move', ult:true, shielded:true });
+    if (dm.hp <= 0) faint(b, ev, 1 - s);
+    return;
+  }
+  if (D.volatile.protect || D.volatile.quickGuard) { D.volatile.protect = false; D.volatile.quickGuard = false; txt(b, ev, '궁극기가 ' + fname + '의 방어를 뚫었다!'); }
+  var mv = { id:'ult', name:u.name, type:u.type, cat:u.cat, power:u.power, acc:0, pp:1, priority:0 };
+  var res = calcDamage(b, s, mv, { crit:false, roll:0.7 + 0.6 * bonus });
+  if (!res.eff) { mv.type = 'typeless'; res = calcDamage(b, s, mv, { crit:false, roll:(0.7 + 0.6 * bonus) * 0.5 }); res.eff = 0.5; }
+  var d = Math.max(1, Math.min(dm.hp, res.dmg));
+  dm.hp -= d;
+  D.volatile.lastHit = { amount:d, cat:u.cat, turn:b.turn };
+  ev.push({ t:'damage', side:1 - s, hp:dm.hp, maxHp:dm.maxHp, eff:res.eff, crit:false, amount:d, reason:'move', ult:true });
+  if (res.eff > 1) txt(b, ev, '효과가 굉장했다!');
+  else if (res.eff < 1) txt(b, ev, '효과가 별로인 듯하다...');
+  if (dm.hp <= 0) faint(b, ev, 1 - s);
+  var fx = u.fx || {};
+  if (dm.hp > 0) {
+    if (fx.status && rnd(b) * 100 < (fx.chance || 100) && canStatus(b, 1 - s, fx.status)) setStatus(b, ev, 1 - s, fx.status);
+    if (fx.foeStats) changeStats(b, ev, 1 - s, fx.foeStats, true);
+  }
+  if (m.hp > 0) {
+    if (fx.drain && heal(b, ev, s, Math.max(1, Math.floor(d * fx.drain)))) txt(b, ev, JR(fname) + '부터 체력을 흡수했다!');
+    if (fx.healSelf && heal(b, ev, s, Math.max(1, Math.floor(m.maxHp * fx.healSelf)))) txt(b, ev, J(name, '은는') + ' 체력을 회복했다!');
+    if (fx.selfStats) changeStats(b, ev, s, fx.selfStats);
+  }
+}
+function v_reset(b, s) { var v = b.sides[s].volatile; v.protectCount = 0; }
+
 PP.resolveTurn = function (b, actions) {
   var ev = [];
   if (b.over) return ev;
@@ -1553,7 +1670,7 @@ PP.resolveTurn = function (b, actions) {
   }
   b.turn++;
   var acts = [normAction(b, 0, actions[0]), normAction(b, 1, actions[1])];
-  var ctx = { moved:[false,false] };
+  var ctx = { moved:[false,false], shield:[!!(actions[0] && actions[0].shield), !!(actions[1] && actions[1].shield)] };
   // 항복
   for (var s = 0; s < 2; s++) if (acts[s].type === 'forfeit') {
     txt(b, ev, J(b.sides[s].name, '은는') + ' 항복했다!');
@@ -1579,9 +1696,10 @@ PP.resolveTurn = function (b, actions) {
     else if (a.type === 'ball') { ctx.moved[s] = true; if (doBall(b, ev, s, a)) return ev; }
   }
   // 기술
-  var movers = [0, 1].filter(function (x) { return acts[x].type === 'move'; });
+  var movers = [0, 1].filter(function (x) { return acts[x].type === 'move' || acts[x].type === 'ult'; });
   var pri = movers.map(function (x) {
     var m = act(b, x), sl = acts[x];
+    if (sl.type === 'ult') return { s:x, p:0 };
     var mv = sl.struggle || !m.moves[sl.slot] ? PP.MOVES.struggle : PP.MOVES[m.moves[sl.slot].id];
     if (sl.locked && b.sides[x].volatile.recharge) return { s:x, p:0 };
     return { s:x, p:mv.priority || 0 };
@@ -1760,6 +1878,11 @@ PP.aiChoose = function (b, side, level, rand) {
   if (va.mustSwitch) return { type:'switch', index:pickSwitch(b, side, level, r, va.switches) };
   var first = va.moves.indexOf(true);
   if (va.waiting || va.locked || va.struggle) return { type:'move', slot:Math.max(0, first) };
+  // 궁극기: 차면 대부분 바로 씀. 미니게임 실력은 AI 수준별로
+  if (va.canUlt && r() < (level === 'easy' ? 0.6 : 0.9)) {
+    var lo = level === 'easy' ? 0.25 : level === 'hard' ? 0.7 : 0.45;
+    return { type:'ult', bonus:Math.min(1, lo + r() * 0.35) };
+  }
   var slots = []; va.moves.forEach(function (ok, i) { if (ok) slots.push(i); });
   if (!slots.length) return { type:'move', slot:0 };
   if (level === 'easy') return { type:'move', slot:slots[Math.floor(r() * slots.length)] };
@@ -1792,6 +1915,22 @@ PP.aiChoose = function (b, side, level, rand) {
   scores.sort(function (x, y) { return y.sc - x.sc; });
   return { type:'move', slot:scores[0].slot };
 };
+
+// 방어막: 상대 궁극기가 찼고 방어막이 있으면, 맞으면 위험할 때(또는 무작위로) 켬
+(function () {
+  var base = PP.aiChoose;
+  PP.aiChoose = function (b, side, level, rand) {
+    var a = base(b, side, level, rand);
+    try {
+      if (a && a.type !== 'switch' && !b.over && PP.canUlt(b, 1 - side) && (b.sides[side].shields | 0) > 0) {
+        var m = act(b, side), r = (rand || aiRand(b, side))();
+        var danger = m.hp / m.maxHp < 0.6 || b.sides[side].shields >= 2;
+        a.shield = level === 'easy' ? r < 0.5 : danger ? r < 0.9 : r < 0.4;
+      }
+    } catch (e) {}
+    return a;
+  };
+})();
 
 PP.EVOLUTIONS_FROM = {};
 Object.keys(PP.EVOLUTIONS).forEach(function (k) { PP.EVOLUTIONS[k].forEach(function (e) { PP.EVOLUTIONS_FROM[e.to] = k; }); });
@@ -5317,6 +5456,53 @@ body.inbattle #app{padding-top:6px;padding-bottom:0}
 .mvbtn:active:not(:disabled){transform:translate(3px,3px);box-shadow:none}
 .mvbtn:disabled{opacity:.4}
 .subbtns{grid-column:1/-1;display:flex;gap:8px}
+/* 궁극기 */
+.ultg{display:flex;align-items:center;gap:5px;font-family:'Jua';font-size:11px;margin-top:2px}
+.ultg .ub{flex:1;height:6px;border:1.5px solid var(--ink);border-radius:3px;background:#fff;overflow:hidden;position:relative}
+.ultg .ub i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ffb347,#ff5fa2,#8a6cff);transition:width .5s ease}
+.ultg.full .ub{animation:ultglow .9s ease-in-out infinite alternate}
+.ultg.full span{color:#c2318a}
+@keyframes ultglow{from{box-shadow:0 0 0 0 rgba(255,95,162,.0)}to{box-shadow:0 0 0 3px rgba(255,95,162,.55)}}
+.ultg .shn{display:inline-flex;gap:1px}
+.shi{vertical-align:middle;flex:none}
+.shtog{grid-column:1/-1;font-family:'Jua';font-size:15px;border:3px solid var(--ink);border-radius:8px;padding:5px 8px;background:#e8e8e8;color:#666;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.shtog.on{background:#bfe0ff;color:#16407a;animation:ultpulse .8s ease-in-out infinite alternate}
+.ushield{position:absolute;z-index:9;transform:translate(-50%,-50%);pointer-events:none;animation:ushield .9s ease-out forwards;filter:drop-shadow(0 0 18px #7cc4ff)}
+@keyframes ushield{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}70%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
+.subbtns .ultbtn{position:relative;overflow:hidden;background:#eee;color:var(--ink)}
+.subbtns .ultbtn i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ffd27a,#ff8fc0);z-index:0}
+.subbtns .ultbtn span{position:relative;z-index:1}
+.subbtns .ultbtn.ready{background:linear-gradient(90deg,#ffb347,#ff5fa2,#8a6cff);color:#fff;-webkit-text-stroke:.6px var(--ink);animation:ultpulse .8s ease-in-out infinite alternate}
+@keyframes ultpulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+#ultgame{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;overflow:hidden}
+#ultgame .ug-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 58%,var(--ugc) 0,transparent 42%),rgba(20,14,10,.9)}
+#ultgame .ug-title{position:relative;font-family:'Jua';font-size:clamp(26px,6vw,44px);color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);transform:rotate(-3deg);margin-bottom:8px;text-align:center;padding:0 16px}
+#ultgame .ug-hint{position:relative;font-family:'Jua';font-size:18px;color:#fff;opacity:.9;margin-bottom:10px}
+#ultgame .ug-time{position:relative;width:min(320px,80vw);height:10px;border:2px solid #fff;border-radius:6px;overflow:hidden;margin-bottom:18px}
+#ultgame .ug-time i{position:absolute;inset:0;background:#fff;transform-origin:left}
+#ultgame .ug-ring{position:relative;width:min(300px,72vw);aspect-ratio:1}
+#ultgame .ug-ring .tg{position:absolute;border-radius:50%;border:3px dashed rgba(255,255,255,.7);left:50%;top:50%;transform:translate(-50%,-50%);font-family:'Jua';font-size:12px;color:#fff;text-align:center}
+#ultgame .ug-ring .tg b{position:absolute;top:-18px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#ultgame .ug-core{position:absolute;left:50%;top:50%;width:100%;height:100%;border-radius:50%;border:4px solid var(--ink);background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--ugc) 45%);transform:translate(-50%,-50%) scale(.25);box-shadow:0 0 30px var(--ugc);display:flex;align-items:center;justify-content:center;transition:transform .08s ease-out}
+#ultgame .ug-core .art{width:60%;pointer-events:none}
+#ultgame .ug-bub{position:absolute;width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--ugc) 60%);box-shadow:2px 2px 0 var(--ink);z-index:3;animation:ugrise linear forwards}
+@keyframes ugrise{from{transform:translateY(0) scale(.6)}20%{transform:translateY(-12vh) scale(1)}to{transform:translateY(-95vh) scale(1)}}
+#ultgame .ug-pop{position:absolute;font-family:'Jua';font-size:22px;color:#fff;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;pointer-events:none;z-index:4;animation:floatup .7s forwards}
+#ultgame .ug-grade{position:absolute;left:50%;top:50%;font-family:'Jua';font-size:clamp(44px,11vw,84px);color:#ffe14a;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink);z-index:6;animation:ugstamp .45s cubic-bezier(.3,1.7,.5,1) forwards;white-space:nowrap}
+@keyframes ugstamp{from{transform:translate(-50%,-50%) scale(3) rotate(-12deg);opacity:0}to{transform:translate(-50%,-50%) scale(1) rotate(-6deg);opacity:1}}
+.ultcut{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.ultcut .uc-dim{position:absolute;inset:0;background:rgba(15,10,8,.6);animation:ucfade 1.9s forwards}
+.ultcut .uc-strip{position:absolute;left:-10%;right:-10%;top:28%;height:44%;background:var(--ugc);border-top:5px solid var(--ink);border-bottom:5px solid var(--ink);transform:skewY(-6deg);animation:ucstrip 1.9s cubic-bezier(.2,.9,.3,1) forwards;
+  background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.18) 0 14px,transparent 14px 40px)}
+.ultcut .uc-mon{position:absolute;top:22%;height:56%;aspect-ratio:1;animation:ucmon 1.9s cubic-bezier(.2,.9,.3,1) forwards}
+.ultcut .uc-mon.me{left:4%}.ultcut .uc-mon.op{right:4%}
+.ultcut .uc-name{position:absolute;top:42%;font-family:'Jua';font-size:clamp(22px,5vw,40px);color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink);white-space:nowrap;animation:ucname 1.9s cubic-bezier(.2,.9,.3,1) forwards}
+.ultcut .uc-name.me{right:6%}.ultcut .uc-name.op{left:6%}
+.ultcut .uc-name small{display:block;font-size:.55em;color:#ffe14a}
+@keyframes ucfade{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes ucstrip{0%{transform:skewY(-6deg) scaleY(0)}12%{transform:skewY(-6deg) scaleY(1)}85%{transform:skewY(-6deg) scaleY(1);opacity:1}100%{transform:skewY(-6deg) scaleY(0);opacity:0}}
+@keyframes ucmon{0%{transform:translateX(-60%) scale(.8);opacity:0}15%{transform:translateX(0) scale(1.05);opacity:1}80%{transform:translateX(6%) scale(1.1);opacity:1}100%{transform:translateX(30%) scale(1.2);opacity:0}}
+@keyframes ucname{0%{transform:translateX(40%);opacity:0}20%{transform:translateX(0);opacity:1}85%{opacity:1}100%{transform:translateX(-10%);opacity:0}}
 .subbtns .btn{flex:1;font-size:17px;min-height:46px;padding:4px 6px}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pick button{display:flex;align-items:center;gap:6px;text-align:left;font-family:'Jua';font-size:16px;background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:6px;cursor:pointer;box-shadow:2px 3px 0 var(--ink);color:var(--ink)}
@@ -7049,7 +7235,16 @@ function waitable(ctx) {   // promise registered so we can abort pending waits
 }
 function abortBattle(ctx, reason) { if (ctx.dead) return; ctx.dead = true; for (const r of [...ctx.waits]) r(new Abort(reason)); ctx.waits.clear(); }
 const pos = s => s === B.me ? 'me' : 'op';
-function viewFrom(b) { return { sides: b.sides.map(s => ({ name: s.name, active: s.active, team: s.team.map(m => ({ species: m.species, level: m.level, hp: m.hp, maxHp: m.maxHp, status: m.status, enh: m.enh || 0 })) })) }; }
+function viewFrom(b) { return { sides: b.sides.map(s => ({ name: s.name, active: s.active, shields: s.shields | 0, team: s.team.map(m => ({ species: m.species, level: m.level, hp: m.hp, maxHp: m.maxHp, status: m.status, enh: m.enh || 0, ult: m.ult | 0 })) })) }; }
+const ULT_MAX = () => PP.ULT_COST || 300;
+function shieldSvg(size, off) { return `<svg class="shi${off ? ' off' : ''}" width="${size}" height="${Math.round(size * 1.15)}" viewBox="0 0 20 23" aria-hidden="true"><path d="M10 1.5 L18 4.5 Q18.3 15 10 21.5 Q1.7 15 2 4.5 Z" fill="${off ? '#ccc' : '#7cc4ff'}" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/><path d="M10 4.5 L10 18" stroke="#fff" stroke-width="1.6" opacity=".7"/></svg>`; }
+function ultGaugeHtml(m, sh) { const r = Math.min(1, (m.ult | 0) / ULT_MAX()); return `<div class="ultg${r >= 1 ? ' full' : ''}"><span>${r >= 1 ? '궁극기!' : '궁극기'}</span><div class="ub"><i style="width:${r * 100}%"></i></div><em class="shn" title="남은 방어막 ${sh | 0}개">${Array.from({ length: PP.ULT_SHIELDS || 2 }, (_, i) => shieldSvg(11, i >= (sh | 0))).join('')}</em></div>`; }
+function setUlt(s) {
+  const P = pos(s), S = B.view.sides[s], m = S.team[S.active], g = document.querySelector('#in-' + P + ' .ultg');
+  if (!m) return; if (!g) return renderInfo(s);
+  const r = Math.min(1, (m.ult | 0) / ULT_MAX());
+  g.querySelector('i').style.width = r * 100 + '%'; g.classList.toggle('full', r >= 1); g.querySelector('span').textContent = r >= 1 ? '궁극기!' : '궁극기';
+}
 // continuous HP colour: green → yellow (50%) → orange (30%) → red (≤15%), interpolated in HSL
 const HP_STOPS = [[1, 126, 50, 50], [.5, 44, 88, 57], [.3, 28, 88, 57], [.15, 3, 72, 55]];
 function hpColor(r) {
@@ -7071,6 +7266,7 @@ function renderInfo(s) {
   $('in-' + P).innerHTML = `<div class="n">${monName(m)}${STATUS_KO[m.status] ? `<span class="st ${m.status}">${STATUS_KO[m.status]}</span>` : ''}<span class="lv">Lv${m.level | 0}</span> ${cpTag(m)}</div>
     <div class="hpwrap">HP<div class="hpbar"><b style="width:${r * 100}%"></b><i style="width:${r * 100}%;background-color:${hpColor(r)}"></i><span class="fl"></span></div></div>
     ${P === 'me' ? `<div class="hpnum">${m.hp} / ${m.maxHp}</div>` : ''}
+    ${ultGaugeHtml(m, S.shields)}
     <div class="pips">${S.team.map(x => `<i class="${x.hp <= 0 ? 'dead' : ''}"></i>`).join('')}</div>`;
 }
 function setHp(s) {
@@ -7162,9 +7358,90 @@ async function playEvent(e) {
       await sleep(380); await fx; break;
     }
     case 'ball': await ballAnim(e); break;
+    case 'ultg': {
+      const S = V.sides[e.side], m = S.team[e.index != null ? e.index : S.active]; if (m) m.ult = e.ult | 0;
+      setUlt(e.side);
+      if (e.full) { floaty(pos(e.side), '궁극기 준비!', '#c2318a'); snd('statup'); await sleep(350); }
+      break;
+    }
+    case 'ult': await ultCutIn(e); break;
+    case 'shield': {
+      V.sides[e.side].shields = e.left | 0; renderInfo(e.side);
+      const P = pos(e.side), c = spriteCenter(P), sh = document.createElement('div');
+      sh.className = 'ushield'; sh.innerHTML = shieldSvg(120); sh.style.left = c.x + 'px'; sh.style.top = c.y + 'px';
+      $('arena').appendChild(sh); snd('ball_caught'); snd('attack', { type: 'steel', cat: 'status' });
+      floaty(P, '방어막!', '#2a5db0'); await sleep(900); sh.remove(); break;
+    }
     case 'end': break;
     default: if (e.msg) await say(e.msg);
   }
+}
+// 궁극기 컷인: 띠지 + 큰 그림 + 이름, 그다음 타입 이펙트를 세게 두 번
+async function ultCutIn(e) {
+  const P = pos(e.side), a = $('arena'), col = PP.TYPE_COLOR[e.type] || '#ff8fc0';
+  const cut = document.createElement('div'); cut.className = 'ultcut'; cut.style.setProperty('--ugc', col);
+  cut.innerHTML = `<div class="uc-dim"></div><div class="uc-strip"></div><div class="uc-mon ${P}">${PP.art(e.species, { size: 260, flip: P === 'op' })}</div><div class="uc-name ${P}">${esc(e.name)}<small>${esc(e.grade || '')}!</small></div>`;
+  a.appendChild(cut);
+  snd('stamp'); setTimeout(() => snd('attack', { type: e.type, cat: e.cat }), 250); setTimeout(() => snd('gacha_rare'), 500);
+  a.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,4px)' }, { transform: 'translate(5px,-4px)' }, { transform: 'translate(0,0)' }], { duration: 260, delay: 150 });
+  await sleep(1750); cut.remove();
+  const el = $('sp-' + P); el.classList.remove('lunge'); void el.offsetWidth; el.classList.add('lunge');
+  const from = spriteCenter(P), to = spriteCenter(P === 'me' ? 'op' : 'me'), side = P === 'me' ? 0 : 1;
+  a.animate([{ filter: 'brightness(1.8) saturate(1.4)' }, { filter: 'none' }], 500);
+  const f1 = battleFx({ move: 'ult', type: e.type, cat: e.cat, from, to, crit: true, eff: 2, side });
+  await sleep(260);
+  const f2 = battleFx({ move: 'ult', type: e.type, cat: e.cat, from, to, crit: true, eff: 2, side });
+  snd('hit_super'); await sleep(300); el.classList.remove('lunge');
+  await Promise.all([f1, f2]);
+}
+// 포켓몬고 스페셜 어택처럼: 화면을 마구 탭해서 원을 키우고, 떠오르는 방울을 터뜨리면 보너스
+function ultMiniGame(mon, ctx) {
+  return new Promise(resolve => {
+    const u = PP.ultOf(mon.species), col = PP.TYPE_COLOR[u.type] || '#ff8fc0';
+    const DUR = 3500, TAP = 0.065, BUB = 0.13, DECAY = 0.12;   // 초당 감소
+    const g = document.createElement('div'); g.id = 'ultgame'; g.style.setProperty('--ugc', col);
+    g.innerHTML = `<div class="ug-bg"></div><div class="ug-title">${esc(u.name)}!</div><div class="ug-hint">화면을 마구 탭! 방울을 터뜨리면 보너스!</div>
+      <div class="ug-time"><i></i></div>
+      <div class="ug-ring">${[['나이스', .3], ['그레이트', .6], ['엑설런트', .9]].map(([n, v]) => `<div class="tg" style="width:${(25 + 75 * v)}%;height:${(25 + 75 * v)}%"><b>${n}</b></div>`).join('')}
+        <div class="ug-core"><div class="art">${PP.art(mon.species, { size: 120 })}</div></div></div>`;
+    document.body.appendChild(g);
+    const core = g.querySelector('.ug-core'), tbar = g.querySelector('.ug-time i');
+    let val = 0, t0 = 0, last = 0, over = false, raf = 0, bubT = 0;
+    const draw = () => { core.style.transform = `translate(-50%,-50%) scale(${.25 + .75 * Math.min(1, val)})`; };
+    const pop = (x, y, txt) => { const p = document.createElement('div'); p.className = 'ug-pop'; p.textContent = txt; p.style.left = x - 20 + 'px'; p.style.top = y - 20 + 'px'; g.appendChild(p); setTimeout(() => p.remove(), 700); };
+    const add = (n, x, y, txt) => { if (over) return; if (!t0) start(); val = Math.min(1.15, val + n); draw(); if (x != null) pop(x, y, txt); };
+    const spawn = () => {
+      if (over) return;
+      const b = document.createElement('div'); b.className = 'ug-bub';
+      b.style.left = (8 + Math.random() * 76) + '%'; b.style.top = '100%'; b.style.animationDuration = (1.6 + Math.random() * .8) + 's';
+      b.addEventListener('pointerdown', ev => { ev.stopPropagation(); b.remove(); add(BUB, ev.clientX, ev.clientY, '+보너스!'); snd('ball_open'); });
+      g.appendChild(b); setTimeout(() => b.remove(), 2600);
+      bubT = setTimeout(spawn, 380 + Math.random() * 320);
+    };
+    const tick = now => {
+      if (over) return;
+      const dt = last ? (now - last) / 1000 : 0; last = now;
+      if (t0) { val = Math.max(0, val - DECAY * dt); draw(); const left = 1 - (now - t0) / DUR; tbar.style.transform = `scaleX(${Math.max(0, left)})`; if (left <= 0) return end(); }
+      raf = requestAnimationFrame(tick);
+    };
+    const start = () => { t0 = performance.now(); spawn(); };
+    const onTap = ev => { if (ev.target.classList && ev.target.classList.contains('ug-bub')) return; ev.preventDefault(); add(TAP); snd('tick'); };
+    const onKey = ev => { if (ev.repeat) return; if (ev.key === ' ' || ev.key === 'Enter' || ev.key === 'z' || ev.key === 'x') { ev.preventDefault(); add(TAP); snd('tick'); } };
+    g.addEventListener('pointerdown', onTap); window.addEventListener('keydown', onKey, true);
+    const cleanup = () => { over = true; cancelAnimationFrame(raf); clearTimeout(bubT); window.removeEventListener('keydown', onKey, true); };
+    async function end() {
+      if (over) return; cleanup();
+      const bonus = Math.min(1, val), grade = PP.ultGrade(bonus);
+      g.querySelectorAll('.ug-bub').forEach(x => x.remove());
+      const s = document.createElement('div'); s.className = 'ug-grade'; s.textContent = grade + '!'; g.appendChild(s); snd(bonus >= .6 ? 'enhance_ok' : 'stamp');
+      await sleep(900); g.remove(); resolve(bonus);
+    }
+    // 배틀이 끝나거나(타이머 등) 취소되면 정리
+    ultMiniGame.cancel = () => { if (!over) { cleanup(); g.remove(); resolve(null); } };
+    // 첫 탭 전 2.5초 안에 시작 안 하면 자동 시작
+    setTimeout(() => { if (!t0 && !over) start(); }, 2500);
+    draw(); raf = requestAnimationFrame(tick);
+  });
 }
 async function ballAnim(e) {
   const a = $('arena'), ar = a.getBoundingClientRect(), tr = $('sp-op').getBoundingClientRect();
@@ -7220,8 +7497,11 @@ function chooseAction() {
   const mon = b.sides[me].team[b.sides[me].active];
   const ctrl = $('ctrl');
   let done = false;
+  const myShields = b.sides[me].shields | 0, foeUlt = PP.canUlt(b, 1 - me) && myShields > 0;
+  let shieldOn = foeUlt;
   const finish = a => {
-    if (done) return; done = true; stopTimer(); closeModal(); ctrl.classList.add('hide');
+    if (done) return; done = true; stopTimer(); closeModal(); ctrl.classList.add('hide'); if (ultMiniGame.cancel) ultMiniGame.cancel();
+    if (a && foeUlt && a.type !== 'forfeit') a = Object.assign({}, a, { shield: shieldOn });
     if ((a.type === 'item' || a.type === 'ball') && save.bag[a.item] > 0) { bagAdd(a.item, -1); persist(); }   // spend only once the choice is accepted
     W.res(a);
   };
@@ -7236,19 +7516,32 @@ function chooseAction() {
       <small><span>${esc(PP.TYPE_KO[M.type] || '')}${eff > 1 ? ' · 효과굉장' : eff === 0 ? ' · 효과없음' : eff < 1 ? ' · 별로' : ''}</span><span>PP ${mv.pp}/${mv.maxPp}</span></small></button>`;
   }
   if (!movesOk) html = `<button class="mvbtn" data-slot="0" style="grid-column:1/-1;background:#ddd">발버둥 (PP가 없다!)</button>`;
-  html += `<div class="subbtns"><button class="btn blue" data-a="switch" ${v.switches.length ? '' : 'disabled'}>교체</button>
+  const ultR = Math.min(1, (mon.ult | 0) / ULT_MAX());
+  html += `<div class="subbtns"><button class="btn ultbtn${v.canUlt ? ' ready' : ''}" data-a="ult" ${v.canUlt ? '' : 'disabled'} title="${esc(PP.ultOf(mon.species).name)} — 상대에게 데미지 ${ULT_MAX()}을 넣으면 쓸 수 있어요">${v.canUlt ? '' : `<i style="width:${ultR * 100}%"></i>`}<span>${v.canUlt ? '궁극기!' : `궁극기 ${Math.floor(ultR * 100)}%`}</span></button>
+    <button class="btn blue" data-a="switch" ${v.switches.length ? '' : 'disabled'}>교체</button>
     <button class="btn green" data-a="bag" ${v.canItem === false ? 'disabled' : ''}>가방</button>
     ${ctx.kind === 'wild' ? `<button class="btn yellow" data-a="ball">볼</button><button class="btn" data-a="run">도망</button>` : `<button class="btn red" data-a="ff">기권</button>`}</div>`;
+  const shTxt = on => on ? `${shieldSvg(16)} 상대 궁극기 대비! 방어막 켜짐 (${myShields}개) · 끄기` : `${shieldSvg(16, true)} 방어막 꺼짐 (아껴 두기) · 켜기`;
+  if (foeUlt) html = `<button class="shtog on" data-a="shield">${shTxt(true)}</button>` + html;
   ctrl.innerHTML = html; ctrl.classList.remove('hide');
   $('tbox').textContent = fixJosa(`${sp(mon.species).name}은(는) 무엇을 할까?`);
+  const st = ctrl.querySelector('[data-a=shield]');
+  if (st) st.onclick = () => { shieldOn = !shieldOn; st.classList.toggle('on', shieldOn); st.innerHTML = shTxt(shieldOn); snd('click'); };
   ctrl.querySelectorAll('[data-slot]').forEach(btn => btn.onclick = () => finish({ type: 'move', slot: +btn.dataset.slot }));
   ctrl.querySelector('[data-a=switch]').onclick = async () => { const i = await pickSwitch(false); if (i != null) finish({ type: 'switch', index: i }); };
   ctrl.querySelector('[data-a=bag]').onclick = () => battleBag(BATTLE_KINDS, a => finish(a));
+  ctrl.querySelector('[data-a=ult]').onclick = async () => {
+    if (!v.canUlt || done) return;
+    ctrl.classList.add('hide');
+    const bonus = await ultMiniGame(mon, ctx);
+    if (bonus == null || done) return;
+    finish({ type: 'ult', bonus });
+  };
   const ball = ctrl.querySelector('[data-a=ball]'); if (ball) ball.onclick = () => battleBag(['ball'], a => finish(a));
   const run = ctrl.querySelector('[data-a=run]'); if (run) run.onclick = () => finish({ type: 'run' });
   const ff = ctrl.querySelector('[data-a=ff]'); if (ff) ff.onclick = async () => { if (await confirmBox(ctx.mode === 'wild' || ctx.mode === 'tower' ? '정말 기권할까요? 패배로 처리돼요.' : '정말 기권할까요? 패배로 처리되고 1분 동안 매칭을 할 수 없어요.', '기권')) { if (ctx.mode !== 'wild' && ctx.mode !== 'tower') { save.mmBanUntil = Date.now() + 60000; persist(); } if (ctx.online) ctx.forfeit(); else finish({ type: 'forfeit' }); } };
   if (ctx.timer) setTimer(ctx.timer, () => finish(PP.aiChoose(b, me, 'easy')));
-  W.p.catch(() => { done = true; stopTimer(); ctrl.classList.add('hide'); });
+  W.p.catch(() => { done = true; stopTimer(); ctrl.classList.add('hide'); if (ultMiniGame.cancel) ultMiniGame.cancel(); });
   return W.p;
 }
 function pickSwitch(forced) {
@@ -7925,7 +8218,7 @@ function joinRoom(room, isHost, oppId) {
           const a0 = await chooseAction();
           $('tbox').textContent = '상대를 기다리는 중…';
           let a1 = await pOp;
-          if (!a1 || typeof a1 !== 'object' || !['move', 'switch', 'item', 'forfeit'].includes(a1.type)) a1 = PP.aiChoose(battle, 1, 'easy');
+          if (!a1 || typeof a1 !== 'object' || !['move', 'switch', 'item', 'forfeit', 'ult'].includes(a1.type)) a1 = PP.aiChoose(battle, 1, 'easy');
           ev = PP.resolveTurn(battle, [a0, a1]);
         }
         net.seq++;

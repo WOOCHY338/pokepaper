@@ -19,7 +19,7 @@
           on(type, filt, cb) { if (type === 'presence') pres.push(cb); else handlers.push({ event: filt.event, cb }); return ch; },
           async track(m) {
             tracked = m; peers[pkey] = { t: Date.now(), m };
-            const beat = () => { peers[pkey].t = Date.now(); bc.postMessage({ event: '__pres', payload: { key: pkey, m } }); psync(); };
+            const beat = () => { peers[pkey] = { t: Date.now(), m }; bc.postMessage({ event: '__pres', payload: { key: pkey, m } }); psync(); };
             beat(); clearInterval(hb); hb = setInterval(beat, 2000);
             addEventListener('pagehide', () => bc.postMessage({ event: '__pres', payload: { key: pkey, leave: true } }));
             return 'ok';
