@@ -185,8 +185,104 @@ sfx.isMuted = function () { return muted; };
 sfx.setMuted = function (m) {
   muted = !!m;
   try { root.localStorage && root.localStorage.setItem(KEY, muted ? '1' : '0'); } catch (e) {}
+  try { if (BGM.bus && ctx) BGM.bus.gain.setValueAtTime(muted ? 0 : 0.32, ctx.currentTime); } catch (e) {}
   return muted;
 };
 sfx.toggle = function () { return sfx.setMuted(!muted); };
 PP.sfx = sfx;
+
+/* ───────── 배경음악 (8비트 풍, 직접 만든 곡) ─────────
+   PP.bgm.play('menu'|'battle'|'wild'|'tower') / PP.bgm.stop()   — 🔊 끄면 같이 꺼짐
+   악보: "음:길이" (길이 = 16분음표 칸 수), '-' = 쉼표. 곡마다 lead / bass(마디별 코드 근음) / 빠르기 */
+var NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+function midi(n) { var m = /^([A-G]#?)(-?\d)$/.exec(n); return m ? NOTE[m[1]] + (+m[2] + 1) * 12 : null; }
+function parse(str, tr) {
+  var out = [], t = 0;
+  str.trim().split(/\s+/).forEach(function (tok) {
+    var p = tok.split(':'), len = +(p[1] || 2), n = p[0] === '-' ? null : midi(p[0]);
+    if (n != null) out.push({ at: t, len: len, n: n + (tr || 0) });
+    t += len;
+  });
+  return { notes: out, steps: t };
+}
+function hz(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+var SONGS = {
+  menu: { bpm: 116, bassStyle: 'walk', lead:
+    'E5:2 G5:2 C6:4 B5:2 G5:2 E5:4  F5:2 A5:2 D6:4 C6:2 A5:2 F5:4  E5:2 G5:2 C6:2 E6:2 D6:4 C6:2 B5:2  A5:4 B5:2 C6:2 D6:8 ' +
+    'E6:2 D6:2 C6:4 A5:2 C6:2 G5:4  F5:2 E5:2 F5:2 A5:2 G5:8  E5:2 F5:2 G5:2 C6:2 B5:2 A5:2 G5:2 F5:2  E5:4 D5:4 C5:8',
+    roots: ['C3', 'F2', 'C3', 'G2', 'A2', 'F2', 'G2', 'C3'], minor: [0, 0, 0, 0, 1, 0, 0, 0], drums: 'light' },
+  battle: { bpm: 168, bassStyle: 'drive', lead:
+    'A4:2 C5:2 E5:2 A5:4 G5:2 E5:2 C5:2  D5:2 E5:2 F5:4 E5:2 D5:2 C5:2 B4:2  C5:2 E5:2 A5:2 C6:4 B5:2 A5:2 G5:2  F5:4 E5:4 D5:4 E5:4 ' +
+    'A5:3 G5:1 A5:2 C6:2 B5:2 A5:2 G5:2 E5:2  F5:3 E5:1 F5:2 A5:2 G5:4 E5:4  D5:2 E5:2 F5:2 G5:2 A5:2 B5:2 C6:2 D6:2  E6:8 G#5:4 B5:4',
+    roots: ['A2', 'D2', 'A2', 'F2', 'A2', 'F2', 'G2', 'E2'], minor: [1, 1, 1, 0, 1, 0, 0, 0], drums: 'drive' },
+  wild: { bpm: 156, bassStyle: 'drive', tr: 5, lead:
+    'E5:2 -:2 E5:2 G5:2 A5:4 G5:2 E5:2  D5:2 -:2 D5:2 E5:2 G5:4 E5:4  E5:2 -:2 E5:2 G5:2 A5:2 C6:2 B5:2 A5:2  G5:4 A5:4 B5:8 ' +
+    'C6:4 B5:2 A5:2 G5:4 E5:4  F5:2 G5:2 A5:2 F5:2 E5:8  D5:2 E5:2 G5:2 A5:2 B5:2 A5:2 G5:2 D5:2  E5:12 -:4',
+    roots: ['E2', 'D2', 'E2', 'G2', 'A2', 'F2', 'D2', 'E2'], minor: [1, 0, 1, 0, 1, 0, 0, 1], drums: 'drive' }
+};
+SONGS.tower = { bpm: 176, bassStyle: SONGS.battle.bassStyle, lead: SONGS.battle.lead, roots: SONGS.battle.roots, minor: SONGS.battle.minor, drums: 'drive', tr: -2 };
+var BGM = { name: null, bus: null, timer: 0, next: 0, step: 0, song: null };
+function bgmBus() {
+  if (!ensure()) return null;
+  if (!BGM.bus) { BGM.bus = ctx.createGain(); BGM.bus.gain.value = 0.32; BGM.bus.connect(master); }
+  return BGM.bus;
+}
+function v(type, f, t, dur, g, f2) {
+  var o = ctx.createOscillator(), a = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g, t + 0.01); a.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(a); a.connect(BGM.bus); o.start(t); o.stop(t + dur + 0.02);
+}
+function nz(t, dur, g, f) {
+  var s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), a = ctx.createGain();
+  s.buffer = noiseBuf; fl.type = 'highpass'; fl.frequency.value = f;
+  a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(fl); fl.connect(a); a.connect(BGM.bus); s.start(t, Math.random()); s.stop(t + dur + 0.02);
+}
+function schedStep(S, st, t, sp) {
+  var bar = Math.floor(st / 16) % S.roots.length, k = st % 16, tr = S.tr || 0;
+  S._lead.notes.forEach(function (x) { if (x.at === st) { v('square', hz(x.n), t, x.len * sp * 0.92, 0.07); v('square', hz(x.n) * 1.004, t, x.len * sp * 0.6, 0.025); } });
+  var r = midi(S.roots[bar]) + tr, third = S.minor[bar] ? 3 : 4;
+  if (S.bassStyle === 'drive') { var seq = [0, 0, 12, 0, 0, 7, 0, 12]; v('triangle', hz(r + seq[k % 8]), t, sp * 0.9, 0.16); }
+  else if (k % 2 === 0) { var w = [0, 7, 12, 7, 0, third + 12, 7, 12][(k / 2) % 8]; v('triangle', hz(r + w), t, sp * 1.8, 0.15); }
+  if (S.bassStyle === 'walk' && k % 4 === 2) { v('square', hz(r + 24 + third), t, sp * 1.2, 0.018); v('square', hz(r + 31), t, sp * 1.2, 0.015); }
+  if (S.drums === 'drive') {
+    if (k % 4 === 0) v('sine', 120, t, 0.14, 0.4, 40);
+    if (k === 4 || k === 12) nz(t, 0.12, 0.16, 1800);
+    if (k % 2 === 1) nz(t, 0.03, 0.05, 7000);
+  } else {
+    if (k === 0 || k === 8) v('sine', 110, t, 0.12, 0.28, 45);
+    if (k === 4 || k === 12) nz(t, 0.06, 0.06, 3000);
+    if (k % 4 === 2) nz(t, 0.02, 0.035, 8000);
+  }
+}
+function bgmTick() {
+  if (!BGM.song || !ctx || ctx.state !== 'running' || muted) return;
+  var S = BGM.song, sp = 60 / S.bpm / 4, total = S._lead.steps;
+  if (BGM.next < ctx.currentTime) BGM.next = ctx.currentTime + 0.05;
+  while (BGM.next < ctx.currentTime + 0.25) {
+    try { schedStep(S, BGM.step, BGM.next, sp); } catch (e) {}
+    BGM.step = (BGM.step + 1) % total; BGM.next += sp;
+  }
+}
+var bgm = {
+  play: function (name) {
+    var S = SONGS[name];
+    if (!S) return bgm.stop();
+    if (BGM.name === name && BGM.timer) return;
+    bgm.stop();
+    if (!S._lead) S._lead = parse(S.lead, S.tr || 0);
+    BGM.name = name; BGM.song = S; BGM.step = 0; BGM.next = 0;
+    if (!bgmBus()) return;
+    BGM.bus.gain.cancelScheduledValues(ctx.currentTime); BGM.bus.gain.setValueAtTime(0.32, ctx.currentTime);
+    BGM.timer = setInterval(bgmTick, 60); bgmTick();
+  },
+  stop: function () {
+    clearInterval(BGM.timer); BGM.timer = 0; BGM.name = null; BGM.song = null;
+    if (BGM.bus && ctx) { try { BGM.bus.disconnect(); } catch (e) {} BGM.bus = null; }   // 이미 예약된 음도 바로 끊김
+  },
+  current: function () { return BGM.name; },
+  names: Object.keys(SONGS)
+};
+PP.bgm = bgm;
 })();
