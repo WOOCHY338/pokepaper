@@ -90,7 +90,7 @@ test('전설 티켓 legend_ticket (kind legend) 스페셜 ≈1%, PP.LEGEND_LIST'
   const p = w(PP.GACHA.special, 'legend_ticket') / tot(PP.GACHA.special);
   ok(p > 0.007 && p < 0.014, '스페셜 전설티켓 ' + (p * 100).toFixed(2) + '%');
   ok(!w(PP.GACHA.normal, 'legend_ticket') && !w(PP.GACHA.ball, 'legend_ticket'), '일반/볼 뽑기에 전설티켓 있음');
-  const want = ['mew', 'mewtwo', 'palkia', 'dialga', 'rayquaza', 'kyogre', 'groudon', 'deoxys', 'hooh', 'lunala', 'zacian', 'zamazenta'];
+  const want = ['mew', 'mewtwo', 'palkia', 'dialga', 'rayquaza', 'kyogre', 'groudon', 'deoxys', 'hooh'];   // 루나아라·자시안·자마젠타는 포켓타워 전용
   ok(Array.isArray(PP.LEGEND_LIST) && J([...PP.LEGEND_LIST].sort()) === J([...want].sort()), 'LEGEND_LIST ' + J(PP.LEGEND_LIST));
   for (const id of PP.LEGEND_LIST || []) ok(PP.SPECIES[id] && !PP.SPECIES[id].evolvedOnly, 'LEGEND_LIST 종 이상 ' + id);
   // 전설 티켓은 배틀/밖에서 일반 아이템처럼 쓰이면 안 됨 (UI가 따로 처리)
