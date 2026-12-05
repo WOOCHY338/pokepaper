@@ -933,6 +933,13 @@ html.lite #raid .rd-boss svg{filter:none}html.lite #raid .rd-cloud,html.lite #ra
 #raid .ra-ally.atk{animation:raatk .3s}@keyframes raatk{40%{transform:translate(8px,-8px) scale(1.12)}}
 #raid .ra-shot{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--c);border:2px solid #2b2622;animation:rashot .45s ease-in forwards}
 @keyframes rashot{to{transform:translate(var(--dx),var(--dy)) scale(1.6);opacity:.2}}
+
+#raid .rd-dead{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,0,0,.62);color:#fff;text-align:center;z-index:4!important;pointer-events:none}
+#raid .rd-dead.on{display:flex;animation:rddin .35s ease-out}@keyframes rddin{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+#raid .rdd-x{font-family:'Jua';font-size:58px;color:#ff4a3a;-webkit-text-stroke:2px #000;line-height:1}
+#raid .rdd-t{font-family:'Jua';font-size:24px;margin-top:4px}#raid .rdd-t small{font-size:15px;opacity:.85}
+#raid .rdd-c{font-family:'Jua';font-size:48px;color:#ffd400;margin-top:6px}
+#raid .rd-me.fainted svg{filter:grayscale(1) brightness(.6);transform:rotate(-80deg) translateX(-20%);transition:.4s}
 </style>
 </head>
 <body>
@@ -2864,7 +2871,7 @@ function finishBattle(ctx, r) {
 // 보스 HP = 최대 - (방 사람들 누적 데미지 합). 각자 자기 누적을 1초마다 방송(pokepaper-raid-r<번호>), 호스트(가장 작은 키)가 AI 몫도 방송.
 // 피가 0 → 볼 3번(95%) 던지기 → 레지기가스 Lv50. 저장: save.raidDone = 'caught' | 'fled' | 'fail'.
 // 테스트: ?raidtest=1 (5초 뒤 경고)
-const RAID = { day: '2026-12-05', h: 17, joinMin: 30, limit: 8 * 60 * 1000, maxHp: 185000, size: 10, test: /[?&]raidtest=1/.test(location.search) };
+const RAID = { day: '2026-12-05', h: 17, joinMin: 30, limit: 8 * 60 * 1000, maxHp: 210000, size: 10, test: /[?&]raidtest=1/.test(location.search) };
 if (RAID.test) RAID.maxHp = 4000;
 const RAID_LS = 'pokepaper_raid_' + RAID.day + (RAID.test ? 't' : '');
 let raidMainSeen = false;
@@ -3095,7 +3102,7 @@ function raidTick() {
         $('rd-boss').classList.remove('tele'); $('rd-tele').classList.remove('on'); $('rd-dodge').classList.remove('hot');
         const pw = mv[3] || Math.max(1, Math.floor(120 * m.hp / m.maxHp));
         const eff = PP.typeEff(mv[2], PP.SPECIES[m.species].types);
-        let d = ((2 * RAID_BOSS.lv / 5 + 2) * pw * RAID_BOSS.st.atk / Math.max(1, m.stats.def) / 50 + 2) * eff * (mv[2] === 'normal' ? 1.5 : 1) * (0.85 + Math.random() * 0.15) * 0.5;
+        let d = ((2 * RAID_BOSS.lv / 5 + 2) * pw * RAID_BOSS.st.atk / Math.max(1, m.stats.def) / 50 + 2) * eff * (mv[2] === 'normal' ? 1.5 : 1) * (0.85 + Math.random() * 0.15) * 0.58;
         if (raidSlow()) d *= 0.5;
         const dodged = R.dodgeUntil > 0;
         if (dodged) d *= 0.2;
@@ -3105,7 +3112,7 @@ function raidTick() {
         const me = $('rd-me'); if (me) { me.classList.remove('hurt'); void me.offsetWidth; me.classList.add('hurt'); }
         if (!dodged) { raidShake('hard'); raidFlash('r'); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} }
         raidFloat(eff === 0 ? '효과가 없다' : `${dodged ? '피함! ' : ''}-${d}`, 'hurt');
-        R.bossNext = now + (raidSlow() ? 3000 : 1300 + Math.random() * 1000);
+        R.bossNext = now + (raidSlow() ? 2800 : 1150 + Math.random() * 900);
         if (m.hp <= 0) raidFaint();
         raidRenderMe();
       }
@@ -3115,10 +3122,22 @@ function raidTick() {
   }
 }
 function raidFaint() {
-  const m = raidMon(); raidLog(`${PP.SPECIES[m.species].name}${PP.josa ? '' : ''} 쓰러졌다!`);
-  const next = R.party.findIndex(x => x.hp > 0);
-  if (next >= 0) { R.act = next; R.lock = performance.now() + 900; }
-  else setTimeout(() => R && R.phase === 'fight' && raidNextGroup(false), 1500), R.lock = performance.now() + 1600;
+  const m = raidMon(), nm = PP.SPECIES[m.species].name; raidLog(`${nm} 쓰러졌다!`);
+  const next = R.party.findIndex(x => x.hp > 0), wipe = next < 0, wait = wipe ? 6000 : 3000;
+  R.lock = performance.now() + wait + 200;
+  snd('faint'); raidShake('hard');
+  raidDead(wipe ? `${nm} 쓰러졌다!<br><small>3마리 모두 기절… 다음 3마리 준비 중</small>` : `${nm} 쓰러졌다!<br><small>다음 포켓몬 준비 중</small>`, wait);
+  setTimeout(() => {
+    if (!R || R.phase !== 'fight') return;
+    if (wipe) raidNextGroup(false); else { R.act = next; raidRenderMe(); }
+  }, wait);
+}
+function raidDead(html, ms) {
+  const d = $('rd-dead'); if (!d) return;
+  const end = Date.now() + ms;
+  d.innerHTML = `<div class="rdd-x">✖</div><div class="rdd-t">${html}</div><div class="rdd-c" id="rdd-c">${Math.ceil(ms / 1000)}</div>`;
+  d.classList.add('on'); clearInterval(d._iv);
+  d._iv = setInterval(() => { const left = end - Date.now(), c = $('rdd-c'); if (c) c.textContent = Math.max(1, Math.ceil(left / 1000)); if (left <= 0) { clearInterval(d._iv); d.classList.remove('on'); } }, 200);
 }
 
 // ---------- 끝 ----------
@@ -3211,7 +3230,7 @@ function raidBuildUi() {
   el.innerHTML = `<div class="rd-top"><b>⚔ 레지기가스 레이드</b><span id="rd-room"></span><span class="rd-time" id="rd-time">8:00</span></div>
     <div class="rd-bhp"><div class="rd-bname">레지기가스 <small>Lv80 · 노말</small> <em id="rd-slow">슬로스타트 (30초 동안 약해짐)</em></div><div class="rd-bar"><i id="rd-bhp"></i><span id="rd-bnum"></span></div></div>
     <div class="rd-arena">${raidBgSvg()}<div class="rd-board" id="rd-board"></div><div class="rd-boss" id="rd-boss">${PP.art('regigigas', { size: 230 })}</div>
-      <div class="rd-allies" id="rd-allies"></div><div class="rd-tele" id="rd-tele"></div><div class="rd-me" id="rd-me"></div><div class="rd-fx" id="rd-fx"></div><div class="rd-floats" id="rd-floats"></div><div class="rd-banner" id="rd-banner"></div><div class="rd-flash" id="rd-flash"></div><div class="rd-log" id="rd-log"></div></div>
+      <div class="rd-allies" id="rd-allies"></div><div class="rd-tele" id="rd-tele"></div><div class="rd-me" id="rd-me"></div><div class="rd-fx" id="rd-fx"></div><div class="rd-floats" id="rd-floats"></div><div class="rd-banner" id="rd-banner"></div><div class="rd-flash" id="rd-flash"></div><div class="rd-dead" id="rd-dead"></div><div class="rd-log" id="rd-log"></div></div>
     <div class="rd-ctrl"><div class="rd-party" id="rd-party"></div><div class="rd-moves" id="rd-moves"></div>
       <div class="rd-sub"><button class="rd-ult" id="rd-ult">궁극기</button><button class="rd-dodge" id="rd-dodge">💨 피하기</button></div></div>
     <div class="rd-catch" id="rd-catch"></div>`;
@@ -3258,6 +3277,7 @@ function raidRenderBoard() {
 function raidRenderMe() {
   if (!R || !$('rd-me')) return; const m = raidMon(); if (!m) return;
   const sp = PP.SPECIES[m.species], hp = m.hp / m.maxHp;
+  $('rd-me').classList.toggle('fainted', m.hp <= 0);
   $('rd-me').innerHTML = `<div class="rd-mhp"><b>${esc(sp.name)} Lv${m.level}</b><div class="rd-bar sm"><i style="width:${hp * 100}%;background:${hp > .5 ? '#5cc85c' : hp > .2 ? '#f0b030' : '#e04a3a'}"></i></div><small>${m.hp}/${m.maxHp}</small></div>${PP.art(m.species, { size: 120, flip: true, still: true })}`;
   $('rd-party').innerHTML = R.party.map((p, i) => `<button class="${i === R.act ? 'on' : ''}${p.hp <= 0 ? ' dead' : ''}" data-i="${i}">${PP.art(p.species, { size: 40, still: true })}<i style="width:${p.hp / p.maxHp * 100}%"></i></button>`).join('');
   $('rd-party').querySelectorAll('button').forEach(b => b.onclick = () => raidSwitch(+b.dataset.i));
