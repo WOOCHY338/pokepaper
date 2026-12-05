@@ -387,7 +387,7 @@ SP.zygarde = S('zygarde','지가르데',['dragon','ground'],[216,100,121,91,95,8
 SP.groudon_primal = S('groudon_primal','원시그란돈',['ground','fire'],[100,180,160,150,90,90], cloneLs('groudon'),
   { evolvedOnly:true, baseSpecies:'groudon', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#b8302a', color2:'#f5b83a', dex:383, desc:'자연의 에너지로 원시회귀한 그란돈. 땅·불꽃 기술 위력 1.2배.', innateBoost:{ types:['ground','fire'], mult:1.2 } });
 
-SP.regigigas = S('regigigas','레지기가스',['normal'],[110,160,110,80,110,100], [],
+SP.regigigas = S('regigigas','레지기가스',['normal'],[120,172,116,84,116,106], [],
   { legendary:true, towerOnly:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#e9e6dc', color2:'#3f8a3a', dex:486, desc:'대륙을 끈으로 묶어 끌고 다녔다는 거대 포켓몬. 2026년 12월 5일 단 하루, 레이드로만 나타났다.' });
 
 /* 기술 배우기 = 원작 9세대(스칼렛·바이올렛, DLC 포함) 레벨업 목록. 0 = 진화할 때 배우는 기술, 1 = 처음부터.

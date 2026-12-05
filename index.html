@@ -399,7 +399,7 @@ SP.zygarde = S('zygarde','지가르데',['dragon','ground'],[216,100,121,91,95,8
 SP.groudon_primal = S('groudon_primal','원시그란돈',['ground','fire'],[100,180,160,150,90,90], cloneLs('groudon'),
   { evolvedOnly:true, baseSpecies:'groudon', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#b8302a', color2:'#f5b83a', dex:383, desc:'자연의 에너지로 원시회귀한 그란돈. 땅·불꽃 기술 위력 1.2배.', innateBoost:{ types:['ground','fire'], mult:1.2 } });
 
-SP.regigigas = S('regigigas','레지기가스',['normal'],[110,160,110,80,110,100], [],
+SP.regigigas = S('regigigas','레지기가스',['normal'],[120,172,116,84,116,106], [],
   { legendary:true, towerOnly:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#e9e6dc', color2:'#3f8a3a', dex:486, desc:'대륙을 끈으로 묶어 끌고 다녔다는 거대 포켓몬. 2026년 12월 5일 단 하루, 레이드로만 나타났다.' });
 
 /* 기술 배우기 = 원작 9세대(스칼렛·바이올렛, DLC 포함) 레벨업 목록. 0 = 진화할 때 배우는 기술, 1 = 처음부터.
@@ -6281,6 +6281,17 @@ html.lite #raid-alarm{animation:none}html.lite #raid .rd-boss.tele{animation:non
 @keyframes rfbig{0%{transform:scale(2.2);opacity:1}15%{transform:scale(1)}100%{transform:translateY(-60px);opacity:0}}
 #raid .rc-tmw{font-family:'Jua';font-size:20px;margin-top:4px}#raid .rc-tmw b{color:#ff6a5a;font-size:28px}
 html.lite #raid .rd-boss svg{filter:none}html.lite #raid .rd-cloud,html.lite #raid .rd-rock,html.lite #raid .rd-ember circle{animation:none}
+
+#ultgame{z-index:9700}
+#raid .rd-allies{position:absolute;left:38%;right:2%;bottom:3%;height:46%;pointer-events:none}
+#raid .ra-ally{position:absolute;width:21%;max-width:72px;text-align:center;left:calc((var(--i) % 3) * 33%);bottom:calc(floor(var(--i) / 3) * 30%)}
+#raid .ra-ally:nth-child(1){left:0;bottom:0}#raid .ra-ally:nth-child(2){left:33%;bottom:4%}#raid .ra-ally:nth-child(3){left:66%;bottom:0}
+#raid .ra-ally:nth-child(4){left:12%;bottom:30%}#raid .ra-ally:nth-child(5){left:45%;bottom:33%}#raid .ra-ally:nth-child(6){left:76%;bottom:28%}
+#raid .ra-ally:nth-child(7){left:0;bottom:60%}#raid .ra-ally:nth-child(8){left:30%;bottom:63%}#raid .ra-ally:nth-child(9){left:60%;bottom:58%}
+#raid .ra-ally svg{width:100%;height:auto}#raid .ra-ally span{display:block;font-size:10px;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-4px}
+#raid .ra-ally.atk{animation:raatk .3s}@keyframes raatk{40%{transform:translate(8px,-8px) scale(1.12)}}
+#raid .ra-shot{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--c);border:2px solid #2b2622;animation:rashot .45s ease-in forwards}
+@keyframes rashot{to{transform:translate(var(--dx),var(--dy)) scale(1.6);opacity:.2}}
 </style>
 </head>
 <body>
@@ -8212,7 +8223,7 @@ function finishBattle(ctx, r) {
 // 보스 HP = 최대 - (방 사람들 누적 데미지 합). 각자 자기 누적을 1초마다 방송(pokepaper-raid-r<번호>), 호스트(가장 작은 키)가 AI 몫도 방송.
 // 피가 0 → 볼 3번(95%) 던지기 → 레지기가스 Lv50. 저장: save.raidDone = 'caught' | 'fled' | 'fail'.
 // 테스트: ?raidtest=1 (5초 뒤 경고)
-const RAID = { day: '2026-12-05', h: 17, joinMin: 30, limit: 8 * 60 * 1000, maxHp: 165000, size: 10, test: /[?&]raidtest=1/.test(location.search) };
+const RAID = { day: '2026-12-05', h: 17, joinMin: 30, limit: 8 * 60 * 1000, maxHp: 185000, size: 10, test: /[?&]raidtest=1/.test(location.search) };
 if (RAID.test) RAID.maxHp = 4000;
 const RAID_LS = 'pokepaper_raid_' + RAID.day + (RAID.test ? 't' : '');
 let raidMainSeen = false;
@@ -8315,15 +8326,17 @@ function raidOnTally(p) {
   if (!R || !p || !p.k) return;
   if (p.t0 && (!R.t0 || p.t0 < R.t0)) R.t0 = p.t0;
   const old = R.tally[p.k] ? R.tally[p.k].d : 0;
-  if (!R.tally[p.k] || p.d > old) R.tally[p.k] = { n: p.n, d: p.d, bot: !!p.bot };
+  if (!R.tally[p.k] || p.d > old) R.tally[p.k] = { n: p.n, d: p.d, bot: !!p.bot, sp: p.sp || (R.tally[p.k] || {}).sp };
+  else if (p.sp) R.tally[p.k].sp = p.sp;
+  if (p.d > old && p.k !== 'bots') raidAllyHit(p.k);
   if (p.d > old && p.k !== 'bots' && old > 0) raidFloat(`${esc(p.n)} -${Math.round(p.d - old)}`, 'other');
-  if (p.bots) for (const b of p.bots) { const o = R.tally[b.k]; if (!o || b.d > o.d) R.tally[b.k] = { n: b.n, d: b.d, bot: true }; }
+  if (p.bots) for (const b of p.bots) { const o = R.tally[b.k]; if (!o || b.d > o.d) { if (o && b.d > o.d) raidAllyHit(b.k); R.tally[b.k] = { n: b.n, d: b.d, bot: true }; } }
 }
 const RAID_BOT_NAMES = ['AI 트레이너 하늘', 'AI 트레이너 바다', 'AI 트레이너 숲', 'AI 트레이너 별', 'AI 트레이너 달', 'AI 트레이너 해', 'AI 트레이너 구름', 'AI 트레이너 바람', 'AI 트레이너 눈'];
 function raidNet() {
   if (!R || R.phase !== 'fight') return;
   R.tally[R.key] = { n: R.name, d: R.myD };
-  raidSend('tally', { k: R.key, n: R.name, d: R.myD, t0: R.t0 });
+  const am = raidMon(); raidSend('tally', { k: R.key, n: R.name, d: R.myD, t0: R.t0, sp: am ? am.species : '' });
   // AI 트레이너: 사람 수가 10명이 안 되면 빈자리를 채움. 호스트만 계산 → 방송
   if (raidHost()) {
     const real = 1 + Object.keys(R.members).length, nb = Math.max(0, RAID.size - real);
@@ -8333,13 +8346,13 @@ function raidNet() {
     const bots = [];
     for (let i = 0; i < RAID_BOT_NAMES.length; i++) {
       const k = 'bot' + i, o = R.tally[k] || { n: RAID_BOT_NAMES[i], d: 0, bot: true };
-      if (i < nb && Date.now() - R.t0 > 4000) o.d += dps * (0.6 + Math.random() * 0.8);
+      if (i < nb && Date.now() - R.t0 > 4000) { o.d += dps * (0.6 + Math.random() * 0.8); raidAllyHit(k); }
       R.tally[k] = o; bots.push({ k, n: o.n, d: Math.round(o.d) });
     }
     raidSend('tally', { k: 'bots', n: 'AI', d: 0, t0: R.t0, bot: true, bots });
   }
   raidStore({ room: R.room, myD: R.myD, t0: R.t0 });
-  raidRenderBoard();
+  raidRenderBoard(); raidRenderAllies();
 }
 
 // ---------- 내 포켓몬 ----------
@@ -8441,7 +8454,7 @@ function raidTick() {
         $('rd-boss').classList.remove('tele'); $('rd-tele').classList.remove('on'); $('rd-dodge').classList.remove('hot');
         const pw = mv[3] || Math.max(1, Math.floor(120 * m.hp / m.maxHp));
         const eff = PP.typeEff(mv[2], PP.SPECIES[m.species].types);
-        let d = ((2 * RAID_BOSS.lv / 5 + 2) * pw * RAID_BOSS.st.atk / Math.max(1, m.stats.def) / 50 + 2) * eff * (mv[2] === 'normal' ? 1.5 : 1) * (0.85 + Math.random() * 0.15) * 0.44;
+        let d = ((2 * RAID_BOSS.lv / 5 + 2) * pw * RAID_BOSS.st.atk / Math.max(1, m.stats.def) / 50 + 2) * eff * (mv[2] === 'normal' ? 1.5 : 1) * (0.85 + Math.random() * 0.15) * 0.5;
         if (raidSlow()) d *= 0.5;
         const dodged = R.dodgeUntil > 0;
         if (dodged) d *= 0.2;
@@ -8557,7 +8570,7 @@ function raidBuildUi() {
   el.innerHTML = `<div class="rd-top"><b>⚔ 레지기가스 레이드</b><span id="rd-room"></span><span class="rd-time" id="rd-time">8:00</span></div>
     <div class="rd-bhp"><div class="rd-bname">레지기가스 <small>Lv80 · 노말</small> <em id="rd-slow">슬로스타트 (30초 동안 약해짐)</em></div><div class="rd-bar"><i id="rd-bhp"></i><span id="rd-bnum"></span></div></div>
     <div class="rd-arena">${raidBgSvg()}<div class="rd-board" id="rd-board"></div><div class="rd-boss" id="rd-boss">${PP.art('regigigas', { size: 230 })}</div>
-      <div class="rd-tele" id="rd-tele"></div><div class="rd-me" id="rd-me"></div><div class="rd-fx" id="rd-fx"></div><div class="rd-floats" id="rd-floats"></div><div class="rd-banner" id="rd-banner"></div><div class="rd-flash" id="rd-flash"></div><div class="rd-log" id="rd-log"></div></div>
+      <div class="rd-allies" id="rd-allies"></div><div class="rd-tele" id="rd-tele"></div><div class="rd-me" id="rd-me"></div><div class="rd-fx" id="rd-fx"></div><div class="rd-floats" id="rd-floats"></div><div class="rd-banner" id="rd-banner"></div><div class="rd-flash" id="rd-flash"></div><div class="rd-log" id="rd-log"></div></div>
     <div class="rd-ctrl"><div class="rd-party" id="rd-party"></div><div class="rd-moves" id="rd-moves"></div>
       <div class="rd-sub"><button class="rd-ult" id="rd-ult">궁극기</button><button class="rd-dodge" id="rd-dodge">💨 피하기</button></div></div>
     <div class="rd-catch" id="rd-catch"></div>`;
@@ -8570,6 +8583,31 @@ function raidRenderBoss() {
   b.style.width = (p * 100).toFixed(2) + '%'; $('rd-bnum').textContent = `${Math.ceil(hp).toLocaleString()} / ${RAID.maxHp.toLocaleString()}`;
   $('rd-slow').style.display = raidSlow() ? '' : 'none';
   if ($('rd-room') && R.room != null) $('rd-room').textContent = `방 ${R.room + 1} · ${1 + Object.keys(R.members).length}명 + AI ${Math.max(0, RAID.size - 1 - Object.keys(R.members).length)}`;
+}
+const RAID_BOT_SP = ['charizard', 'blastoise', 'venusaur', 'lucario', 'raichu', 'magnezone', 'dialga', 'palkia', 'groudon'];
+function raidAllySp(k, v) { if (v.sp && PP.SPECIES[v.sp]) return v.sp; if (/^bot\d/.test(k)) return RAID_BOT_SP[+k.slice(3) % RAID_BOT_SP.length]; return 'pikachu'; }
+function raidAllyList() {
+  const real = 1 + Object.keys(R.members).length, nb = Math.max(0, RAID.size - real), out = [];
+  for (const k in R.members) out.push([k, R.tally[k] || { n: R.members[k], d: 0 }]);
+  for (let i = 0; i < nb; i++) out.push(['bot' + i, R.tally['bot' + i] || { n: RAID_BOT_NAMES[i], d: 0, bot: true }]);
+  return out.slice(0, 9);
+}
+function raidRenderAllies() {
+  const el = $('rd-allies'); if (!el || !R) return;
+  const list = raidAllyList(), sig = list.map(([k, v]) => k + ':' + raidAllySp(k, v)).join(',');
+  if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  el.innerHTML = list.map(([k, v], i) => `<div class="ra-ally" data-k="${esc(k)}" style="--i:${i}">${PP.art(raidAllySp(k, v), { size: 64, flip: true, still: true })}<span>${esc(String(v.n || '').replace('AI 트레이너 ', 'AI '))}</span></div>`).join('');
+}
+function raidAllyHit(k) {
+  const el = document.querySelector(`#rd-allies .ra-ally[data-k="${CSS.escape(k)}"]`); if (!el) return;
+  el.classList.remove('atk'); void el.offsetWidth; el.classList.add('atk');
+  const L = $('rd-fx'); if (!L || PP.LITE || Math.random() < 0.5) return;
+  const a = L.getBoundingClientRect(), b = el.getBoundingClientRect(), bp = raidPt('boss');
+  const sp = PP.SPECIES[raidAllySp(k, R.tally[k] || {})], t = sp ? sp.types[0] : 'normal';
+  const sh = document.createElement('div'); sh.className = 'ra-shot'; sh.style.setProperty('--c', PP.TYPE_COLOR[t] || '#fff');
+  sh.style.left = (b.left - a.left + b.width / 2) + 'px'; sh.style.top = (b.top - a.top + b.height / 3) + 'px';
+  sh.style.setProperty('--dx', (bp.x - (b.left - a.left + b.width / 2)) + 'px'); sh.style.setProperty('--dy', (bp.y - (b.top - a.top + b.height / 3)) + 'px');
+  L.appendChild(sh); setTimeout(() => sh.remove(), 500);
 }
 function raidRenderBoard() {
   const el = $('rd-board'); if (!el) return; raidRenderBoss();
