@@ -263,6 +263,11 @@ var MOVE_ROWS = [
  ['heavyslam','헤비봄버','steel','physical',100,100,10,{},'무거운 몸으로 상대를 덮친다. (원작은 몸무게 차이로 위력이 정해짐 — 여기선 100 고정)'],
  ['payback','보복','dark','physical',50,100,10,{},'힘을 모아 공격한다. (원작은 나중에 공격하면 위력 2배)'],
  ['crushgrip','쥐어짜기','normal','physical',120,100,5,{powerFn:'foehp'},'엄청난 힘으로 쥐어짠다. 상대의 남은 HP가 많을수록 위력이 크다(최대 120).'],
+ ['icywind','얼어붙은바람','ice','special',55,95,15,{sec:{chance:100,foeStats:{spe:-1}}},'차가운 바람을 일으킨다. 상대의 스피드를 1랭크 떨어뜨린다.'],
+ ['bulldoze','땅고르기','ground','physical',60,100,20,{sec:{chance:100,foeStats:{spe:-1}}},'땅을 밟아 흔든다. 상대의 스피드를 1랭크 떨어뜨린다.'],
+ ['curse','저주','ghost','status',0,0,10,{selfStats:{atk:1,def:1,spe:-1}},'(고스트 타입이 아닐 때) 스피드가 떨어지는 대신 공격과 방어가 1랭크 오른다.'],
+ ['chargebeam','차지빔','electric','special',50,90,10,{sec:{chance:70,selfStats:{spa:1}}},'전기 빔을 쏜다. 70% 확률로 자신의 특수공격이 1랭크 오른다.'],
+ ['blizzard','눈보라','ice','special',110,70,5,{sec:{chance:10,status:'frz'}},'눈보라를 일으킨다. 10% 확률로 얼린다.'],
  ['struggle','발버둥','typeless','physical',50,0,1,{struggle:true},'쓸 수 있는 기술이 없을 때 발버둥친다. 최대 HP의 1/4을 반동으로 받는다.']
 ];
 PP.MOVES = {};
@@ -390,6 +395,11 @@ SP.groudon_primal = S('groudon_primal','원시그란돈',['ground','fire'],[100,
 SP.regigigas = S('regigigas','레지기가스',['normal'],[120,172,116,84,116,106], [],
   { legendary:true, towerOnly:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#e9e6dc', color2:'#3f8a3a', dex:486, desc:'대륙을 끈으로 묶어 끌고 다녔다는 거대 포켓몬. 2026년 12월 5일 단 하루, 레이드로만 나타났다.' });
 
+SP.regice = S('regice','레지아이스',['ice'],[80,50,100,100,200,50], [],
+  { legendary:true, towerOnly:true, rarity:5, catchRate:3, growth:'slow', baseExp:290, color:'#bfe6f5', color2:'#f2c23a', dex:378, desc:'빙하기에 만들어진 얼음 몸을 가진 포켓몬. 영하 200도의 냉기를 다룬다. 2026년 12월 5일 레이드로만 나타났다.' });
+SP.regice_shiny = S('regice_shiny','레지아이스(이로치)',['ice'],[80,50,100,100,200,50], [],
+  { evolvedOnly:true, baseSpecies:'regice', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:290, color:'#f5e2a8', color2:'#f2c23a', dex:378, shiny:true, desc:'색이 다른 레지아이스. 2026년 12월 5일 레이드에서 30% 확률로 나타났다.' });
+
 /* 기술 배우기 = 원작 9세대(스칼렛·바이올렛, DLC 포함) 레벨업 목록. 0 = 진화할 때 배우는 기술, 1 = 처음부터.
    출처: PokeAPI(version_group scarlet-violet, level-up) — Serebii SV 도감과 대조. 원시·오리진폼은 원래 종과 같음. */
 var LS9 = {
@@ -416,6 +426,8 @@ var LS9 = {
   rayquaza: [[1,'scaryface'],[1,'twister'],[1,'ancientpower'],[1,'airslash'],[1,'dragonascent'],[9,'crunch'],[18,'dragondance'],[27,'extremespeed'],[36,'dragonpulse'],[45,'hypervoice'],[54,'rest'],[63,'fly'],[72,'hurricane'],[81,'outrage'],[90,'hyperbeam']],
   kyogre: [[1,'bodyslam'],[1,'scaryface'],[1,'ancientpower'],[1,'waterpulse'],[1,'originpulse'],[9,'aquatail'],[18,'calmmind'],[27,'muddywater'],[36,'icebeam'],[45,'sheercold'],[54,'aquaring'],[72,'hydropump'],[81,'doubleedge'],[90,'waterspout']],
   groudon: [[1,'scaryface'],[1,'ancientpower'],[1,'mudshot'],[1,'lavaplume'],[1,'precipiceblades'],[9,'earthpower'],[18,'bulkup'],[27,'earthquake'],[36,'hammerarm'],[45,'fissure'],[54,'rest'],[72,'fireblast'],[81,'solarbeam'],[90,'eruption']],
+  // 레지아이스: 8세대 레벨업 기준(대폭발은 엔진에 없어 뺌) — 원작과 완전히 대조하지 못함
+  regice: [[1,'icywind'],[6,'bulldoze'],[12,'curse'],[18,'ancientpower'],[24,'amnesia'],[30,'chargebeam'],[36,'lockon'],[42,'zapcannon'],[48,'icebeam'],[54,'hammerarm'],[60,'rest'],[66,'blizzard'],[72,'hyperbeam']],
   // 레지기가스: PokeAPI scarlet-violet level-up (1 막치기·18 짓밟기·36 메가톤펀치·48 와이드가드·54 사념의박치기·60 헤비봄버·72 기가임팩트·78 쥐어짜기는 확인, 나머지는 일부만 확인됨)
   regigigas: [[1,'pound'],[1,'confuseray'],[6,'payback'],[18,'stomp'],[24,'protect'],[30,'knockoff'],[36,'megapunch'],[42,'bodypress'],[48,'wideguard'],[54,'zenheadbutt'],[60,'heavyslam'],[66,'hammerarm'],[72,'gigaimpact'],[78,'crushgrip']],
   // 테오키스(노말폼)·칠색조·루나아라·자시안·자마젠타(역전의 용사): PokeAPI scarlet-violet level-up.
@@ -429,7 +441,7 @@ var LS9 = {
 Object.keys(LS9).forEach(function (id) { SP[id].learnset = LS9[id]; });
 SP.dialga_origin.learnset = cloneLs('dialga'); SP.palkia_origin.learnset = cloneLs('palkia');
 SP.zygarde.learnset = [[1,'bite'],[1,'dragonbreath'],[1,'safeguard'],[9,'crunch'],[18,'dragondance'],[27,'earthpower'],[36,'dragonpulse'],[45,'earthquake'],[54,'extremespeed'],[63,'outrage']];
-SP.kyogre_primal.learnset = cloneLs('kyogre'); SP.mewtwo_mega_x.learnset = cloneLs('mewtwo'); SP.mewtwo_mega_y.learnset = cloneLs('mewtwo'); SP.rayquaza_mega.learnset = cloneLs('rayquaza'); SP.groudon_primal.learnset = cloneLs('groudon');
+SP.regice_shiny.learnset = cloneLs('regice'); SP.kyogre_primal.learnset = cloneLs('kyogre'); SP.mewtwo_mega_x.learnset = cloneLs('mewtwo'); SP.mewtwo_mega_y.learnset = cloneLs('mewtwo'); SP.rayquaza_mega.learnset = cloneLs('rayquaza'); SP.groudon_primal.learnset = cloneLs('groudon');
 
 PP.SPECIES_LIST = Object.keys(PP.SPECIES);
 PP.WILD_LIST = PP.SPECIES_LIST.filter(function (id) { return !PP.SPECIES[id].evolvedOnly && !PP.SPECIES[id].towerOnly; });   // towerOnly = 포켓타워 보상 전용 (루나아라·자시안·자마젠타)
@@ -1587,6 +1599,7 @@ PP.ULTS = {
   lunala:        U('섀도 문 레이', 'ghost', 160, { foeStats:{ spd:-1 } }, '달의 빛을 모아 쏘아낸다. 상대 특방 하락.'),
   zacian:        U('거대한 성검', 'fairy', 160, { selfStats:{ atk:1 } }, '검의 빛으로 모든 것을 벤다. 공격 상승.'),
   zamazenta:     U('거대한 성방패', 'fighting', 160, { selfStats:{ def:1, spd:1 } }, '방패째 부딪힌다. 방어·특방 상승.'),
+  regice:        U('절대영도 감옥', 'ice', 160, { status:'frz', chance:30 }, '영하 200도의 냉기로 상대를 가둔다. 30% 얼음.'),
   regigigas:     U('대륙 끌기', 'normal', 165, { foeStats:{ def:-1 } }, '대륙을 끌던 힘으로 내리찍는다. 상대 방어 1랭크 하락.'),
   zygarde:       U('천 개의 대지', 'ground', 160, { healSelf:0.3 }, '셀이 모여 대지를 뒤흔든다. HP 30% 회복.')
 };

@@ -1492,6 +1492,55 @@
     }
   };
 
+  // 레지아이스: 반투명한 얼음 결정 골렘. 각진 면(밝은 면·어두운 모서리), 얼굴 점 7개(H 모양), 굵은 결정 팔
+  SP.regice = {
+    pal: { main: '#bfe6f7', light: '#eaf8ff', dark: '#7fb8d8', edge: '#4f8fb8', dot: '#ffc23a', dotGlow: '#ffe68a' },
+    gold: { main: 'g3', light: 'g3', dark: 'g2', edge: 'g2' },
+    draw: function (c) {
+      var s = '';
+      function facets(list) { var o = ''; for (var i = 0; i < list.length; i++) o += M(list[i][0], list[i][1], { op: list[i][2] }); return o; }
+      function hand(x, y, col) {
+        var o = '';
+        for (var i = 0; i < 3; i++) { var fx = x + i * 10; o += S([[fx - 5, y], [fx + 5, y], [fx + 6, y + 10], [fx, y + 16], [fx - 6, y + 10]], col, { sw: SW * .8 }); }
+        return o;
+      }
+      // 먼 팔 (왼쪽, 어둡게)
+      s += CL([[38, 72], [60, 66], [64, 100], [58, 136], [54, 160], [24, 162], [22, 132], [28, 100]], c.dark,
+        facets([[[[38, 72], [60, 66], [50, 100], [28, 100]], c.light, .35], [[[28, 104], [58, 104], [52, 136], [24, 132]], c.edge, .35]]) +
+        L([[28, 100], [62, 102]], { color: c.edge, w: 2, nojit: 1 }) + L([[24, 134], [58, 136]], { color: c.edge, w: 2, nojit: 1 }));
+      s += hand(28, 160, c.dark);
+      // 짧고 뭉툭한 다리
+      s += CL([[66, 148], [96, 148], [100, 188], [62, 188]], c.dark, M([[66, 148], [80, 148], [76, 188], [62, 188]], c.light, { op: .3 }));
+      s += CL([[110, 148], [142, 148], [146, 188], [106, 188]], c.main, M([[128, 148], [142, 148], [146, 188], [132, 188]], c.edge, { op: .35 }) + L([[108, 170], [144, 170]], { color: c.edge, w: 2, nojit: 1 }));
+      // 몸통 = 머리와 합쳐진 둥근 육각 결정 덩어리
+      s += CL([[56, 64], [76, 34], [100, 26], [126, 34], [150, 60], [158, 100], [148, 140], [126, 158], [80, 158], [56, 140], [46, 100]], c.main,
+        facets([
+          [[[76, 34], [100, 26], [100, 60], [70, 64]], c.light, .75],
+          [[[100, 26], [126, 34], [130, 62], [100, 60]], c.light, .4],
+          [[[56, 64], [70, 64], [62, 100], [46, 100]], c.light, .5],
+          [[[126, 34], [150, 60], [138, 86], [130, 62]], c.dark, .45],
+          [[[150, 60], [158, 100], [140, 104], [138, 86]], c.edge, .45],
+          [[[46, 100], [62, 100], [72, 140], [56, 140]], c.dark, .35],
+          [[[140, 104], [158, 100], [148, 140], [130, 132]], c.edge, .5],
+          [[[72, 140], [130, 132], [126, 158], [80, 158]], c.dark, .45],
+          [[[70, 64], [130, 62], [140, 104], [100, 112], [62, 100]], c.main, .3]
+        ]) +
+        L([[70, 64], [130, 62], [140, 104], [130, 132], [72, 140], [62, 100], [70, 64]], { color: c.edge, w: 2, nojit: 1 }) +
+        L([[100, 26], [100, 60]], { color: c.edge, w: 1.6, nojit: 1 }) + L([[100, 112], [100, 136]], { color: c.edge, w: 1.6, nojit: 1 }));
+      // 얼굴 점 7개: H 모양 (왼쪽 세로 2 + 가운데 가로 3 + 오른쪽 세로 2)
+      var dots = [[84, 70], [84, 92], [116, 70], [116, 92], [92, 81], [100, 81], [108, 81]];
+      for (var i = 0; i < dots.length; i++) s += C(dots[i][0], dots[i][1], 5.2, c.dotGlow, { sw: 0, op: .45 }) + C(dots[i][0], dots[i][1], 2.8, c.dot, { sw: 1.1 });
+      // 가까운 팔 (오른쪽): 굵은 결정 기둥, 땅 가까이까지
+      s += CL([[148, 64], [172, 58], [188, 80], [192, 118], [188, 158], [156, 162], [152, 126], [146, 92]], c.main,
+        facets([[[[148, 64], [172, 58], [164, 92], [146, 92]], c.light, .6], [[[172, 58], [188, 80], [192, 118], [168, 112]], c.edge, .4], [[[152, 126], [190, 122], [188, 158], [156, 162]], c.dark, .4]]) +
+        L([[146, 92], [168, 112], [192, 118]], { color: c.edge, w: 2, nojit: 1 }) + L([[152, 126], [190, 122]], { color: c.edge, w: 2, nojit: 1 }));
+      s += hand(160, 160, c.main);
+      // 얼음 반짝임
+      s += sparkleShape(84, 42, 6, '#fff', { sw: 1.2 }) + sparkleShape(170, 72, 4.5, '#fff', { sw: 1 }) + sparkleShape(58, 120, 4, '#fff', { sw: 1 });
+      return s;
+    }
+  };
+
   SP._generic = {
     pal: { main: '#c8c2a8', dark: '#a59e84', eye: INK },
     gold: { main: 'g1', dark: 'g2' },
@@ -2998,6 +3047,7 @@
     return svg.replace(/<filter\b[\s\S]*?<\/filter>/g, '').replace(/\sfilter="url\(#[^)]*\)"/g, '')
       .replace(/<animate(?:Transform|Motion)?\b[^>]*\/>/g, '').replace(/;will-change:transform/g, '');
   }
+  (function () { var f = PP.art; PP.art = function (sid, o) { if (typeof sid === 'string' && /_shiny$/.test(sid)) { o = Object.assign({}, o || {}, { shiny: true }); sid = sid.replace(/_shiny$/, ''); } return f.call(this, sid, o); }; })();
   ['art', 'itemArt', 'bushArt', 'uiArt'].forEach(function (k) {
     var f = PP[k]; if (typeof f !== 'function') return;
     PP[k] = function () { return liteStrip(f.apply(this, arguments)); };

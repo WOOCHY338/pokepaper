@@ -2899,27 +2899,51 @@ function finishBattle(ctx, r) {
 // 보스 HP = 최대 - (방 사람들 누적 데미지 합). 각자 자기 누적을 1초마다 방송(pokepaper-raid-r<번호>), 호스트(가장 작은 키)가 AI 몫도 방송.
 // 피가 0 → 볼 3번(95%) 던지기 → 레지기가스 Lv50. 저장: save.raidDone = 'caught' | 'fled' | 'fail'.
 // 테스트: ?raidtest=1 (5초 뒤 경고)
-const RAID = { day: '2026-12-05', h: 17, joinMin: 30, limit: 8 * 60 * 1000, maxHp: 165000, size: 10, test: /[?&]raidtest=1/.test(location.search) };
-if (RAID.test) RAID.maxHp = 4000;
-const RAID_LS = 'pokepaper_raid_' + RAID.day + (RAID.test ? 't' : '');
+const RAID = { day: '2026-12-05', limit: 8 * 60 * 1000, maxHp: 165000, size: 10, test: /[?&]raidtest=1/.test(location.search) };
+// 보스별 설정. 레지기가스 17:00~17:29 / 레지아이스 17:30~17:59 (한국 시간). ch = 채널 이름 꼬리(레지기가스는 처음 것 그대로)
+const RAID_BOSSES = {
+  regigigas: { id: 'regigigas', name: '레지기가스', typeKo: '노말', h: 17, m0: 0, m1: 30, hp: 165000, ch: '', ls: '', slow: true, bg: 'temple',
+    base: { hp: 110, atk: 160, def: 110, spa: 80, spd: 110, spe: 100 }, types: ['normal'], flee: '대륙을 끌고 떠나 버렸다.',
+    moves: [['crushgrip', '쥐어짜기', 'normal', 0], ['gigaimpact', '기가임팩트', 'normal', 150], ['megapunch', '메가톤펀치', 'normal', 80], ['heavyslam', '헤비봄버', 'steel', 100], ['zenheadbutt', '사념의박치기', 'psychic', 80], ['stomp', '짓밟기', 'normal', 65], ['icepunch', '냉동펀치', 'ice', 75], ['firepunch', '불꽃펀치', 'fire', 75], ['thunderpunch', '번개펀치', 'electric', 75]] },
+  regice: { id: 'regice', name: '레지아이스', typeKo: '얼음', h: 17, m0: 30, m1: 60, hp: 150000, ch: '-regice', ls: 'regice_', slow: false, bg: 'ice',
+    base: { hp: 80, atk: 50, def: 100, spa: 100, spd: 200, spe: 50 }, types: ['ice'], flee: '눈보라 속으로 사라져 버렸다.',
+    moves: [['icebeam', '냉동빔', 'ice', 90, 'special'], ['blizzard', '눈보라', 'ice', 110, 'special'], ['zapcannon', '전자포', 'electric', 120, 'special'], ['chargebeam', '차지빔', 'electric', 50, 'special'], ['ancientpower', '원시의힘', 'rock', 60, 'special'], ['icywind', '얼어붙은바람', 'ice', 55, 'special'], ['hammerarm', '암해머', 'fighting', 100], ['bulldoze', '땅고르기', 'ground', 60]] },
+};
+const RAID_TEST_BOSS = (/[?&]boss=(\w+)/.exec(location.search) || [])[1];
+let RB = RAID_BOSSES.regigigas;
+function raidSetBoss(id) {
+  RB = RAID_BOSSES[id] || RAID_BOSSES.regigigas;
+  RAID.maxHp = RAID.test ? 4000 : RB.hp;
+  const b = RB.base, o = {}; for (const k in b) o[k] = Math.floor((2 * b[k] + 31) * 80 / 100) + 5;
+  RB.st = o;
+}
+raidSetBoss('regigigas');
+function raidLsKey() { return 'pokepaper_raid_' + RB.ls + RAID.day + (RAID.test ? 't' : ''); }
+function raidDoneOf(id) { return (save.raids && save.raids[id]) || (id === 'regigigas' && save.raidDone) || ''; }
+function raidMarkDone(kind) { save.raids = save.raids || {}; save.raids[RB.id] = kind; if (RB.id === 'regigigas') save.raidDone = kind; }
 let raidMainSeen = false;
 let R = null, raidT0 = Date.now();
 function kstParts() { const d = new Date(Date.now() + 9 * 3600e3); return { ymd: d.toISOString().slice(0, 10), h: d.getUTCHours(), m: d.getUTCMinutes() }; }
-function raidStored() { try { return JSON.parse(localStorage.getItem(RAID_LS + (account && account.user ? account.user.id : 'g'))) || null; } catch (e) { return null; } }
-function raidStore(o) { try { localStorage.setItem(RAID_LS + (account && account.user ? account.user.id : 'g'), JSON.stringify(o)); } catch (e) {} }
-function raidOpenNow() {
-  if (RAID.test) return Date.now() - raidT0 > 5000;
-  const k = kstParts();
-  if (k.ymd === RAID.day && k.h === RAID.h && k.m < RAID.joinMin) return true;
-  const st = raidStored(); return !!(st && st.t0 && Date.now() < st.t0 + RAID.limit);
+function raidStored() { try { return JSON.parse(localStorage.getItem(raidLsKey() + (account && account.user ? account.user.id : 'g'))) || null; } catch (e) { return null; } }
+function raidStore(o) { try { localStorage.setItem(raidLsKey() + (account && account.user ? account.user.id : 'g'), JSON.stringify(o)); } catch (e) {} }
+function raidOpenNow() {   // 지금 열린 보스 id (없으면 '')
+  if (RAID.test) { const id = RAID_TEST_BOSS && RAID_BOSSES[RAID_TEST_BOSS] ? RAID_TEST_BOSS : 'regigigas'; return Date.now() - raidT0 > 5000 && !raidDoneOf(id) ? id : ''; }
+  const k = kstParts(), keep = RB;
+  for (const id in RAID_BOSSES) {
+    const b = RAID_BOSSES[id]; if (raidDoneOf(id)) continue;
+    if (k.ymd === RAID.day && k.h === b.h && k.m >= b.m0 && k.m < b.m1) return id;
+    RB = b; const st = raidStored(); RB = keep;
+    if (st && st.t0 && Date.now() < st.t0 + RAID.limit) return id;
+  }
+  return '';
 }
 let raidDismiss = 0;
 setInterval(() => {
-  if (R || !save || !save.mons || !save.mons.length || save.raidDone || Date.now() < raidDismiss) return;
+  if (R || !save || !save.mons || !save.mons.length || Date.now() < raidDismiss) return;
   if (current === 'main') raidMainSeen = true;
   if (!raidMainSeen) return;   // 로그인·처음 화면에선 안 띄움
   if ($('intro') && $('intro').offsetParent) return;
-  if (raidOpenNow()) raidAlarm();
+  const bid = raidOpenNow(); if (bid) { raidSetBoss(bid); raidAlarm(); }
 }, 1000);
 
 function raidSiren() {
@@ -2935,8 +2959,8 @@ function raidSiren() {
 function raidAlarm() {
   if ($('raid-alarm')) return;
   const a = document.createElement('div'); a.id = 'raid-alarm';
-  a.innerHTML = `<div class="ra-stripe"></div><div class="ra-box"><div class="ra-warn">⚠ 경고 ⚠</div><div class="ra-art">${PP.art('regigigas', { size: 170 })}</div>
-    <div class="ra-title">레지기가스 출현!!</div><div class="ra-sub">10명이 힘을 모아 쓰러뜨리고 잡자! 오늘 단 하루!</div><div class="ra-cd" id="ra-cd">3</div></div><div class="ra-stripe b"></div>`;
+  a.innerHTML = `<div class="ra-stripe"></div><div class="ra-box"><div class="ra-warn">⚠ 경고 ⚠</div><div class="ra-art">${PP.art(RB.id, { size: 170 })}</div>
+    <div class="ra-title">${RB.name} 출현!!</div><div class="ra-sub">10명이 힘을 모아 쓰러뜨리고 잡자! 오늘 단 하루!</div><div class="ra-cd" id="ra-cd">3</div></div><div class="ra-stripe b"></div>`;
   document.body.appendChild(a); raidSiren(); try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
   let n = 3; const iv = setInterval(() => {
     n--; if ($('ra-cd')) $('ra-cd').textContent = n > 0 ? n : 'GO!';
@@ -2950,7 +2974,7 @@ async function raidPickRoom() {
   const st = raidStored(); if (st && st.room != null) return st.room;
   if (!sb) return 0;
   return await new Promise(res => {
-    const key = raidKey(), ch = sb.channel('pokepaper-raid-lobby', { config: { presence: { key } } });
+    const key = raidKey(), ch = sb.channel('pokepaper-raid-lobby' + RB.ch, { config: { presence: { key } } });
     let done = false; const fin = r => { if (done) return; done = true; res(r); };
     ch.on('presence', { event: 'sync' }, () => {}).subscribe(async s => {
       if (s !== 'SUBSCRIBED') return;
@@ -2986,7 +3010,7 @@ async function raidEnter() {
   if (!R) return;
   raidStore({ room: R.room, myD: R.myD, t0: R.t0 });
   if (sb) {
-    const ch = sb.channel('pokepaper-raid-r' + R.room, { config: { broadcast: { self: false, ack: false }, presence: { key: R.key } } });
+    const ch = sb.channel('pokepaper-raid' + RB.ch + '-r' + R.room, { config: { broadcast: { self: false, ack: false }, presence: { key: R.key } } });
     R.ch = ch;
     ch.on('broadcast', { event: 'tally' }, ({ payload: p }) => raidOnTally(p))
       .on('presence', { event: 'sync' }, () => { try { const ps = ch.presenceState(); R.members = {}; for (const k in ps) if (k !== R.key) R.members[k] = (ps[k][0] || {}).n || '?'; } catch (e) {} })
@@ -3047,8 +3071,8 @@ function raidNextGroup(first) {
 function raidMon() { return R.party[R.act]; }
 
 // ---------- 데미지 ----------
-const RAID_BOSS = { lv: 80, types: ['normal'], st: (() => { const b = { hp: 110, atk: 160, def: 110, spa: 80, spd: 110, spe: 100 }, o = {}; for (const k in b) o[k] = Math.floor((2 * b[k] + 31) * 80 / 100) + 5; return o; })() };
-function raidSlow() { return Date.now() - R.t0 < 30000; }   // 슬로스타트: 처음 30초는 보스가 약함
+const RAID_BOSS = { lv: 80, get types() { return RB.types; }, get st() { return RB.st; } };
+function raidSlow() { return !!RB.slow && Date.now() - R.t0 < 30000; }   // 슬로스타트: 처음 30초는 보스가 약함
 function raidDmgToBoss(mon, power, type, cat) {
   const A = cat === 'special' ? mon.stats.spa : mon.stats.atk, D = cat === 'special' ? RAID_BOSS.st.spd : RAID_BOSS.st.def;
   const stab = PP.SPECIES[mon.species].types.includes(type) ? 1.5 : 1, eff = PP.typeEff(type, RAID_BOSS.types);
@@ -3107,7 +3131,7 @@ function raidDodge() {
 }
 
 // ---------- 보스 공격 ----------
-const RAID_BOSS_MOVES = [['crushgrip', '쥐어짜기', 'normal', 0], ['gigaimpact', '기가임팩트', 'normal', 150], ['megapunch', '메가톤펀치', 'normal', 80], ['heavyslam', '헤비봄버', 'steel', 100], ['zenheadbutt', '사념의박치기', 'psychic', 80], ['stomp', '짓밟기', 'normal', 65], ['icepunch', '냉동펀치', 'ice', 75], ['firepunch', '불꽃펀치', 'fire', 75], ['thunderpunch', '번개펀치', 'electric', 75]];
+const RAID_BOSS_MOVES = { get length() { return RB.moves.length; } };
 function raidTick() {
   if (!R) return;
   const now = performance.now();
@@ -3117,11 +3141,11 @@ function raidTick() {
     if (Date.now() - R.t0 > RAID.limit) return raidFail();
     const left = Math.max(0, RAID.limit - (Date.now() - R.t0)), t = $('rd-time');
     if (t) t.textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`;
-    if (R.slowShown !== raidSlow()) { R.slowShown = raidSlow(); if (!R.slowShown) { raidBanner('레지기가스가 본실력을 발휘한다!'); } }
+    if (R.slowShown !== raidSlow()) { R.slowShown = raidSlow(); if (!R.slowShown) { raidBanner(`${RB.name}가 본실력을 발휘한다!`); } }
     const m = raidMon();
     if (m && m.hp > 0 && !R.pause && now > R.lock) {
       if (!R.tele && now > R.bossNext) {
-        const mv = RAID_BOSS_MOVES[Math.floor(Math.random() * RAID_BOSS_MOVES.length)];
+        const mv = RB.moves[Math.floor(Math.random() * RB.moves.length)];
         R.tele = { mv, at: now + (raidSlow() ? 1300 : 950) }; R.dodgeUntil = 0;
         $('rd-boss').classList.add('tele'); $('rd-tele').textContent = `${mv[1]}!`; $('rd-tele').classList.add('on'); $('rd-dodge').classList.add('hot');
       }
@@ -3130,7 +3154,7 @@ function raidTick() {
         $('rd-boss').classList.remove('tele'); $('rd-tele').classList.remove('on'); $('rd-dodge').classList.remove('hot');
         const pw = mv[3] || Math.max(1, Math.floor(120 * m.hp / m.maxHp));
         const eff = PP.typeEff(mv[2], PP.SPECIES[m.species].types);
-        let d = ((2 * RAID_BOSS.lv / 5 + 2) * pw * RAID_BOSS.st.atk / Math.max(1, m.stats.def) / 50 + 2) * eff * (mv[2] === 'normal' ? 1.5 : 1) * (0.85 + Math.random() * 0.15) * 0.58;
+        const sp = mv[4] === 'special'; let d = ((2 * RAID_BOSS.lv / 5 + 2) * pw * (sp ? RB.st.spa : RB.st.atk) / Math.max(1, sp ? m.stats.spd : m.stats.def) / 50 + 2) * eff * (RB.types.includes(mv[2]) ? 1.5 : 1) * (0.85 + Math.random() * 0.15) * 0.58;
         if (raidSlow()) d *= 0.5;
         const dodged = R.dodgeUntil > 0;
         if (dodged) d *= 0.2;
@@ -3172,40 +3196,41 @@ function raidDead(html, ms) {
 function raidStop() { if (!R) return; clearInterval(R.loop); clearInterval(R.net); R.phase = 'end'; }
 function raidWin() {
   raidStop(); raidNet && raidSend('tally', { k: R.key, n: R.name, d: R.myD, t0: R.t0 });
-  snd('win'); raidBanner('레지기가스를 쓰러뜨렸다!');
+  snd('win'); raidBanner(`${RB.name}를 쓰러뜨렸다!`);
   setTimeout(raidCatch, 1600);
 }
 function raidFail() {
-  raidStop(); save.raidDone = 'fail'; persist();
-  raidResult(`<h2>시간 초과…</h2><p>레지기가스가 대륙을 끌고 떠나 버렸다.</p>`);
+  raidStop(); raidMarkDone('fail'); persist();
+  raidResult(`<h2>시간 초과…</h2><p>${RB.name}가 ${RB.flee}</p>`);
 }
 // 포켓몬고식 포획: 볼을 위로 밀어 던지기, 줄어드는 고리(작을수록 나이스→그레이트→엑설런트), 3번 흔들림 → 잡았다!
 function raidCatch() {
   if (!R) return;
   let left = 5, tleft = 30, over = false, busy = false;
+  const catchId = RB.id === 'regice' && Math.random() < 0.3 ? 'regice_shiny' : RB.id, shiny = catchId !== RB.id;
   const box = $('rd-catch'); box.classList.add('on');
-  box.innerHTML = `<div class="rc-title">레지기가스가 쓰러졌다! 볼을 던져라!</div>
+  box.innerHTML = `<div class="rc-title">${shiny ? '✨ 이로치! ✨ ' : ''}${RB.name}가 쓰러졌다! 볼을 던져라!</div>
     <div class="rc-info"><span>포획 시간 <b id="rc-tm">${tleft}</b>초</span><span>남은 볼 <b id="rc-left">${left}</b>개</span></div>
     <div class="rc-field" id="rc-field">
-      <div class="rc-target" id="rc-target"><div class="rc-mon" id="rc-mon">${PP.art('regigigas', { size: 170 })}</div>
+      <div class="rc-target" id="rc-target"><div class="rc-mon" id="rc-mon">${PP.art(catchId, { size: 170 })}</div>
         <div class="rc-ring out"></div><div class="rc-ring in" id="rc-ring"></div></div>
       <div class="rc-grade" id="rc-grade"></div>
       <div class="rc-fly" id="rc-fly">${PP.itemArt('ultraball', 64)}</div>
       <div class="rc-hand" id="rc-hand">${PP.itemArt('ultraball', 74)}</div>
-      <div class="rc-msg" id="rc-msg">볼을 위로 밀어서 던져! 고리가 작을 때 맞히면 엑설런트!<br><small>볼을 빙글빙글 돌린 뒤 던지면 커브볼 (보너스)</small></div>
+      <div class="rc-msg" id="rc-msg">볼을 위로 밀어서 던져! 고리가 작을 때 맞히면 엑설런트!</div>
     </div>`;
   const field = $('rc-field'), hand = $('rc-hand'), fly = $('rc-fly'), ring = $('rc-ring'), tgt = $('rc-target');
   const tm = setInterval(() => {
     if (over) return clearInterval(tm);
     tleft--; const e = $('rc-tm'); if (e) e.textContent = Math.max(0, tleft);
-    if (tleft <= 0 && !busy) { end('fled', '<h2>시간 초과!</h2><p>레지기가스가 정신을 차리고 떠나 버렸다…</p>'); }
+    if (tleft <= 0 && !busy) { end('fled', `<h2>시간 초과!</h2><p>${RB.name}가 정신을 차리고 떠나 버렸다…</p>`); }
   }, 1000);
   // 줄어드는 고리
   let rs = 1, t0 = performance.now();
   const ringIv = setInterval(() => { if (over) return clearInterval(ringIv); const p = ((performance.now() - t0) % 1700) / 1700; rs = 1 - 0.78 * p; ring.style.transform = `translate(-50%,-50%) scale(${rs})`; ring.style.borderColor = rs > 0.66 ? '#5cd65c' : rs > 0.4 ? '#ffd23a' : '#ff6a3a'; }, 16);
   function end(kind, html) {
     over = true; clearInterval(tm); clearInterval(ringIv);
-    save.raidDone = kind; persist(); raidResult(html);
+    raidMarkDone(kind); persist(); raidResult(html);
   }
   // 던지기 (스와이프)
   let drag = null, spin = 0;
@@ -3213,12 +3238,12 @@ function raidCatch() {
   hand.onpointermove = e => { if (!drag) return;
     const ddx = e.clientX - drag.cx, ddy = e.clientY - drag.cy;
     if (ddx * ddx + ddy * ddy > 100) { const a = Math.atan2(ddy, ddx); if (drag.pa != null) { let da = a - drag.pa; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; drag.ang += da; } drag.pa = a; }
-    if (!spin && Math.abs(drag.ang) > 5.2) { spin = drag.ang > 0 ? 1 : -1; hand.classList.add('spin'); $('rc-msg').textContent = '커브볼 준비! 이제 위로 던져!'; snd('tick'); }
+    if (false && !spin && Math.abs(drag.ang) > 5.2) { spin = drag.ang > 0 ? 1 : -1; hand.classList.add('spin'); $('rc-msg').textContent = '커브볼 준비! 이제 위로 던져!'; snd('tick'); }
     drag.pts.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (drag.pts.length > 6) drag.pts.shift(); hand.style.transform = `translate(${e.clientX - drag.x}px, ${Math.min(0, e.clientY - drag.y)}px)`; };
   hand.onpointerup = hand.onpointercancel = e => {
     if (!drag) return; const d = drag; drag = null; hand.classList.remove('hold'); hand.style.transform = '';
     const p0 = d.pts[0] || d, dt = Math.max(16, performance.now() - p0.t), vy = (e.clientY - p0.y) / dt, dx = e.clientX - d.x, dy = e.clientY - d.y;
-    if (dy > -40 || vy > -0.15) { $('rc-msg').textContent = spin ? '커브볼 준비! 이제 위로 던져!' : '더 힘차게 위로 밀어! (빙글빙글 돌리면 커브볼)'; return; }
+    if (dy > -40 || vy > -0.15) { $('rc-msg').textContent = spin ? '커브볼 준비! 이제 위로 던져!' : '더 힘차게 위로 밀어!'; return; }
     throwBall(dx, -vy, spin);
   };
   async function throwBall(dx, pow, curve) {
@@ -3264,10 +3289,10 @@ function raidCatch() {
       $('rc-msg').innerHTML = '<b class="rc-gotcha">잡았다!</b>'; snd('win');
       const st = document.createElement('div'); st.className = 'rc-stars'; st.style.left = cx + 'px'; st.style.top = (cy + 70) + 'px'; st.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; field.appendChild(st);
       await sleep(1500);
-      const m = PP.makeMon('regigigas', 50); m.hp = m.maxHp; addMon(m); save.raidDone = 'caught';
+      const m = PP.makeMon(catchId, 50); m.hp = m.maxHp; addMon(m); raidMarkDone('caught');
       if (typeof qAdd === 'function') try { qAdd('catch', 1); } catch (e) {}
-      persist(); try { gachaNotice('raid', 'regigigas'); } catch (e) {}
-      raidResult(`<h2>레지기가스를 잡았다!</h2><div>${PP.art('regigigas', { size: 150 })}</div><p>${g[0].replace('!', '')} 스로!${curve ? ' + 커브볼' : ''}<br>Lv50 레지기가스가 내 포켓몬에 들어왔어요.<br>내가 넣은 데미지: <b>${Math.round(R.myD).toLocaleString()}</b></p>`);
+      persist(); try { gachaNotice('raid', catchId); } catch (e) {}
+      raidResult(`<h2>${shiny ? '✨ 이로치 ' : ''}${RB.name}를 잡았다!</h2><div>${PP.art(catchId, { size: 150 })}</div><p>${g[0].replace('!', '')} 스로!${curve ? ' + 커브볼' : ''}<br>Lv50 ${RB.name}가 내 포켓몬에 들어왔어요.<br>내가 넣은 데미지: <b>${Math.round(R.myD).toLocaleString()}</b></p>`);
     } else {
       fly.style.display = 'none'; $('rc-mon').classList.remove('suck'); tgt.classList.remove('hitting');
       $('rc-mon').animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 400 });
@@ -3277,9 +3302,9 @@ function raidCatch() {
   }
   function next() {
     gradeOff(); fly.style.display = 'none'; fly.getAnimations().forEach(x => x.cancel());
-    if (left <= 0) return end('fled', '<h2>도망쳤다…</h2><p>볼을 다 써 버렸다. 레지기가스가 사라졌다.</p>');
+    if (left <= 0) return end('fled', `<h2>도망쳤다…</h2><p>볼을 다 써 버렸다. ${RB.name}가 사라졌다.</p>`);
     busy = false; hand.style.visibility = ''; $('rc-msg').textContent = `다시 던져! (남은 볼 ${left}개)`;
-    if (tleft <= 0) end('fled', '<h2>시간 초과!</h2><p>레지기가스가 정신을 차리고 떠나 버렸다…</p>');
+    if (tleft <= 0) end('fled', `<h2>시간 초과!</h2><p>${RB.name}가 정신을 차리고 떠나 버렸다…</p>`);
   }
   function gradeOff() { const gEl = $('rc-grade'); if (gEl) gEl.className = 'rc-grade'; }
 }
@@ -3301,7 +3326,11 @@ function raidPt(w) {
   const L = $('rd-fx'), el = $(w === 'boss' ? 'rd-boss' : 'rd-me'); if (!L || !el) return { x: 0, y: 0 };
   const a = L.getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2 };
 }
-function raidBgSvg() {   // 무너진 고대 신전 + 핏빛 하늘 + 번개 + 거대한 밧줄(대륙을 끌던) — 종이 오리기 층
+function raidBgSvg() { const svg = raidBgSvg0(); if (RB.bg !== 'ice') return svg;
+  const map = { '#1a0f1e': '#0a1426', '#5a1a22': '#16406a', '#b8462a': '#4a9ad0', '#e98a3a': '#cfefff', '#ffd27a': '#e8fbff', '#3a1820': '#22446a', '#4a1c22': '#2c5a86', '#4a2a26': '#3a5f86', '#5c3a2a': '#6f9cc4', '#7a4e34': '#a9d4ee', '#ffb347': '#ffffff', '#c9a46a': '#dff4ff', '#7a6a5c': '#8fb8d8', '#9a8a78': '#c6e4f6', '#6a5a4e': '#7aa4c8', '#5a4a40': '#9cc8e6', '#3b2a2a': '#2c4a6a' };
+  return svg.replace(/#[0-9a-f]{6}/gi, c => map[c.toLowerCase()] || c);
+}
+function raidBgSvg0() {   // 무너진 고대 신전 + 핏빛 하늘 + 번개 + 거대한 밧줄(대륙을 끌던) — 종이 오리기 층
   return `<svg class="rd-bg" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs><linearGradient id="rdsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f1e"/><stop offset=".45" stop-color="#5a1a22"/><stop offset=".75" stop-color="#b8462a"/><stop offset="1" stop-color="#e98a3a"/></linearGradient>
   <radialGradient id="rdglow" cx=".72" cy=".25" r=".45"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
@@ -3330,9 +3359,9 @@ function raidBgSvg() {   // 무너진 고대 신전 + 핏빛 하늘 + 번개 + �
 }
 function raidBuildUi() {
   const el = document.createElement('div'); el.id = 'raid';
-  el.innerHTML = `<div class="rd-top"><b>⚔ 레지기가스 레이드</b><span id="rd-room"></span><span class="rd-time" id="rd-time">8:00</span></div>
-    <div class="rd-bhp"><div class="rd-bname">레지기가스 <small>Lv80 · 노말</small> <em id="rd-slow">슬로스타트 (30초 동안 약해짐)</em></div><div class="rd-bar"><i id="rd-bhp"></i><span id="rd-bnum"></span></div></div>
-    <div class="rd-arena">${raidBgSvg()}<div class="rd-board" id="rd-board"></div><div class="rd-boss" id="rd-boss">${PP.art('regigigas', { size: 230 })}</div>
+  el.innerHTML = `<div class="rd-top"><b>⚔ ${RB.name} 레이드</b><span id="rd-room"></span><span class="rd-time" id="rd-time">8:00</span></div>
+    <div class="rd-bhp"><div class="rd-bname">${RB.name} <small>Lv80 · ${RB.typeKo}${RB.id === 'regice' ? ' · 특수방어가 매우 높음 → 물리 기술이 잘 들어요' : ''}</small> <em id="rd-slow">슬로스타트 (30초 동안 약해짐)</em></div><div class="rd-bar"><i id="rd-bhp"></i><span id="rd-bnum"></span></div></div>
+    <div class="rd-arena">${raidBgSvg()}<div class="rd-board" id="rd-board"></div><div class="rd-boss" id="rd-boss">${PP.art(RB.id, { size: 230 })}</div>
       <div class="rd-allies" id="rd-allies"></div><div class="rd-tele" id="rd-tele"></div><div class="rd-me" id="rd-me"></div><div class="rd-fx" id="rd-fx"></div><div class="rd-floats" id="rd-floats"></div><div class="rd-banner" id="rd-banner"></div><div class="rd-flash" id="rd-flash"></div><div class="rd-dead" id="rd-dead"></div><div class="rd-log" id="rd-log"></div></div>
     <div class="rd-ctrl"><div class="rd-party" id="rd-party"></div><div class="rd-moves" id="rd-moves"></div>
       <div class="rd-sub"><button class="rd-ult" id="rd-ult">궁극기</button><button class="rd-dodge" id="rd-dodge">💨 피하기</button></div></div>
@@ -4349,6 +4378,7 @@ const CODE_GIFTS = [
   { id: 'g1203-159-kyogre', to: '159왜있지', species: 'kyogre_primal', level: 50 },
   { id: 'g1203-judong-rayquaza-mega', to: '주똥', species: 'rayquaza_mega', level: 50 },
   { id: 'g1204-eom-coins500', to: '엄', coins: 500 },
+  { id: 'g1205-159-regigigas', to: '159왜있지', species: 'regigigas', level: 50 },
 ];
 function codeGifts() {
   if (!account.user || !save || !account.profileNick) return [];
