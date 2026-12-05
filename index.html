@@ -2335,7 +2335,7 @@ function pick(exceptId) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 function begin(S) {
-  BGM.song = S; BGM.step = 0; BGM.next = 0; BGM.loops = 0;
+  BGM.song = S; BGM.step = 0; BGM.loops = 0;   // next는 그대로 (0으로 되돌리면 bgmTick의 while이 끝나지 않아 멈춤)
   var loopSec = S._lead.steps * 60 / S.bpm / 4;
   BGM.wantLoops = Math.max(2, Math.round(70 / loopSec));   // 약 1분 남짓 뒤 다른 곡
   try { if (typeof bgm.onchange === 'function') bgm.onchange({ id: S.id, title: S.title, genre: S.genre }); } catch (e) {}
@@ -2343,8 +2343,9 @@ function begin(S) {
 function bgmTick() {
   if (!BGM.song || !ctx || ctx.state !== 'running' || muted) return;
   if (!bgmBus()) return;
-  if (BGM.next < ctx.currentTime) BGM.next = ctx.currentTime + 0.05;
-  while (BGM.next < ctx.currentTime + 0.25) {
+  if (!(BGM.next >= ctx.currentTime)) BGM.next = ctx.currentTime + 0.05;
+  var guard = 0;
+  while (BGM.next < ctx.currentTime + 0.25 && guard++ < 64) {
     var S = BGM.song, sp = 60 / S.bpm / 4, k = BGM.step % 16, ch = S._ch[Math.floor(BGM.step / 16) % S._ch.length];
     var t = BGM.next + (S.swing && k % 2 === 1 ? sp * S.swing : 0);
     try { STYLE[S.style](S, BGM.step, k, t, sp, ch); } catch (e) {}
