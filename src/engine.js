@@ -447,17 +447,19 @@ PP.SPECIES_LIST = Object.keys(PP.SPECIES);
 PP.WILD_LIST = PP.SPECIES_LIST.filter(function (id) { return !PP.SPECIES[id].evolvedOnly && !PP.SPECIES[id].towerOnly; });   // towerOnly = 포켓타워 보상 전용 (루나아라·자시안·자마젠타)
 PP.LEGEND_LIST = PP.WILD_LIST.filter(function (id) { return PP.SPECIES[id].legendary; });
 
-/* 진화 (포켓코인만 소모 — 포켓몬GO 방식) */
+/* 진화: 일반 진화는 레벨(원작 레벨, 피카츄→라이츄는 Lv30 — 사용자 결정), 코인 없음.
+   전설 폼(오리진·원시회귀)은 그대로 포켓코인(포켓몬GO 방식). level이 있으면 레벨 진화, 없으면 coins 진화 */
+PP.MAX_LEVEL = 50;
 PP.EVOLUTIONS = {
-  pikachu:   [{ to:'raichu', coins:80 }],
-  squirtle:  [{ to:'wartortle', coins:50 }],
-  wartortle: [{ to:'blastoise', coins:150 }],
-  bulbasaur: [{ to:'ivysaur', coins:50 }],
-  ivysaur:   [{ to:'venusaur', coins:150 }],
+  pikachu:   [{ to:'raichu', level:30 }],
+  squirtle:  [{ to:'wartortle', level:16 }],
+  wartortle: [{ to:'blastoise', level:36 }],
+  bulbasaur: [{ to:'ivysaur', level:16 }],
+  ivysaur:   [{ to:'venusaur', level:32 }],
   dialga:    [{ to:'dialga_origin', coins:400 }],
   palkia:    [{ to:'palkia_origin', coins:400 }],
-  charmander:[{ to:'charmeleon', coins:50 }],
-  charmeleon:[{ to:'charizard', coins:150 }],
+  charmander:[{ to:'charmeleon', level:16 }],
+  charmeleon:[{ to:'charizard', level:36 }],
   kyogre:    [{ to:'kyogre_primal', coins:400 }],
   groudon:   [{ to:'groudon_primal', coins:400 }]
 };
@@ -471,8 +473,8 @@ PP.ITEMS = {
   fullrestore:  I('fullrestore','풀회복약','heal','HP를 모두 회복하고 상태 이상도 고친다.',{ heal:9999, cure:true, color:'#f2c94c' }),
   revive:       I('revive','기력의조각','revive','기절한 포켓몬을 HP 절반으로 되살린다.',{ revive:0.5, color:'#f5d04a' }),
   maxrevive:    I('maxrevive','기력의덩어리','revive','기절한 포켓몬을 HP 전부로 되살린다.',{ revive:1, color:'#f5b82e' }),
-  rarecandy:    I('rarecandy','이상한사탕','levelup','포켓몬의 레벨이 1 오른다.',{ levels:1, color:'#6fa8e0' }),
-  candybag:     I('candybag','이상한사탕 꾸러미','levelup','이상한사탕 3개 묶음. 레벨이 3 오른다.',{ levels:3, color:'#6fa8e0' }),
+  rarecandy:    I('rarecandy','이상한사탕','material','강화 재료. +11부터 강화할 때 필요하다. (이제 레벨은 배틀 경험치로만 오른다)',{ color:'#6fa8e0' }),
+  candybag:     I('candybag','이상한사탕 꾸러미','pack','열면 이상한사탕 3개가 나온다. (강화 재료)',{ opens:{ rarecandy:3 }, color:'#6fa8e0' }),
   ether:        I('ether','PP에이드','pp','포켓몬의 모든 기술의 PP를 10씩 회복한다.',{ pp:10, color:'#5fb4d8' }),
   fullheal:     I('fullheal','만병통치제','cure','포켓몬의 모든 상태 이상을 고친다.',{ cure:true, color:'#f0d860' }),
   pokeball:     I('pokeball','몬스터볼','ball','야생 포켓몬에게 던져서 잡는 볼.',{ ballMult:1, color:'#e0533d' }),
@@ -544,18 +546,23 @@ PP.rollGacha = function (kind, rand) {
 };
 
 /* ───────────── 강화 ───────────── */
-var ENH_RATE = [1.00, 0.95, 0.90, 0.85, 0.80, 0.70, 0.60, 0.50, 0.40, 0.30];
-var ENH_SHARD = [0, 0, 0, 0, 0, 1, 1, 2, 2, 3];
+// 인덱스 = 지금 단계 (e → e+1 시도). +11~+20(e=10~19)은 이상한사탕도 필요 (e−9개)
+var ENH_RATE = [1.00, 0.95, 0.90, 0.85, 0.80, 0.70, 0.60, 0.50, 0.40, 0.30,
+                0.28, 0.26, 0.25, 0.23, 0.22, 0.20, 0.19, 0.18, 0.16, 0.15];
+var ENH_SHARD = [0, 0, 0, 0, 0, 1, 1, 2, 2, 3,
+                 3, 3, 3, 4, 4, 4, 5, 5, 5, 6];
 PP.ENHANCE = {
-  max: 10,
+  max: 20,
   shardItem: 'revive',
+  candyItem: 'rarecandy',
   statBonus: 0.04,
   cost: function (enh) { return 20 + 15 * (enh | 0); },
-  rate: function (enh) { enh = enh | 0; return enh >= 10 ? 0 : ENH_RATE[Math.max(0, enh)]; },
-  shards: function (enh) { enh = enh | 0; return enh >= 10 ? 0 : ENH_SHARD[Math.max(0, enh)]; }
+  rate: function (enh) { enh = enh | 0; return enh >= 20 ? 0 : ENH_RATE[Math.max(0, enh)]; },
+  shards: function (enh) { enh = enh | 0; return enh >= 20 ? 0 : ENH_SHARD[Math.max(0, enh)]; },
+  candies: function (enh) { enh = enh | 0; return enh >= 20 ? 0 : Math.max(0, enh - 9); }
 };
-/* 강화 한도 (등급별): 일반 +5 · 희귀 +7 · 전설 +10. 진화형은 처음 종(진화 전)의 희귀도로 판단, 전설은 legendary면 모두 */
-PP.ENHANCE_TIERS = { normal:{ max:5, name:'일반' }, rare:{ max:7, name:'희귀' }, legend:{ max:10, name:'전설' } };
+/* 강화 한도 (등급별): 일반 +10 · 희귀 +14 · 전설 +20. 진화형은 처음 종(진화 전)의 희귀도로 판단, 전설은 legendary면 모두 */
+PP.ENHANCE_TIERS = { normal:{ max:10, name:'일반' }, rare:{ max:14, name:'희귀' }, legend:{ max:20, name:'전설' } };
 PP.enhanceTier = function (speciesId) {
   var sp = PP.SPECIES[speciesId]; if (!sp) return 'normal';
   if (sp.legendary) return 'legend';
@@ -564,25 +571,52 @@ PP.enhanceTier = function (speciesId) {
   return (PP.SPECIES[base].rarity | 0) >= 3 ? 'rare' : 'normal';
 };
 PP.ENHANCE.maxFor = function (speciesId) { return Math.min(PP.ENHANCE.max, PP.ENHANCE_TIERS[PP.enhanceTier(speciesId)].max); };
-// 한도를 넘은 강화를 한도로 내리고 환불 계산 (코인 = 1.2 × 그 단계들의 강화 비용 합, 기력의조각은 100%). 한도 안이면 null.
+// 한도를 넘은 강화를 한도로 내리고 환불 계산 (코인 = 1.2 × 그 단계들의 강화 비용 합, 기력의조각·이상한사탕은 100%). 한도 안이면 null.
 PP.enhanceRefund = function (mon) {
   var cap = PP.ENHANCE.maxFor(mon.species), e = mon.enh | 0;
   if (e <= cap) return null;
-  var cost = 0, shards = 0;
-  for (var k = cap; k < e; k++) { cost += PP.ENHANCE.cost(k); shards += ENH_SHARD[Math.min(9, k)] | 0; }
+  var cost = 0, shards = 0, candies = 0;
+  for (var k = cap; k < e; k++) { cost += PP.ENHANCE.cost(k); shards += PP.ENHANCE.shards(Math.min(19, k)); candies += PP.ENHANCE.candies(Math.min(19, k)); }
   mon.enh = cap; PP.recalc(mon);
-  return { from:e, to:cap, coins:Math.round(1.2 * cost), shards:shards, shardItem:PP.ENHANCE.shardItem };
+  return { from:e, to:cap, coins:Math.round(1.2 * cost), shards:shards, shardItem:PP.ENHANCE.shardItem, candies:candies, candyItem:PP.ENHANCE.candyItem };
 };
+// 다음 강화(+e → +e+1)에 필요한 것: { enh, next, cap, isMax, coins, shards, shardItem, candies, candyItem, rate }
+PP.enhanceCost = function (mon) {
+  var E = PP.ENHANCE, e = mon.enh | 0, cap = E.maxFor(mon.species);
+  if (e >= cap) return { enh:e, next:e, cap:cap, isMax:true, coins:0, shards:0, shardItem:E.shardItem, candies:0, candyItem:E.candyItem, rate:0 };
+  return { enh:e, next:e + 1, cap:cap, isMax:false, coins:E.cost(e), shards:E.shards(e), shardItem:E.shardItem, candies:E.candies(e), candyItem:E.candyItem, rate:E.rate(e) };
+};
+/* 강화 시도. opt:
+   - ticket:true → 확정강화권: 100% 성공, 비용 없음 (한도는 못 넘음)
+   - save:{coins, bag} → 엔진이 코인·기력의조각·이상한사탕을 모두 확인하고 차감 (부족하면 굴리지 않고 { ok:false, lack:{coins,shards,candies} })
+   - bag:{…} (save 없이) → 이상한사탕만 확인·차감 (코인·조각은 화면이 따로 차감하는 옛 방식)
+   - 둘 다 없으면 비용 확인 안 함 (옛 방식/테스트) */
 PP.tryEnhance = function (mon, rand, opt) {
   rand = rand || Math.random; opt = opt || {};
   var e = mon.enh | 0, nm = monName(mon), cap = PP.ENHANCE.maxFor(mon.species);
   if (e >= cap) return { ok:false, enh:e, capped:true, msg: '이 포켓몬은 +' + cap + '까지만 강화할 수 있어요' };
+  if (!opt.ticket && (opt.save || opt.bag)) {
+    var c = PP.enhanceCost(mon), sv = opt.save, bag = (sv && sv.bag) || opt.bag || {};
+    var lack = { coins: sv ? Math.max(0, c.coins - (sv.coins | 0)) : 0,
+      shards: sv ? Math.max(0, c.shards - (bag[c.shardItem] | 0)) : 0,
+      candies: Math.max(0, c.candies - (bag[c.candyItem] | 0)) };
+    if (lack.coins || lack.shards || lack.candies) {
+      var why = [];
+      if (lack.coins) why.push('포켓코인 ' + lack.coins);
+      if (lack.shards) why.push('기력의조각 ' + lack.shards + '개');
+      if (lack.candies) why.push('이상한사탕 ' + lack.candies + '개');
+      return { ok:false, enh:e, lack:lack, msg: why.join(', ') + '가 부족해요' };
+    }
+    if (sv) { sv.coins = (sv.coins | 0) - c.coins; bag[c.shardItem] = (bag[c.shardItem] | 0) - c.shards; }
+    if (c.candies) bag[c.candyItem] = (bag[c.candyItem] | 0) - c.candies;
+    var paid = { coins: sv ? c.coins : 0, shards: sv ? c.shards : 0, candies: c.candies };
+  }
   if (opt.ticket || rand() < PP.ENHANCE.rate(e)) {
     mon.enh = e + 1; PP.recalc(mon);
-    return { ok:true, enh:mon.enh, ticket:!!opt.ticket, msg: (opt.ticket ? '확정강화권 사용! ' : '') + '강화 성공! ' + nm + ' +' + mon.enh + '!' };
+    return { ok:true, enh:mon.enh, ticket:!!opt.ticket, paid:paid || null, msg: (opt.ticket ? '확정강화권 사용! ' : '') + '강화 성공! ' + nm + ' +' + mon.enh + '!' };
   }
   mon.enh = e;
-  return { ok:false, enh:e, msg: '강화 실패... ' + J(nm, '은는') + ' +' + e + ' 그대로다.' };
+  return { ok:false, enh:e, paid:paid || null, msg: '강화 실패... ' + J(nm, '은는') + ' +' + e + ' 그대로다.' };
 };
 
 /* ───────────── 포켓몬 생성 / 성장 ───────────── */
@@ -594,7 +628,7 @@ function expAtGroup(g, n) {
 }
 PP.expAt = function (speciesId, level) { return expAtGroup(PP.SPECIES[speciesId].growth, level); };
 PP.expProgress = function (mon) {
-  if (mon.level >= 100) return { cur:0, need:0, ratio:1 };
+  if (mon.level >= PP.MAX_LEVEL) return { cur:0, need:0, ratio:1 };
   var a = PP.expAt(mon.species, mon.level), b = PP.expAt(mon.species, mon.level + 1);
   var cur = Math.max(0, mon.exp - a), need = b - a;
   return { cur:cur, need:need, ratio: need ? Math.min(1, cur / need) : 1 };
@@ -609,6 +643,50 @@ function calcStats(mon) {
   var hp = Math.floor((Math.floor((2 * s.base.hp + (iv.hp | 0)) * L / 100) + L + 10) * mul);
   return { stats:st, maxHp:hp };
 }
+/* ───────────── 대전 밸런스 (일반전·경쟁전·포켓리그용, newBattle({ balance:true })) ─────────────
+   저장된 종족값·레벨·강화는 그대로 두고, 배틀 안에서만 쓰는 능력치를 따로 계산함 (화면의 CP·능력치는 안 바뀜).
+   1) 종족값 합(BST) 압축: 목표 합 = 500 + k×(BST−500)  (k: 500 넘으면 kHi=0.2, 못 미치면 kLo=0.5) → 능력치마다 같은 비율로 곱함
+   2) 한 능력치가 너무 높으면 부드럽게 깎음: 105 넘는 만큼 ×0.4 (HP는 90 넘는 만큼 ×0.1) — 메가·원시의 180~194, 지가르데 HP 216 등
+      결과(1+2) 예) 파이리 309→404, 리자몽 534→507, 루카리오 525→500, 뮤츠 680→527, 원시그란돈 770→532, 메가뮤츠Y 780→536, 지가르데 708→475
+   3) 레벨 압축: 배틀 레벨 = 50 + 0.06×(레벨−50) (반올림) — Lv10→48, Lv30→49, Lv80→52, Lv100→53 (공식 랭크배틀의 Lv50 고정 룰과 비슷, 레벨 차이는 주로 배운 기술로 남음)
+   4) 강화: 단계당 +4% 대신 +0.5% (+10 = +5%)
+   5) 고유 위력 보너스(원시회귀·오리진·메가 1.2배) → 1 + 0.5×0.2 = 1.1배
+   6) 궁극기 위력: 150 + 0.5×(위력−150) — 125~175 → 138~163
+   7) 궁극기 게이지: 맞은 쪽도 받은 기술 데미지 × ultTakenK 만큼 참 (약한 쪽 역전 기회) */
+PP.BALANCE = {
+  bstMid: 500, kHi: 0.2, kLo: 0.5,                         // 1) 종족값 합 압축
+  statSoft: 105, softK: 0.4, hpSoft: 90, hpSoftK: 0.1,     // 2) 한 능력치 상한 완화
+  lvMid: 50, lvK: 0.06,                                    // 3) 레벨 압축
+  enhBonus: 0.005,                                         // 4) 강화 단계당
+  innateK: 0.5,                                            // 5) 고유 위력 보너스
+  ultMid: 150, ultK: 0.5,                                  // 6) 궁극기 위력
+  ultTakenK: 1                                             // 7) 맞아도 게이지
+};
+PP.balancedBase = function (speciesId) {
+  var C = PP.BALANCE, b = PP.SPECIES[speciesId].base, keys = ['hp','atk','def','spa','spd','spe'];
+  var bst = 0; keys.forEach(function (k) { bst += b[k]; });
+  var target = C.bstMid + (bst > C.bstMid ? C.kHi : C.kLo) * (bst - C.bstMid), f = target / bst, o = {};
+  keys.forEach(function (k) {
+    var v = b[k] * f, cap = k === 'hp' ? C.hpSoft : C.statSoft;
+    if (v > cap) v = cap + (v - cap) * (k === 'hp' ? C.hpSoftK : C.softK);
+    o[k] = Math.round(v);
+  });
+  return o;
+};
+PP.battleLevel = function (level) {
+  var C = PP.BALANCE;
+  return Math.max(1, Math.min(100, Math.round(C.lvMid + C.lvK * ((level | 0) - C.lvMid))));
+};
+// 밸런스 배틀에서 실제로 쓰는 능력치: { stats, maxHp, level } (화면에 "대전 능력치"로 보여 줄 때도 사용 가능)
+PP.battleStats = function (mon) {
+  var base = PP.balancedBase(mon.species), L = PP.battleLevel(mon.level), iv = mon.ivs || {};
+  var mul = 1 + PP.BALANCE.enhBonus * (mon.enh | 0), st = {};
+  ['atk','def','spa','spd','spe'].forEach(function (k) {
+    st[k] = Math.floor((Math.floor((2 * base[k] + (iv[k] | 0)) * L / 100) + 5) * mul);
+  });
+  var hp = Math.floor((Math.floor((2 * base.hp + (iv.hp | 0)) * L / 100) + L + 10) * mul);
+  return { stats:st, maxHp:hp, level:L };
+};
 PP.recalc = function (mon) {
   if (mon.enh == null) mon.enh = 0;
   var ratio = mon.maxHp ? mon.hp / mon.maxHp : 1;
@@ -678,11 +756,12 @@ PP.makeMon = function (speciesId, level, rand) {
   var r = calcStats(mon); mon.stats = r.stats; mon.maxHp = r.maxHp; mon.hp = r.maxHp;
   return mon;
 };
+// 경험치 얻기 (최대 PP.MAX_LEVEL=50). 반환 { levels, learned:[기술id], evolveReady:[{to,name,level}] (레벨 진화 가능해짐), maxed:bool }
 PP.gainExp = function (mon, amount) {
-  var res = { levels:0, learned:[] };
-  if (mon.level >= 100) return res;
+  var MX = PP.MAX_LEVEL, res = { levels:0, learned:[], evolveReady:[], maxed:false };
+  if (mon.level >= MX) { res.maxed = true; res.evolveReady = PP.evolveReady(mon); return res; }
   mon.exp = (mon.exp || PP.expAt(mon.species, mon.level)) + Math.max(0, Math.floor(amount || 0));
-  while (mon.level < 100 && mon.exp >= PP.expAt(mon.species, mon.level + 1)) {
+  while (mon.level < MX && mon.exp >= PP.expAt(mon.species, mon.level + 1)) {
     mon.level++; res.levels++;
     var oldMax = mon.maxHp, oldHp = mon.hp; PP.recalc(mon);
     mon.hp = oldHp > 0 ? Math.max(1, Math.min(mon.maxHp, oldHp + Math.max(0, mon.maxHp - oldMax))) : 0;
@@ -693,8 +772,39 @@ PP.gainExp = function (mon, amount) {
       mon.moves.push(mkMove(e[1])); res.learned.push(e[1]);
     });
   }
-  if (mon.level >= 100) mon.exp = PP.expAt(mon.species, 100);
+  if (mon.level >= MX) { mon.exp = PP.expAt(mon.species, MX); res.maxed = true; }
+  res.evolveReady = PP.evolveReady(mon);
   return res;
+};
+/* 배틀 끝난 뒤 포켓몬마다 무작위 경험치 (배틀 밖이라 Math.random 사용, 테스트용 rand 넘길 수 있음).
+   o: { win:bool, oppLevel, mode }  →  정수 경험치 (Lv50이면 0).  PP.gainExp(mon, xp)로 적용.
+   지금 레벨 1단계에 필요한 경험치 × 비율. 이기면 비율 = 1.67×e^(−0.055×(Lv−15)) (Lv15≈1.7렙, Lv35≈0.55렙, Lv45≈0.32렙), 지면 절반.
+   ×0.8~1.2 무작위, 상대가 높으면 레벨 차 1당 +2% (−20%~+20%). 모드는 모두 같음(야생·타워 포함). */
+PP.XP_TUNE = { a:1.67, k:0.055, mid:15, lose:0.5, randLo:0.8, randHi:1.2, lvDiff:0.02, lvDiffMax:0.2 };
+PP.battleXp = function (mon, o, rand) {
+  o = o || {}; rand = rand || Math.random;
+  var T = PP.XP_TUNE, L = mon.level | 0;
+  if (!PP.SPECIES[mon.species] || L >= PP.MAX_LEVEL) return 0;
+  var need = PP.expAt(mon.species, L + 1) - PP.expAt(mon.species, L);
+  var f = T.a * Math.exp(-T.k * (L - T.mid)) * (o.win ? 1 : T.lose);
+  f *= T.randLo + (T.randHi - T.randLo) * rand();
+  if (o.oppLevel != null && isFinite(+o.oppLevel)) f *= 1 + Math.max(-T.lvDiffMax, Math.min(T.lvDiffMax, T.lvDiff * (+o.oppLevel - L)));
+  return Math.max(1, Math.round(need * f));
+};
+/* 최대 레벨 50 정리: Lv50 넘는 포켓몬을 Lv50으로 (능력치·경험치 다시 계산), 넘은 레벨 1당 이상한사탕 1개 환불.
+   save.mons를 고침. 사탕은 save.bag에 넣지 않음 (화면 담당이 넣음). 반환 { mons:고친 마리 수, candies:환불 개수, list:[{uid,from}] } */
+PP.levelCapRefund = function (save) {
+  var MX = PP.MAX_LEVEL, out = { mons:0, candies:0, list:[] };
+  ((save && save.mons) || []).forEach(function (m) {
+    if (!m || !PP.SPECIES[m.species] || !((m.level | 0) > MX)) return;
+    var from = m.level | 0;
+    m.level = MX; m.exp = PP.expAt(m.species, MX);
+    var wasFull = !m.maxHp || m.hp >= m.maxHp;
+    PP.recalc(m);
+    if (wasFull && m.hp > 0) m.hp = m.maxHp;
+    out.mons++; out.candies += from - MX; out.list.push({ uid:m.uid, from:from });
+  });
+  return out;
 };
 PP.expForWin = function (m) {
   var s = PP.SPECIES[m.species];
@@ -756,13 +866,22 @@ function applyItem(mon, it) {
   }
   return r;
 }
+/* 꾸러미 열기: PP.openPack(bag, itemId) → bag에서 1개 빼고 내용물을 넣음. 반환 { ok, got:{아이템id:개수}, msg } */
+PP.openPack = function (bag, itemId) {
+  var it = PP.ITEMS[itemId];
+  if (!it || it.kind !== 'pack' || !it.opens) return { ok:false, got:{}, msg:'열 수 없는 아이템이에요' };
+  if (!bag || !((bag[itemId] | 0) > 0)) return { ok:false, got:{}, msg: J(it.name, '이가') + ' 없어요' };
+  bag[itemId] = (bag[itemId] | 0) - 1;
+  var got = {}, parts = [];
+  Object.keys(it.opens).forEach(function (k) { got[k] = it.opens[k]; bag[k] = (bag[k] | 0) + it.opens[k]; parts.push(PP.ITEMS[k].name + ' ' + it.opens[k] + '개'); });
+  return { ok:true, got:got, msg: J(it.name, '을를') + ' 열었다! ' + parts.join(', ') + '를 얻었다!' };
+};
 PP.canUseItem = function (mon, itemId) {
   var it = PP.ITEMS[itemId]; if (!it || !mon) return false;
   if (it.kind === 'heal') return mon.hp > 0 && (mon.hp < mon.maxHp || !!(it.cure && mon.status));
   if (it.kind === 'revive') return mon.hp <= 0;
   if (it.kind === 'pp') return mon.moves.some(function (m) { return m.pp < m.maxPp; });
   if (it.kind === 'cure') return mon.hp > 0 && !!mon.status;
-  if (it.kind === 'levelup') return mon.level < 100;
   if (it.kind === 'hold') return true;
   return false;
 };
@@ -775,17 +894,8 @@ PP.useItemOutside = function (mon, itemId) {
     var prev = mon.item; mon.item = itemId;
     return { ok:true, prev:prev, msg: J(nm, '은는') + ' ' + J(it.name, '을를') + ' 지녔다.' };
   }
-  if (it.kind === 'levelup') {
-    if (mon.level >= 100) return { ok:false, msg:'더 이상 레벨이 오르지 않는다.' };
-    var tot = { levels:0, learned:[] };
-    for (var i = 0; i < (it.levels || 1) && mon.level < 100; i++) {
-      var g = PP.gainExp(mon, PP.expAt(mon.species, mon.level + 1) - mon.exp);
-      tot.levels += g.levels; tot.learned = tot.learned.concat(g.learned);
-    }
-    var msg = nm + '의 레벨이 ' + JR(String(mon.level)) + ' 올랐다!';
-    tot.learned.forEach(function (id) { msg += ' ' + J(nm, '은는') + ' ' + J(PP.MOVES[id].name, '을를') + ' 배웠다!'; });
-    return { ok:true, msg:msg, levels:tot.levels, learned:tot.learned };
-  }
+  if (it.kind === 'material' || it.kind === 'pack' || itemId === 'rarecandy' || itemId === 'candybag')
+    return { ok:false, msg: itemId === 'candybag' ? '이상한사탕 꾸러미는 가방에서 열어서 이상한사탕으로 바꿔요 (강화 재료)' : '이상한 사탕은 이제 강화 재료예요 (+11부터 강화에 필요)' };
   var r = applyItem(mon, it);
   return { ok:r.ok, msg:r.msg };
 };
@@ -800,6 +910,7 @@ function rnd(b) {
 function rint(b, n) { return Math.floor(rnd(b) * n); }
 function zeroStages() { return { atk:0, def:0, spa:0, spd:0, spe:0, acc:0, eva:0 }; }
 function act(b, s) { var A = b.sides[s]; return A.team[A.active]; }
+function lvOf(m) { return m.blv || m.level; }   // 배틀 레벨 (밸런스 배틀이면 압축된 레벨)
 function spc(m) { return PP.SPECIES[m.species]; }
 function typesOf(b, s) { var v = b.sides[s].volatile; return (v && v.types) || spc(act(b, s)).types; }   // 미러타입·변신으로 바뀐 타입
 function fieldOf(b) { if (!b.field) b.field = { weather:null, wTurns:0, terrain:null, tTurns:0 }; return b.field; }
@@ -846,12 +957,18 @@ function sanitizeMon(m) {
 PP.sanitizeMon = function (m) { return sanitizeMon(JSON.parse(JSON.stringify(m))); };
 
 PP.newBattle = function (opts) {
-  var b = { turn:0, wild:!!opts.wild, sides:[], rng:((opts.seed >>> 0) || 0x1234567) | 0,
+  var b = { turn:0, wild:!!opts.wild, balance:!!opts.balance, sides:[], rng:((opts.seed >>> 0) || 0x1234567) | 0,
     needSwitch:[false,false], over:false, winner:null, reason:null, log:[], runAttempts:0, caught:null,
     field:{ weather:null, wTurns:0, terrain:null, tTurns:0 }, lastMoveUsed:null };
   for (var s = 0; s < 2; s++) {
     var src = opts.sides[s];
     var team = JSON.parse(JSON.stringify(src.team || [])).map(sanitizeMon);
+    if (opts.balance) team.forEach(function (m) {   // 대전 밸런스: 배틀 안 능력치만 바꿈 (HP 비율 유지)
+      var r = PP.battleStats(m), ratio = m.maxHp ? m.hp / m.maxHp : 1;
+      m.stats = r.stats; m.blv = r.level;
+      m.hp = m.hp <= 0 ? 0 : Math.max(1, Math.min(r.maxHp, Math.round(ratio * r.maxHp)));
+      m.maxHp = r.maxHp;
+    });
     var a = 0; for (var i = 0; i < team.length; i++) if (team[i].hp > 0) { a = i; break; }
     b.sides.push({ name: src.name || (s === 0 ? '나' : '상대'), team:team, active:a, stages:zeroStages(), volatile:{},
       screens:{ reflect:0, lightscreen:0, safeguard:0, mist:0 }, kos:0, future:null, shields:PP.ULT_SHIELDS });
@@ -1006,12 +1123,12 @@ function calcDamage(b, s, mv, o) {
   var eff = type === 'typeless' ? 1 : typeEffG(b, type, useDStages ? typesOf(b, 1 - s) : spc(dm).types);
   if (type === 'ground' && useDStages && D.volatile.magnetRise > 0 && !gravityOn(b)) eff = 0;
   if (!eff) return { dmg:0, eff:0 };
-  if (mv.fixedDmg === 'level') return { dmg:Math.max(1, am.level), eff:1 };   // 나이트헤드: 레벨만큼 고정 데미지
+  if (mv.fixedDmg === 'level') return { dmg:Math.max(1, lvOf(am)), eff:1 };   // 나이트헤드: 레벨만큼 고정 데미지
   var power = movePower(b, s, mv, o.atkMon && !useAStages ? am : null, o.defMon && !useDStages ? dm : null);
   if (!power) return { dmg:0, eff:eff };   // 고정 데미지 기술(카운터·일격필살 등)은 따로 처리
   var it = am.item && PP.ITEMS[am.item];
   var asp = spc(am);
-  if (asp.innateBoost && asp.innateBoost.types.indexOf(type) >= 0) power = Math.floor(power * asp.innateBoost.mult);
+  if (asp.innateBoost && asp.innateBoost.types.indexOf(type) >= 0) power = Math.floor(power * (b.balance ? 1 + PP.BALANCE.innateK * (asp.innateBoost.mult - 1) : asp.innateBoost.mult));
   else if (it && it.boostTypes && it.boostTypes.indexOf(type) >= 0 && (!it.species || it.species === am.species || it.species === asp.baseSpecies)) power = Math.floor(power * it.mult);
   var phys = mv.cat === 'physical';
   var ak = mv.useOwnDef ? 'def' : phys ? 'atk' : 'spa', dk = (phys || mv.useDef) ? 'def' : 'spd';   // 바디프레스: 자신의 방어로 계산
@@ -1019,7 +1136,7 @@ function calcDamage(b, s, mv, o) {
   if (o.crit) { if (as < 0) as = 0; if (ds > 0) ds = 0; }
   var a = Math.floor(am.stats[ak] * stageMul(as)), d = Math.max(1, Math.floor(dm.stats[dk] * stageMul(ds)));
   if (it && it.statMult && it.species === am.species) a *= it.statMult;
-  var dmg = Math.floor(Math.floor(Math.floor(2 * am.level / 5 + 2) * power * a / d) / 50) + 2;
+  var dmg = Math.floor(Math.floor(Math.floor(2 * lvOf(am) / 5 + 2) * power * a / d) / 50) + 2;
   if (o.crit) dmg = Math.floor(dmg * 1.5);
   dmg = Math.floor(dmg * (o.roll == null ? 1 : o.roll));
   if (type !== 'typeless' && (useAStages ? typesOf(b, s) : spc(am).types).indexOf(type) >= 0) dmg = Math.floor(dmg * 1.5);
@@ -1180,7 +1297,7 @@ function useMove(b, ev, s, a, ctx) {
       if (rnd(b) < 1 / 3) {
         txt(b, ev, '영문도 모른 채 자신을 공격했다!');
         var st = m.stats, roll = (85 + rint(b, 16)) / 100;
-        var dd = Math.floor(Math.floor(Math.floor(2 * m.level / 5 + 2) * 40 * Math.floor(st.atk * stageMul(A.stages.atk)) / Math.max(1, Math.floor(st.def * stageMul(A.stages.def)))) / 50) + 2;
+        var dd = Math.floor(Math.floor(Math.floor(2 * lvOf(m) / 5 + 2) * 40 * Math.floor(st.atk * stageMul(A.stages.atk)) / Math.max(1, Math.floor(st.def * stageMul(A.stages.def)))) / 50) + 2;
         hurt(b, ev, s, Math.floor(dd * roll), { reason:'confusion' });
         cancel(); return;
       }
@@ -1256,8 +1373,8 @@ function useMove(b, ev, s, a, ctx) {
 
   // 일격필살 (땅가르기·절대영도): 명중 = 30(절대영도는 얼음타입 아니면 20) + 레벨 차, 랭크 무시
   if (mv.ohko) {
-    if (m.level < dm.level) { txt(b, ev, fname + '에게는 효과가 없는 것 같다...'); return; }
-    var oacc = (mv.ohko === 'ice' && typesOf(b, s).indexOf('ice') < 0 ? 20 : 30) + (m.level - dm.level);
+    if (lvOf(m) < lvOf(dm)) { txt(b, ev, fname + '에게는 효과가 없는 것 같다...'); return; }
+    var oacc = (mv.ohko === 'ice' && typesOf(b, s).indexOf('ice') < 0 ? 20 : 30) + (lvOf(m) - lvOf(dm));
     if (!sure && rnd(b) * 100 >= oacc) { txt(b, ev, '하지만 ' + fname + '에게는 맞지 않았다!'); return; }
     var od = dm.hp; dm.hp = 0;
     ev.push({ t:'damage', side:1 - s, hp:0, maxHp:dm.maxHp, eff:1, crit:false, amount:od, reason:'move' });
@@ -1616,7 +1733,9 @@ PP.canUlt = function (b, s) {
   var m = act(b, s);
   return !!m && m.hp > 0 && (m.ult | 0) >= PP.ULT_COST && lockedSlot(b, s) == null;
 };
-function gainUlt(b, ev, s, dmg) {
+function gainUlt(b, ev, s, dmg, taken) {
+  // 대전 밸런스: 맞은 쪽도 받은 데미지 × ultTakenK 만큼 게이지가 참 (역전 기회)
+  if (b.balance && !taken && PP.BALANCE.ultTakenK > 0) gainUlt(b, ev, 1 - s, dmg * PP.BALANCE.ultTakenK, true);
   var m = act(b, s);
   if (!m || m.hp <= 0 || !(dmg > 0)) return;
   var before = m.ult | 0, now = Math.min(PP.ULT_COST, before + Math.floor(dmg));
@@ -1646,7 +1765,8 @@ function doUlt(b, ev, s, a, ctx) {
     return;
   }
   if (D.volatile.protect || D.volatile.quickGuard) { D.volatile.protect = false; D.volatile.quickGuard = false; txt(b, ev, '궁극기가 ' + fname + '의 방어를 뚫었다!'); }
-  var mv = { id:'ult', name:u.name, type:u.type, cat:u.cat, power:u.power, acc:0, pp:1, priority:0 };
+  var upow = b.balance ? Math.round(PP.BALANCE.ultMid + PP.BALANCE.ultK * (u.power - PP.BALANCE.ultMid)) : u.power;
+  var mv = { id:'ult', name:u.name, type:u.type, cat:u.cat, power:upow, acc:0, pp:1, priority:0 };
   var res = calcDamage(b, s, mv, { crit:false, roll:0.7 + 0.6 * bonus });
   if (!res.eff) { mv.type = 'typeless'; res = calcDamage(b, s, mv, { crit:false, roll:(0.7 + 0.6 * bonus) * 0.5 }); res.eff = 0.5; }
   var d = Math.max(1, Math.min(dm.hp, res.dmg));
@@ -1764,8 +1884,8 @@ function estimate(b, s, mv, atkMon, defMon) {
   var am0 = atkMon || act(b, s), dm0 = defMon || act(b, 1 - s);
   if (mv.ohko) {
     var oe = (mv.ohko === 'ice' && spc(dm0).types.indexOf('ice') >= 0) ? 0 : PP.typeEff(mv.type, spc(dm0).types) ? 1 : 0;
-    if (!oe || am0.level < dm0.level) return { avg:0, min:0, eff:0 };
-    var oa = Math.min(1, (30 + am0.level - dm0.level) / 100);
+    if (!oe || lvOf(am0) < lvOf(dm0)) return { avg:0, min:0, eff:0 };
+    var oa = Math.min(1, (30 + lvOf(am0) - lvOf(dm0)) / 100);
     return { avg:dm0.hp * oa, raw:dm0.hp, min:0, eff:1, acc:oa };
   }
   if (mv.finalGambit) {
@@ -1946,16 +2066,39 @@ PP.aiChoose = function (b, side, level, rand) {
 
 PP.EVOLUTIONS_FROM = {};
 Object.keys(PP.EVOLUTIONS).forEach(function (k) { PP.EVOLUTIONS[k].forEach(function (e) { PP.EVOLUTIONS_FROM[e.to] = k; }); });
+/* 진화 선택지: [{ to, name, coins, level, kind:'level'|'coins', ok, reason }]
+   레벨 진화는 레벨만 되면 ok (코인 0, 이미 레벨이 넘은 옛 저장도 바로 가능), 코인 진화는 coins 이상이면 ok */
 PP.canEvolve = function (mon, coins) {
   coins = coins == null ? Infinity : coins;
   return (PP.EVOLUTIONS[mon.species] || []).map(function (e) {
+    if (e.level) {
+      var okL = (mon.level | 0) >= e.level;
+      return { to:e.to, name:PP.SPECIES[e.to].name, coins:0, level:e.level, kind:'level', ok:okL, reason: okL ? '' : 'Lv' + e.level + '이 되면 진화할 수 있다. (지금 Lv' + mon.level + ')' };
+    }
     var ok = coins >= e.coins;
-    return { to:e.to, name:PP.SPECIES[e.to].name, coins:e.coins, ok:ok, reason: ok ? '' : '포켓코인이 ' + (e.coins - coins) + ' 부족하다.' };
+    return { to:e.to, name:PP.SPECIES[e.to].name, coins:e.coins, level:0, kind:'coins', ok:ok, reason: ok ? '' : '포켓코인이 ' + (e.coins - coins) + ' 부족하다.' };
   });
+};
+// 지금 레벨로 할 수 있는 레벨 진화 목록 [{to,name,level}] (코인 진화는 안 넣음) — 배틀 뒤 진화 장면 띄울 때
+PP.evolveReady = function (mon) {
+  return (PP.EVOLUTIONS[mon.species] || []).filter(function (e) { return e.level && (mon.level | 0) >= e.level; })
+    .map(function (e) { return { to:e.to, name:PP.SPECIES[e.to].name, level:e.level }; });
+};
+// 레벨 진화를 바로 실행 (가능한 게 있으면 첫 번째로). 리자드 Lv40처럼 연속 진화가 가능하면 그것까지 (chain:true면). 반환 { ok, steps:[evolve 결과…], msg } / 없으면 { ok:false }
+PP.autoEvolve = function (mon, chain) {
+  var steps = [], guard = 0, r;
+  while (guard++ < 3) {
+    var rd = PP.evolveReady(mon); if (!rd.length) break;
+    r = PP.evolve(mon, rd[0].to); if (!r.ok) break;
+    steps.push(r); if (!chain) break;
+  }
+  return steps.length ? { ok:true, steps:steps, msg:steps.map(function (x) { return x.msg; }).join(' ') } : { ok:false, steps:[], msg:'' };
 };
 PP.evolve = function (mon, to) {
   var list = PP.EVOLUTIONS[mon.species] || [];
-  if (!list.some(function (e) { return e.to === to; })) return { ok:false, msg:'이 포켓몬은 그렇게 진화할 수 없다.', learned:[] };
+  var ent = list.filter(function (e) { return e.to === to; })[0];
+  if (!ent) return { ok:false, msg:'이 포켓몬은 그렇게 진화할 수 없다.', learned:[] };
+  if (ent.level && (mon.level | 0) < ent.level) return { ok:false, msg:'Lv' + ent.level + '이 되어야 진화할 수 있다.', learned:[] };
   var from = monName(mon);
   var oldMax = mon.maxHp, oldHp = mon.hp;
   mon.species = to;
@@ -1973,7 +2116,7 @@ PP.evolve = function (mon, to) {
   var nn = PP.SPECIES[to].name;
   var msg = '축하합니다! ' + J(from, '은는') + ' ' + JR(nn) + ' 진화했다!';
   learned.forEach(function (id) { msg += ' ' + J(nn, '은는') + ' ' + J(PP.MOVES[id].name, '을를') + ' 배웠다!'; });
-  return { ok:true, msg:msg, learned:learned, from:from, to:to };
+  return { ok:true, msg:msg, learned:learned, from:from, to:to, evolveReady:PP.evolveReady(mon) };
 };
 
 PP.VERSION = '1.1';

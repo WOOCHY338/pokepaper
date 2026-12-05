@@ -11,4 +11,6 @@ for (const f of ['engine.js', 'sfx.js', 'art.js']) {
 }
 if (/src="(engine_stub|sb_mock)/.test(html)) throw new Error('stub/mock left in ui.html');
 fs.writeFileSync(out, html);
+const ver = (html.match(/const APP_VERSION = '([^']+)'/) || [])[1];
+if (ver) { fs.writeFileSync(path.join(__dirname, 'version.json'), JSON.stringify({ v: ver }) + '\n'); console.log('version', ver); }
 console.log('wrote', out, (html.length / 1024).toFixed(0) + 'KB');

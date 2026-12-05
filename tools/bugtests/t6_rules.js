@@ -267,7 +267,7 @@ test('우선도: 전광석화·신속이 더 빠른 상대보다 먼저', () => 
 });
 
 test('강화: 성공률 표·확정강화권·최대치·능력치 +4%/단계·실패 시 유지', () => {
-  ok(PP.ENHANCE.max === 10 && PP.ENHANCE.statBonus === 0.04, 'ENHANCE 상수');
+  ok(PP.ENHANCE.max === 20 && PP.ENHANCE.statBonus === 0.04, 'ENHANCE 상수');
   const rates = []; for (let e = 0; e < 10; e++) rates.push(PP.ENHANCE.rate(e));
   ok(rates[0] === 1 && rates[9] === 0.3 && rates.every((x, i) => i === 0 || x <= rates[i - 1]), '성공률 표 ' + rates);
   const m = mk('mew', 50), base = m.stats.atk;
@@ -275,10 +275,11 @@ test('강화: 성공률 표·확정강화권·최대치·능력치 +4%/단계·�
   m.enh = 9; PP.recalc(m);
   const f2 = PP.tryEnhance(m, () => 0.999); ok(!f2.ok && m.enh === 9, '실패했는데 단계 변함');
   const t = PP.tryEnhance(m, () => 0.999, { ticket: true }); ok(t.ok && m.enh === 10, '확정강화권 실패');
-  const mx = PP.tryEnhance(m, () => 0, { ticket: true }); ok(!mx.ok && m.enh === 10, '+10 넘게 강화됨');
   const raw = Math.floor((Math.floor((2 * PP.SPECIES.mew.base.atk + m.ivs.atk) * 50 / 100) + 5));
   ok(m.stats.atk === Math.floor(raw * 1.4), '+10 공격 ' + m.stats.atk + ' 기대 ' + Math.floor(raw * 1.4));
   ok(base <= m.stats.atk, '강화 후 능력치 감소');
+  m.enh = 20; PP.recalc(m);
+  const mx = PP.tryEnhance(m, () => 0, { ticket: true }); ok(!mx.ok && m.enh === 20, '+20 넘게 강화됨');
 });
 
 test('진화: 표대로, uid/레벨/경험치/강화/지닌물건 유지, 기술 ≤4 중복 없음, 기절 유지', () => {
@@ -287,7 +288,8 @@ test('진화: 표대로, uid/레벨/경험치/강화/지닌물건 유지, 기술
     ok(PP.EVOLUTIONS_FROM[e.to] === from, 'EVOLUTIONS_FROM[' + e.to + ']');
     ok(PP.SPECIES[e.to].evolvedOnly && PP.WILD_LIST.indexOf(e.to) < 0, e.to + ' evolvedOnly 아님/덤불에 나옴');
     for (const lv of [5, 50, 100]) {
-      const m = PP.makeMon(from, lv, seeded(lv)); m.enh = 3; m.item = 'lifeorb'; PP.recalc(m); m.hp = Math.floor(m.maxHp / 2);
+      const m = PP.makeMon(from, lv, seeded(lv));
+      if (e.level && lv < e.level) { const r0 = PP.evolve(m, e.to); ok(!r0.ok && m.species === from, from + ' Lv' + lv + ' 레벨 모자란데 진화됨'); m.level = e.level; m.exp = PP.expAt(from, e.level); } m.enh = 3; m.item = 'lifeorb'; PP.recalc(m); m.hp = Math.floor(m.maxHp / 2);
       const keep = J([m.uid, m.level, m.exp, m.enh, m.item]);
       const r = PP.evolve(m, e.to);
       ok(r.ok && m.species === e.to, from + ' Lv' + lv + ' 진화 실패');
@@ -295,10 +297,11 @@ test('진화: 표대로, uid/레벨/경험치/강화/지닌물건 유지, 기술
       ok(m.moves.length <= 4 && new Set(m.moves.map(x => x.id)).size === m.moves.length, from + ' 기술 수/중복 ' + m.moves.map(x => x.id));
       ok(m.hp > 0 && m.hp <= m.maxHp, from + ' 진화 후 HP ' + m.hp + '/' + m.maxHp);
     }
-    const f = PP.makeMon(from, 30); f.hp = 0; PP.evolve(f, e.to); ok(f.hp === 0, from + ' 기절 상태로 진화했더니 살아남');
+    const f = PP.makeMon(from, 50); f.hp = 0; PP.evolve(f, e.to); ok(f.hp === 0, from + ' 기절 상태로 진화했더니 살아남');
   }
   const x = PP.makeMon('mewtwo', 50); ok(!PP.evolve(x, 'raichu').ok && x.species === 'mewtwo', '잘못된 진화 허용');
-  ok(PP.canEvolve(PP.makeMon('pikachu', 5), 79)[0].ok === false && PP.canEvolve(PP.makeMon('pikachu', 5), 80)[0].ok === true, 'canEvolve 코인 경계');
+  ok(PP.canEvolve(PP.makeMon('dialga', 50), 399)[0].ok === false && PP.canEvolve(PP.makeMon('dialga', 50), 400)[0].ok === true, 'canEvolve 코인 경계');
+  ok(PP.canEvolve(PP.makeMon('pikachu', 29), 0)[0].ok === false && PP.canEvolve(PP.makeMon('pikachu', 30), 0)[0].ok === true, 'canEvolve 레벨 경계');
 });
 
 test('뽑기: 표의 아이템 존재·가중치>0·rand 경계', () => {
@@ -324,10 +327,10 @@ test('sanitizeMon: 조작된 상대 데이터 정리', () => {
   const b = battle([evil], [mk('mew', 50)], 1); ok(act(b, 0).level === 100 && act(b, 0).stats.atk < 1000, 'newBattle이 정리 안 함');
 });
 
-test('경험치: Lv100 상한, 기절한 포켓몬은 레벨업해도 HP 0, 기술 ≤4', () => {
-  const m = PP.makeMon('pikachu', 5); PP.gainExp(m, 1e9); ok(m.level === 100 && m.moves.length <= 4, 'Lv ' + m.level);
+test('경험치: Lv50 상한, 기절한 포켓몬은 레벨업해도 HP 0, 기술 ≤4', () => {
+  const m = PP.makeMon('pikachu', 5); PP.gainExp(m, 1e9); ok(m.level === 50 && m.moves.length <= 4, 'Lv ' + m.level);
   const f = PP.makeMon('mew', 10); f.hp = 0; PP.gainExp(f, 1e5); ok(f.hp === 0, '기절 포켓몬 부활');
-  const c = PP.makeMon('mew', 100); ok(!PP.useItemOutside(c, 'rarecandy').ok, 'Lv100에 이상한사탕 사용됨');
+  const c = PP.makeMon('mew', 10); ok(!PP.useItemOutside(c, 'rarecandy').ok && c.level === 10, '이상한사탕으로 레벨이 오름');
 });
 
 test('무작위 합법 행동 300판: HP/PP/랭크 범위, 끝남, 크래시 없음', () => {

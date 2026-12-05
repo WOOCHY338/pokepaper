@@ -41,23 +41,25 @@ test('evolvedOnly: 리자드·리자몽·원시회귀 2종은 덤불/AI 에 안 
 });
 
 test('PP.EVOLUTIONS 새 진화표', () => {
-  const want = { charmander: ['charmeleon', 50], charmeleon: ['charizard', 150], kyogre: ['kyogre_primal', 400], groudon: ['groudon_primal', 400] };
-  for (const [from, [to, coins]] of Object.entries(want)) {
+  // 레벨 진화(일반)는 level, 전설 폼은 coins
+  const want = { charmander: ['charmeleon', 0, 16], charmeleon: ['charizard', 0, 36], kyogre: ['kyogre_primal', 400, 0], groudon: ['groudon_primal', 400, 0] };
+  for (const [from, [to, coins, level]] of Object.entries(want)) {
     const e = (PP.EVOLUTIONS[from] || []).find(x => x.to === to);
     if (!ok(e, from + '→' + to + ' 없음')) continue;
-    ok(e.coins === coins, from + '→' + to + ' 코인 ' + e.coins + ' (기대 ' + coins + ')');
+    if (coins) ok(e.coins === coins, from + '→' + to + ' 코인 ' + e.coins + ' (기대 ' + coins + ')');
+    else ok(e.level === level && !e.coins, from + '→' + to + ' 레벨 ' + e.level + ' (기대 ' + level + ')');
     ok(PP.EVOLUTIONS_FROM[to] === from, 'EVOLUTIONS_FROM[' + to + ']');
     if (PP.SPECIES[from] && PP.SPECIES[to]) {
-      const m = PP.makeMon(from, 30, seeded(3)); m.enh = 2; PP.recalc(m); const uid = m.uid;
+      const m = PP.makeMon(from, 40, seeded(3)); m.enh = 2; PP.recalc(m); const uid = m.uid;
       const r = PP.evolve(m, to);
-      ok(r.ok && m.species === to && m.uid === uid && m.enh === 2 && m.level === 30, from + ' 진화 실패/정보 변함');
+      ok(r.ok && m.species === to && m.uid === uid && m.enh === 2 && m.level === 40, from + ' 진화 실패/정보 변함');
       ok(m.moves.length <= 4 && new Set(m.moves.map(x => x.id)).size === m.moves.length, to + ' 진화 후 기술 이상');
     }
   }
   ok(!PP.EVOLUTIONS.rayquaza || !PP.EVOLUTIONS.rayquaza.length, '레쿠쟈는 진화 없어야 함');
   ok(PP.canEvolve(PP.makeMon('rayquaza' in PP.SPECIES ? 'rayquaza' : 'mew', 50), 9999).length === 0, '레쿠쟈 canEvolve 결과 있음');
   // 기존 진화도 그대로
-  ok((PP.EVOLUTIONS.pikachu || [])[0] && PP.EVOLUTIONS.pikachu[0].coins === 80, '피카츄→라이츄 80 바뀜');
+  ok((PP.EVOLUTIONS.pikachu || [])[0] && PP.EVOLUTIONS.pikachu[0].level === 30, '피카츄→라이츄 Lv30 아님');
 });
 
 const w = (g, id) => { const e = (g && g.pool || []).find(p => p[0] === id); return e ? e[1] : 0; };
