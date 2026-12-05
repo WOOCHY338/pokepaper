@@ -259,6 +259,10 @@ var MOVE_ROWS = [
  ['featherdance','깃털댄스','flying','status',0,100,15,{foeStats:{atk:-2}},'깃털을 흩뿌려 상대의 공격을 2랭크 떨어뜨린다.'],
  ['bravebird','브레이브버드','flying','physical',120,100,15,{recoil:1/3},'날개를 접고 낮게 날아 돌진한다. 준 데미지의 1/3을 반동으로 받는다.'],
  ['uproar','소란','normal','special',90,100,10,{},'시끄럽게 떠들어 공격한다.'],
+ ['stomp','짓밟기','normal','physical',65,100,20,{sec:{chance:30,flinch:true}},'큰 발로 짓밟는다. 30% 확률로 상대를 풀죽게 한다.'],
+ ['heavyslam','헤비봄버','steel','physical',100,100,10,{},'무거운 몸으로 상대를 덮친다. (원작은 몸무게 차이로 위력이 정해짐 — 여기선 100 고정)'],
+ ['payback','보복','dark','physical',50,100,10,{},'힘을 모아 공격한다. (원작은 나중에 공격하면 위력 2배)'],
+ ['crushgrip','쥐어짜기','normal','physical',120,100,5,{powerFn:'foehp'},'엄청난 힘으로 쥐어짠다. 상대의 남은 HP가 많을수록 위력이 크다(최대 120).'],
  ['struggle','발버둥','typeless','physical',50,0,1,{struggle:true},'쓸 수 있는 기술이 없을 때 발버둥친다. 최대 HP의 1/4을 반동으로 받는다.']
 ];
 PP.MOVES = {};
@@ -383,6 +387,9 @@ SP.zygarde = S('zygarde','지가르데',['dragon','ground'],[216,100,121,91,95,8
 SP.groudon_primal = S('groudon_primal','원시그란돈',['ground','fire'],[100,180,160,150,90,90], cloneLs('groudon'),
   { evolvedOnly:true, baseSpecies:'groudon', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:347, color:'#b8302a', color2:'#f5b83a', dex:383, desc:'자연의 에너지로 원시회귀한 그란돈. 땅·불꽃 기술 위력 1.2배.', innateBoost:{ types:['ground','fire'], mult:1.2 } });
 
+SP.regigigas = S('regigigas','레지기가스',['normal'],[110,160,110,80,110,100], [],
+  { legendary:true, towerOnly:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#e9e6dc', color2:'#3f8a3a', dex:486, desc:'대륙을 끈으로 묶어 끌고 다녔다는 거대 포켓몬. 2026년 12월 5일 단 하루, 레이드로만 나타났다.' });
+
 /* 기술 배우기 = 원작 9세대(스칼렛·바이올렛, DLC 포함) 레벨업 목록. 0 = 진화할 때 배우는 기술, 1 = 처음부터.
    출처: PokeAPI(version_group scarlet-violet, level-up) — Serebii SV 도감과 대조. 원시·오리진폼은 원래 종과 같음. */
 var LS9 = {
@@ -409,6 +416,8 @@ var LS9 = {
   rayquaza: [[1,'scaryface'],[1,'twister'],[1,'ancientpower'],[1,'airslash'],[1,'dragonascent'],[9,'crunch'],[18,'dragondance'],[27,'extremespeed'],[36,'dragonpulse'],[45,'hypervoice'],[54,'rest'],[63,'fly'],[72,'hurricane'],[81,'outrage'],[90,'hyperbeam']],
   kyogre: [[1,'bodyslam'],[1,'scaryface'],[1,'ancientpower'],[1,'waterpulse'],[1,'originpulse'],[9,'aquatail'],[18,'calmmind'],[27,'muddywater'],[36,'icebeam'],[45,'sheercold'],[54,'aquaring'],[72,'hydropump'],[81,'doubleedge'],[90,'waterspout']],
   groudon: [[1,'scaryface'],[1,'ancientpower'],[1,'mudshot'],[1,'lavaplume'],[1,'precipiceblades'],[9,'earthpower'],[18,'bulkup'],[27,'earthquake'],[36,'hammerarm'],[45,'fissure'],[54,'rest'],[72,'fireblast'],[81,'solarbeam'],[90,'eruption']],
+  // 레지기가스: PokeAPI scarlet-violet level-up (1 막치기·18 짓밟기·36 메가톤펀치·48 와이드가드·54 사념의박치기·60 헤비봄버·72 기가임팩트·78 쥐어짜기는 확인, 나머지는 일부만 확인됨)
+  regigigas: [[1,'pound'],[1,'confuseray'],[6,'payback'],[18,'stomp'],[24,'protect'],[30,'knockoff'],[36,'megapunch'],[42,'bodypress'],[48,'wideguard'],[54,'zenheadbutt'],[60,'heavyslam'],[66,'hammerarm'],[72,'gigaimpact'],[78,'crushgrip']],
   // 테오키스(노말폼)·칠색조·루나아라·자시안·자마젠타(역전의 용사): PokeAPI scarlet-violet level-up.
   // 루나아라의 섀도레이는 원작에서 진화할 때(Lv0) 배우지만 여기선 야생으로만 나와서 1로 둠. 자마젠타 바디프레스는 사용자 요청 전용기(원작 레벨업 아님).
   deoxys: [[1,'wrap'],[1,'leer'],[7,'nightshade'],[13,'teleport'],[19,'knockoff'],[25,'psyshock'],[31,'psychic'],[37,'gravity'],[43,'skillswap'],[49,'zenheadbutt'],[55,'cosmicpower'],[61,'recover'],[67,'psychoboost'],[73,'hyperbeam']],
@@ -962,6 +971,7 @@ function movePower(b, s, mv, atkMon, defMon) {
       return r >= 4 ? 150 : r >= 3 ? 120 : r >= 2 ? 80 : r >= 1 ? 60 : 40;
     }
     if (mv.powerFn === 'gyroball') return Math.min(150, Math.floor(25 * ts / us) + 1);
+    if (mv.powerFn === 'foehp') { var fm = defMon || act(b, 1 - s); return Math.max(1, Math.floor(120 * Math.max(0, fm.hp) / Math.max(1, fm.maxHp))); }
     if (mv.powerFn === 'knockoff') { var km = defMon || act(b, 1 - s); return km && km.item ? Math.floor(mv.power * 1.5) : mv.power; }
   }
   return mv.power;
@@ -1577,6 +1587,7 @@ PP.ULTS = {
   lunala:        U('섀도 문 레이', 'ghost', 160, { foeStats:{ spd:-1 } }, '달의 빛을 모아 쏘아낸다. 상대 특방 하락.'),
   zacian:        U('거대한 성검', 'fairy', 160, { selfStats:{ atk:1 } }, '검의 빛으로 모든 것을 벤다. 공격 상승.'),
   zamazenta:     U('거대한 성방패', 'fighting', 160, { selfStats:{ def:1, spd:1 } }, '방패째 부딪힌다. 방어·특방 상승.'),
+  regigigas:     U('대륙 끌기', 'normal', 165, { foeStats:{ def:-1 } }, '대륙을 끌던 힘으로 내리찍는다. 상대 방어 1랭크 하락.'),
   zygarde:       U('천 개의 대지', 'ground', 160, { healSelf:0.3 }, '셀이 모여 대지를 뒤흔든다. HP 30% 회복.')
 };
 PP.ultOf = function (speciesId) {

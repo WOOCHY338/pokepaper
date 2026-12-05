@@ -182,6 +182,7 @@ function sfx(name, opts) {
 sfx.names = Object.keys(S);
 sfx.unlock = unlock;
 sfx.isMuted = function () { return muted; };
+sfx.ctx = function () { return ctx; };
 sfx.setMuted = function (m) {
   muted = !!m;
   try { root.localStorage && root.localStorage.setItem(KEY, muted ? '1' : '0'); } catch (e) {}

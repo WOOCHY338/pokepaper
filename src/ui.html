@@ -836,6 +836,71 @@ html.lite .ushield{filter:none}
 html.lite #ultgame .ug-trail polyline{filter:none}
 html.lite *{text-shadow:none!important}
 html.lite .btn,html.lite .card,html.lite .panel{box-shadow:none!important}
+
+/* ---- 레이드 (레지기가스) ---- */
+#raid-alarm{position:fixed;inset:0;z-index:9999;background:rgba(120,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:raflash .5s steps(2) infinite;color:#fff;text-align:center}
+@keyframes raflash{0%{background:rgba(150,0,0,.92)}100%{background:rgba(40,0,0,.92)}}
+#raid-alarm .ra-stripe{position:absolute;left:0;right:0;top:0;height:38px;background:repeating-linear-gradient(-45deg,#ffd400 0 22px,#111 22px 44px)}
+#raid-alarm .ra-stripe.b{top:auto;bottom:0}
+#raid-alarm .ra-warn{font-family:'Jua';font-size:34px;color:#ffd400;letter-spacing:4px;animation:rablink .4s steps(2) infinite}
+@keyframes rablink{50%{opacity:.2}}
+#raid-alarm .ra-title{font-family:'Jua';font-size:44px;-webkit-text-stroke:1.5px #000;text-shadow:0 4px 0 #000;margin-top:6px}
+#raid-alarm .ra-sub{font-size:18px;margin-top:6px}
+#raid-alarm .ra-cd{font-family:'Jua';font-size:64px;color:#ffd400;margin-top:8px}
+#raid-alarm .ra-art{animation:ramove 1s ease-in-out infinite alternate}
+@keyframes ramove{from{transform:translateY(0) scale(1)}to{transform:translateY(-8px) scale(1.04)}}
+#raid{position:fixed;inset:0;z-index:9000;background:linear-gradient(#3a2f2a,#6b5545 45%,#8a7a5c);display:flex;flex-direction:column;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#raid .rd-top{display:flex;gap:8px;align-items:center;padding:6px 10px;color:#fff;font-family:'Jua'}
+#raid .rd-top span{font-size:14px;opacity:.85}#raid .rd-time{margin-left:auto;background:#000;padding:2px 10px;border-radius:10px;font-size:18px!important;opacity:1!important}
+#raid .rd-bhp{padding:0 10px}
+#raid .rd-bname{color:#fff;font-family:'Jua';font-size:18px}#raid .rd-bname small{opacity:.7;font-size:12px}#raid .rd-bname em{font-style:normal;font-size:12px;background:#4a8;padding:1px 6px;border-radius:8px;margin-left:4px}
+#raid .rd-bar{position:relative;height:18px;border:3px solid var(--ink);border-radius:10px;background:#3a3030;overflow:hidden}
+#raid .rd-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff6a5a,#d8302a);transition:width .25s}
+#raid .rd-bar span{position:absolute;inset:0;text-align:center;font-size:12px;line-height:13px;color:#fff;font-family:'Jua'}
+#raid .rd-bar.sm{height:10px;border-width:2px}
+#raid .rd-arena{position:relative;flex:1;min-height:0;overflow:hidden}
+#raid .rd-boss{position:absolute;right:4%;top:2%;width:min(58%,300px)}#raid .rd-boss svg{width:100%;height:auto}
+#raid .rd-boss.hit{animation:rdhit .25s}@keyframes rdhit{30%{transform:translateX(6px)}}
+#raid .rd-boss.tele{animation:rdtele .3s infinite alternate}@keyframes rdtele{to{transform:scale(1.05)}}
+#raid .rd-tele{position:absolute;right:8%;top:48%;font-family:'Jua';font-size:24px;color:#fff;background:#d8302a;border:3px solid var(--ink);border-radius:12px;padding:2px 10px;opacity:0;transform:scale(.6);transition:.15s}
+#raid .rd-tele.on{opacity:1;transform:scale(1)}
+#raid .rd-me{position:absolute;left:3%;bottom:2%;width:42%;max-width:190px}#raid .rd-me svg{width:100%;height:auto;max-height:22vh}
+#raid .rd-me.hurt{animation:rdhurt .35s}@keyframes rdhurt{30%{transform:translateX(-8px);opacity:.5}}
+#raid .rd-mhp{background:#fbf5e6;border:3px solid var(--ink);border-radius:10px;padding:3px 6px;font-size:13px}
+#raid .rd-board{position:absolute;left:6px;top:6px;width:40%;max-width:190px;font-size:12px;background:rgba(251,245,230,.88);border:2px solid var(--ink);border-radius:8px;padding:3px 6px;line-height:1.35}
+#raid .rd-board div{display:flex;justify-content:space-between;gap:4px;white-space:nowrap;overflow:hidden}#raid .rd-board div span{overflow:hidden;text-overflow:ellipsis}
+#raid .rd-board .me{color:#c0302a;font-weight:bold}#raid .rd-board .bot{opacity:.65}
+#raid .rd-fx,#raid .rd-floats{position:absolute;inset:0;pointer-events:none}
+#raid .rf{position:absolute;font-family:'Jua';font-size:22px;color:#fff;-webkit-text-stroke:1px #000;animation:rfup 1.1s ease-out forwards;white-space:nowrap}
+#raid .rf.other{font-size:14px;color:#ffe7a0}#raid .rf.hurt{color:#ff6a6a}#raid .rf.buff{color:#8fe8ff}#raid .rf.miss{color:#ccc}
+@keyframes rfup{from{transform:translateY(0);opacity:1}to{transform:translateY(-50px);opacity:0}}
+#raid .rd-banner{position:absolute;left:0;right:0;top:40%;text-align:center;font-family:'Jua';font-size:28px;color:#ffd400;-webkit-text-stroke:1.2px #000;opacity:0;pointer-events:none}
+#raid .rd-banner.on{animation:rdban 1.8s ease-out}@keyframes rdban{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+#raid .rd-log{position:absolute;right:6px;bottom:6px;color:#fff;font-size:13px;opacity:.8}
+#raid .rd-ctrl{background:#2b2420;padding:6px 8px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+#raid .rd-party{display:flex;gap:6px}#raid .rd-party button{position:relative;flex:1;height:48px;border:3px solid var(--ink);border-radius:10px;background:#fbf5e6;padding:0;overflow:hidden}
+#raid .rd-party button.on{background:#ffe08a;border-color:#ffd400}#raid .rd-party button.dead{opacity:.35}
+#raid .rd-party button i{position:absolute;left:0;bottom:0;height:4px;background:#5cc85c}#raid .rd-party svg{height:40px;width:auto}
+#raid .rd-moves{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#raid .rd-moves button{position:relative;overflow:hidden;border:3px solid var(--ink);border-radius:10px;background:var(--tc);padding:6px 8px;text-align:left;font-family:inherit;min-height:52px}
+#raid .rd-moves button b{display:block;font-family:'Jua';font-size:17px}#raid .rd-moves button small{font-size:12px}
+#raid .rd-moves button s{position:absolute;left:0;top:0;bottom:0;background:rgba(0,0,0,.45);text-decoration:none;pointer-events:none}
+#raid .rd-moves button:active{transform:scale(.96)}
+#raid .rd-sub{display:flex;gap:6px}#raid .rd-sub button{flex:1;height:44px;border:3px solid var(--ink);border-radius:10px;font-family:'Jua';font-size:18px;background:#ccc}
+#raid .rd-ult.ready{background:linear-gradient(90deg,#ffb347,#ff5fa2,#8a6cff);color:#fff;-webkit-text-stroke:.6px var(--ink)}
+#raid .rd-dodge{background:#bfe0ff!important}#raid .rd-dodge.hot{background:#ffd400!important;animation:ultpulse .3s infinite alternate}#raid .rd-dodge.cd{opacity:.5}
+#raid .rd-catch{position:absolute;inset:0;background:rgba(20,15,10,.9);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:16px;z-index:5}
+#raid .rd-catch.on{display:flex}
+#raid .rc-title{font-family:'Jua';font-size:24px;color:#ffd400}
+#raid .rc-art.shake{animation:rcsh .45s 4}@keyframes rcsh{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+#raid .rc-msg{margin:8px 0;font-size:18px}#raid .rc-balls{display:flex;gap:14px}#raid .rc-ball{background:none;border:0;padding:0;cursor:pointer}
+#raid .rc-res{background:#fbf5e6;color:var(--ink);border:4px solid var(--ink);border-radius:16px;padding:16px 20px}#raid .rc-res h2{font-family:'Jua';margin:0 0 6px}
+.pp-notice{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9500;display:flex;align-items:center;gap:8px;max-width:94vw;background:linear-gradient(90deg,#3a1d6a,#7a2a8a,#3a1d6a);color:#fff;border:3px solid #ffd400;border-radius:30px;padding:4px 16px 4px 6px;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.35);animation:pnin .45s cubic-bezier(.2,1.4,.4,1)}
+.pp-notice b{color:#ffd400}.pp-notice em{font-style:normal;color:#8fe8ff;font-family:'Jua'}
+.pp-notice .pn-ic{width:40px;height:40px;display:flex}.pp-notice .pn-ic svg{width:40px;height:40px}
+.pp-notice.out{transition:.4s;opacity:0;transform:translate(-50%,-30px)}
+@keyframes pnin{from{transform:translate(-50%,-60px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+html.lite #raid-alarm{animation:none}html.lite #raid .rd-boss.tele{animation:none}
 </style>
 </head>
 <body>
@@ -1574,6 +1639,7 @@ function doGacha(kind, n) {
   save.coins -= G.price * n;
   const got = [];
   for (let i = 0; i < n; i++) { const id = PP.rollGacha(kind); got.push(id); bagAdd(id, 1); }
+  setTimeout(() => gachaNoticeCheck(kind, got), 2500);
   qAdd('gachas', n);
   persist();
   snd('gacha_roll');
@@ -1666,7 +1732,7 @@ function doZgGacha(n, free) {
   let z = zgBoard();
   const draws = [], rewards = []; let fresh = [], full = false;
   for (let i = 0; i < n; i++) {
-    const item = PP.rollEvent('zygarde'); bagAdd(item, 1);
+    const item = PP.rollEvent('zygarde'); bagAdd(item, 1); if (NOTICE_ITEMS[item]) setTimeout(() => gachaNotice('zygarde', item), 2500);
     const num = rint(1, 25), idx = z.nums.indexOf(num), isNew = !z.marked[idx];
     z.marked[idx] = true; if (isNew) fresh.push(idx);
     draws.push({ item, num, isNew });
@@ -2761,6 +2827,393 @@ function finishBattle(ctx, r) {
 }
 
 // ======================================================================
+// 레이드: 레지기가스 (2026-12-05 17:00 한국 시간, 오늘 하루만). 10명(모자라면 AI 트레이너)이 실시간 난전.
+// 턴 없음 — 기술은 쿨타임만 있고 계속 사용, 궁극기(300 데미지마다). 보스도 계속 공격. 3마리 다 쓰러지면 다음 3마리.
+// 보스 HP = 최대 - (방 사람들 누적 데미지 합). 각자 자기 누적을 1초마다 방송(pokepaper-raid-r<번호>), 호스트(가장 작은 키)가 AI 몫도 방송.
+// 피가 0 → 볼 3번(95%) 던지기 → 레지기가스 Lv50. 저장: save.raidDone = 'caught' | 'fled' | 'fail'.
+// 테스트: ?raidtest=1 (5초 뒤 경고)
+const RAID = { day: '2026-12-05', h: 17, joinMin: 30, limit: 8 * 60 * 1000, maxHp: 135000, size: 10, test: /[?&]raidtest=1/.test(location.search) };
+if (RAID.test) RAID.maxHp = 4000;
+const RAID_LS = 'pokepaper_raid_' + RAID.day + (RAID.test ? 't' : '');
+let raidMainSeen = false;
+let R = null, raidT0 = Date.now();
+function kstParts() { const d = new Date(Date.now() + 9 * 3600e3); return { ymd: d.toISOString().slice(0, 10), h: d.getUTCHours(), m: d.getUTCMinutes() }; }
+function raidStored() { try { return JSON.parse(localStorage.getItem(RAID_LS + (account && account.user ? account.user.id : 'g'))) || null; } catch (e) { return null; } }
+function raidStore(o) { try { localStorage.setItem(RAID_LS + (account && account.user ? account.user.id : 'g'), JSON.stringify(o)); } catch (e) {} }
+function raidOpenNow() {
+  if (RAID.test) return Date.now() - raidT0 > 5000;
+  const k = kstParts();
+  if (k.ymd === RAID.day && k.h === RAID.h && k.m < RAID.joinMin) return true;
+  const st = raidStored(); return !!(st && st.t0 && Date.now() < st.t0 + RAID.limit);
+}
+let raidDismiss = 0;
+setInterval(() => {
+  if (R || !save || !save.mons || !save.mons.length || save.raidDone || Date.now() < raidDismiss) return;
+  if (current === 'main') raidMainSeen = true;
+  if (!raidMainSeen) return;   // 로그인·처음 화면에선 안 띄움
+  if ($('intro') && $('intro').offsetParent) return;
+  if (raidOpenNow()) raidAlarm();
+}, 1000);
+
+function raidSiren() {
+  try {
+    const ctx = PP.sfx && PP.sfx.ctx ? PP.sfx.ctx() : null; if (!ctx || (PP.sfx.isMuted && PP.sfx.isMuted())) return;
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+    o.type = 'sawtooth'; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.05);
+    for (let i = 0; i < 6; i++) { o.frequency.setValueAtTime(520, t + i * 0.5); o.frequency.linearRampToValueAtTime(880, t + i * 0.5 + 0.25); o.frequency.linearRampToValueAtTime(520, t + i * 0.5 + 0.5); }
+    g.gain.setValueAtTime(0.12, t + 2.9); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.1);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 3.2);
+  } catch (e) {}
+}
+function raidAlarm() {
+  if ($('raid-alarm')) return;
+  const a = document.createElement('div'); a.id = 'raid-alarm';
+  a.innerHTML = `<div class="ra-stripe"></div><div class="ra-box"><div class="ra-warn">⚠ 경고 ⚠</div><div class="ra-art">${PP.art('regigigas', { size: 170 })}</div>
+    <div class="ra-title">레지기가스 출현!!</div><div class="ra-sub">10명이 힘을 모아 쓰러뜨리고 잡자! 오늘 단 하루!</div><div class="ra-cd" id="ra-cd">3</div></div><div class="ra-stripe b"></div>`;
+  document.body.appendChild(a); raidSiren(); try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+  let n = 3; const iv = setInterval(() => {
+    n--; if ($('ra-cd')) $('ra-cd').textContent = n > 0 ? n : 'GO!';
+    if (n <= 0) { clearInterval(iv); setTimeout(() => { a.remove(); raidEnter(); }, 500); }
+  }, 1000);
+}
+
+// ---------- 방 / 네트워크 ----------
+function raidKey() { if (account && account.user) return 'u' + account.user.id.slice(0, 12); let k = sessionStorage.getItem('pp_raidkey'); if (!k) { k = 'g' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('pp_raidkey', k); } return k; }
+async function raidPickRoom() {
+  const st = raidStored(); if (st && st.room != null) return st.room;
+  if (!sb) return 0;
+  return await new Promise(res => {
+    const key = raidKey(), ch = sb.channel('pokepaper-raid-lobby', { config: { presence: { key } } });
+    let done = false; const fin = r => { if (done) return; done = true; res(r); };
+    ch.on('presence', { event: 'sync' }, () => {}).subscribe(async s => {
+      if (s !== 'SUBSCRIBED') return;
+      try { await ch.track({ t: Date.now() }); } catch (e) {}
+      setTimeout(() => {
+        let list = []; try { const ps = ch.presenceState(); for (const k in ps) list.push({ k, t: (ps[k][0] || {}).t || 0 }); } catch (e) {}
+        list.sort((a, b) => a.t - b.t || (a.k < b.k ? -1 : 1));
+        const i = Math.max(0, list.findIndex(x => x.k === key));
+        R && (R.lobby = ch); fin(Math.floor(i / RAID.size));
+      }, 1600);
+    });
+    setTimeout(() => fin(0), 5000);
+  });
+}
+function raidSend(ev, p) { if (R && R.ch && R.ready) try { const r = R.ch.send({ type: 'broadcast', event: ev, payload: p }); r && r.catch && r.catch(() => {}); } catch (e) {} }
+function raidReal() { return Object.keys(R.tally).filter(k => k !== 'bots'); }
+function raidHost() { const ks = Object.keys(R.members).concat([R.key]); ks.sort(); return ks[0] === R.key; }
+function raidBossHp() { let s = 0; for (const k in R.tally) s += R.tally[k].d || 0; return Math.max(0, RAID.maxHp - s); }
+
+// ---------- 시작 ----------
+async function raidEnter() {
+  if (R) return;
+  if (typeof B !== 'undefined' && B) { try { abortBattle(B, 'raid'); } catch (e) {} }
+  try { closeModal(); } catch (e) {}
+  try { if (ultMiniGame.cancel) ultMiniGame.cancel(); } catch (e) {}
+  const st = raidStored() || {};
+  R = { key: raidKey(), name: save.name || '트레이너', tally: {}, members: {}, myD: st.myD || 0, t0: st.t0 || 0, ready: false, phase: 'fight', timers: [], cds: {}, buffUntil: 0, ult: 0, used: new Set(), roster: [], party: [], act: 0, lock: 0, bossNext: 0, tele: null, dodgeUntil: 0, pause: false, last: performance.now() };
+  R.tally[R.key] = { n: R.name, d: R.myD };
+  raidBuildUi();
+  raidLog('방을 찾는 중…');
+  R.room = await raidPickRoom();
+  if (!R) return;
+  raidStore({ room: R.room, myD: R.myD, t0: R.t0 });
+  if (sb) {
+    const ch = sb.channel('pokepaper-raid-r' + R.room, { config: { broadcast: { self: false, ack: false }, presence: { key: R.key } } });
+    R.ch = ch;
+    ch.on('broadcast', { event: 'tally' }, ({ payload: p }) => raidOnTally(p))
+      .on('presence', { event: 'sync' }, () => { try { const ps = ch.presenceState(); R.members = {}; for (const k in ps) if (k !== R.key) R.members[k] = (ps[k][0] || {}).n || '?'; } catch (e) {} })
+      .subscribe(async s => { if (s === 'SUBSCRIBED') { R.ready = true; try { await ch.track({ n: R.name }); } catch (e) {} raidLog(`레이드 방 ${R.room + 1}번 입장!`); } });
+  }
+  if (!R.t0) R.t0 = Date.now();
+  raidNextGroup(true);
+  R.loop = setInterval(raidTick, 50);
+  R.net = setInterval(raidNet, 1000);
+  raidNet();
+}
+function raidOnTally(p) {
+  if (!R || !p || !p.k) return;
+  if (p.t0 && (!R.t0 || p.t0 < R.t0)) R.t0 = p.t0;
+  const old = R.tally[p.k] ? R.tally[p.k].d : 0;
+  if (!R.tally[p.k] || p.d > old) R.tally[p.k] = { n: p.n, d: p.d, bot: !!p.bot };
+  if (p.d > old && p.k !== 'bots' && old > 0) raidFloat(`${esc(p.n)} -${Math.round(p.d - old)}`, 'other');
+  if (p.bots) for (const b of p.bots) { const o = R.tally[b.k]; if (!o || b.d > o.d) R.tally[b.k] = { n: b.n, d: b.d, bot: true }; }
+}
+const RAID_BOT_NAMES = ['AI 트레이너 하늘', 'AI 트레이너 바다', 'AI 트레이너 숲', 'AI 트레이너 별', 'AI 트레이너 달', 'AI 트레이너 해', 'AI 트레이너 구름', 'AI 트레이너 바람', 'AI 트레이너 눈'];
+function raidNet() {
+  if (!R || R.phase !== 'fight') return;
+  R.tally[R.key] = { n: R.name, d: R.myD };
+  raidSend('tally', { k: R.key, n: R.name, d: R.myD, t0: R.t0 });
+  // AI 트레이너: 사람 수가 10명이 안 되면 빈자리를 채움. 호스트만 계산 → 방송
+  if (raidHost()) {
+    const real = 1 + Object.keys(R.members).length, nb = Math.max(0, RAID.size - real);
+    const el = Math.max(30, (Date.now() - R.t0) / 1000);
+    let sumReal = 0, cnt = 0; for (const k in R.tally) if (!R.tally[k].bot && k !== 'bots') { sumReal += R.tally[k].d; cnt++; }
+    const dps = Math.max(20, Math.min(60, (sumReal / Math.max(1, cnt)) / el * 0.8));
+    const bots = [];
+    for (let i = 0; i < RAID_BOT_NAMES.length; i++) {
+      const k = 'bot' + i, o = R.tally[k] || { n: RAID_BOT_NAMES[i], d: 0, bot: true };
+      if (i < nb && Date.now() - R.t0 > 4000) o.d += dps * (0.6 + Math.random() * 0.8);
+      R.tally[k] = o; bots.push({ k, n: o.n, d: Math.round(o.d) });
+    }
+    raidSend('tally', { k: 'bots', n: 'AI', d: 0, t0: R.t0, bot: true, bots });
+  }
+  raidStore({ room: R.room, myD: R.myD, t0: R.t0 });
+  raidRenderBoard();
+}
+
+// ---------- 내 포켓몬 ----------
+function raidRosterOrder() { return save.mons.slice().sort((a, b) => monCP(b) - monCP(a)); }
+function raidNextGroup(first) {
+  let pool = raidRosterOrder().filter(m => !R.used.has(m.uid));
+  if (!pool.length) { R.used.clear(); pool = raidRosterOrder(); if (!first) raidLog('모든 포켓몬이 다시 힘을 냈다!'); }
+  const team = first ? teamMons().filter(m => !R.used.has(m.uid)) : [];
+  const pick = (team.length ? team : []).concat(pool.filter(m => !team.includes(m))).slice(0, 3);
+  pick.forEach(m => R.used.add(m.uid));
+  R.party = pick.map(m => { const c = freshCopy(m); c.hp = c.maxHp; c.ult = 0; return c; });
+  R.act = 0; R.lock = performance.now() + (first ? 0 : 1200);
+  if (!first) { raidLog('다음 3마리 출전!'); raidBanner('다음 3마리 출전!'); }
+  raidRenderMe();
+}
+function raidMon() { return R.party[R.act]; }
+
+// ---------- 데미지 ----------
+const RAID_BOSS = { lv: 80, types: ['normal'], st: (() => { const b = { hp: 110, atk: 160, def: 110, spa: 80, spd: 110, spe: 100 }, o = {}; for (const k in b) o[k] = Math.floor((2 * b[k] + 31) * 80 / 100) + 5; return o; })() };
+function raidSlow() { return Date.now() - R.t0 < 30000; }   // 슬로스타트: 처음 30초는 보스가 약함
+function raidDmgToBoss(mon, power, type, cat) {
+  const A = cat === 'special' ? mon.stats.spa : mon.stats.atk, D = cat === 'special' ? RAID_BOSS.st.spd : RAID_BOSS.st.def;
+  const stab = PP.SPECIES[mon.species].types.includes(type) ? 1.5 : 1, eff = PP.typeEff(type, RAID_BOSS.types);
+  const buff = performance.now() < R.buffUntil ? 1.3 : 1;
+  const base = ((2 * mon.level / 5 + 2) * power * A / D / 50 + 2) * stab * buff * (0.85 + Math.random() * 0.15);
+  return { d: Math.floor(base * eff), eff, raw: base };
+}
+function raidHitBoss(d, label) {
+  if (!R || R.phase !== 'fight' || d <= 0) return;
+  R.myD += d; R.tally[R.key] = { n: R.name, d: R.myD };
+  const m = raidMon(); if (m) { m.ult = Math.min(PP.ULT_COST, (m.ult || 0) + d); }
+  raidFloat(`-${d}${label ? ' ' + label : ''}`, 'me');
+  const bs = $('rd-boss'); if (bs) { bs.classList.remove('hit'); void bs.offsetWidth; bs.classList.add('hit'); }
+  raidRenderBoss(); raidRenderMe();
+}
+function raidUseMove(i) {
+  if (!R || R.phase !== 'fight') return;
+  const m = raidMon(), now = performance.now(); if (!m || m.hp <= 0 || now < R.lock) return;
+  const mv = m.moves[i]; if (!mv) return; const M = PP.MOVES[mv.id]; if (!M) return;
+  const ck = m.uid + mv.id; if ((R.cds[ck] || 0) > now) return;
+  const cd = M.cat === 'status' ? 6000 : Math.round(600 + Math.max(40, M.power || 60) * 10);
+  R.cds[ck] = now + cd;
+  if (M.cat === 'status') { R.buffUntil = now + 8000; raidFloat(`${esc(M.name)}! 공격 1.3배`, 'buff'); snd('attack', { type: M.type, cat: 'status', move: mv.id }); raidRenderMe(); return; }
+  let power = M.power || 60; if (M.powerFn === 'foehp') power = Math.max(1, Math.floor(120 * raidBossHp() / RAID.maxHp));
+  const r = raidDmgToBoss(m, power, M.type, M.cat);
+  snd('attack', { type: M.type, cat: M.cat, move: mv.id });
+  const L = $('rd-fx'); if (L && !PP.LITE) artFx(L, { move: mv.id, type: M.type, cat: M.cat, from: raidPt('me'), to: raidPt('boss') });
+  if (r.eff === 0) { raidFloat('효과가 없다…', 'miss'); raidRenderMe(); return; }
+  raidHitBoss(r.d, r.eff > 1 ? '효과 굉장!' : '');
+}
+async function raidUlt() {
+  const m = raidMon(); if (!R || !m || m.hp <= 0 || (m.ult || 0) < PP.ULT_COST || R.pause) return;
+  R.pause = true; m.ult = 0; raidRenderMe();
+  let bonus = 0.5; try { const b = await ultMiniGame(m, {}); bonus = b == null ? 0.3 : b; } catch (e) {}
+  if (!R) return; R.pause = false;
+  const u = PP.ultOf(m.species);
+  const r = raidDmgToBoss(m, u.power, u.type, u.cat || 'physical');
+  const d = Math.floor((r.eff === 0 ? r.raw * 0.5 : r.d) * (0.7 + 0.6 * bonus) * 1.6);
+  raidBanner(`${u.name}! (${PP.ultGrade(bonus)})`);
+  const L = $('rd-fx'); if (L && !PP.LITE) artFx(L, { move: 'hyperbeam', type: u.type, cat: 'special', from: raidPt('me'), to: raidPt('boss') });
+  raidHitBoss(d, '궁극기!');
+}
+function raidSwitch(i) {
+  const now = performance.now(); if (!R || i === R.act || !R.party[i] || R.party[i].hp <= 0 || now < R.lock) return;
+  R.act = i; R.lock = now + 700; snd('switch'); raidRenderMe();
+}
+function raidDodge() {
+  if (!R || !R.tele) return; const now = performance.now();
+  if (now < (R.dodgeCd || 0)) return;
+  R.dodgeCd = now + 1500; R.dodgeUntil = R.tele.at + 50; raidFloat('피하기!', 'buff'); $('rd-dodge').classList.add('cd');
+  setTimeout(() => { const d = $('rd-dodge'); d && d.classList.remove('cd'); }, 1500);
+}
+
+// ---------- 보스 공격 ----------
+const RAID_BOSS_MOVES = [['crushgrip', '쥐어짜기', 'normal', 0], ['gigaimpact', '기가임팩트', 'normal', 150], ['megapunch', '메가톤펀치', 'normal', 80], ['heavyslam', '헤비봄버', 'steel', 100], ['zenheadbutt', '사념의박치기', 'psychic', 80], ['stomp', '짓밟기', 'normal', 65], ['icepunch', '냉동펀치', 'ice', 75], ['firepunch', '불꽃펀치', 'fire', 75], ['thunderpunch', '번개펀치', 'electric', 75]];
+function raidTick() {
+  if (!R) return;
+  const now = performance.now();
+  if (R.phase === 'fight') {
+    const hp = raidBossHp();
+    if (hp <= 0) return raidWin();
+    if (Date.now() - R.t0 > RAID.limit) return raidFail();
+    const left = Math.max(0, RAID.limit - (Date.now() - R.t0)), t = $('rd-time');
+    if (t) t.textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`;
+    if (R.slowShown !== raidSlow()) { R.slowShown = raidSlow(); if (!R.slowShown) { raidBanner('레지기가스가 본실력을 발휘한다!'); } }
+    const m = raidMon();
+    if (m && m.hp > 0 && !R.pause && now > R.lock) {
+      if (!R.tele && now > R.bossNext) {
+        const mv = RAID_BOSS_MOVES[Math.floor(Math.random() * RAID_BOSS_MOVES.length)];
+        R.tele = { mv, at: now + (raidSlow() ? 1300 : 950) }; R.dodgeUntil = 0;
+        $('rd-boss').classList.add('tele'); $('rd-tele').textContent = `${mv[1]}!`; $('rd-tele').classList.add('on'); $('rd-dodge').classList.add('hot');
+      }
+      if (R.tele && now >= R.tele.at) {
+        const mv = R.tele.mv; R.tele = null;
+        $('rd-boss').classList.remove('tele'); $('rd-tele').classList.remove('on'); $('rd-dodge').classList.remove('hot');
+        const pw = mv[3] || Math.max(1, Math.floor(120 * m.hp / m.maxHp));
+        const eff = PP.typeEff(mv[2], PP.SPECIES[m.species].types);
+        let d = ((2 * RAID_BOSS.lv / 5 + 2) * pw * RAID_BOSS.st.atk / Math.max(1, m.stats.def) / 50 + 2) * eff * (mv[2] === 'normal' ? 1.5 : 1) * (0.85 + Math.random() * 0.15) * 0.34;
+        if (raidSlow()) d *= 0.5;
+        const dodged = R.dodgeUntil > 0;
+        if (dodged) d *= 0.2;
+        d = Math.max(eff === 0 ? 0 : 1, Math.floor(d));
+        m.hp = Math.max(0, m.hp - d);
+        snd(dodged ? 'switch' : 'hit');
+        const me = $('rd-me'); if (me) { me.classList.remove('hurt'); void me.offsetWidth; me.classList.add('hurt'); }
+        raidFloat(eff === 0 ? '효과가 없다' : `${dodged ? '피함! ' : ''}-${d}`, 'hurt');
+        R.bossNext = now + (raidSlow() ? 3200 : 1600 + Math.random() * 1200);
+        if (m.hp <= 0) raidFaint();
+        raidRenderMe();
+      }
+    }
+    // 쿨타임 표시
+    if (now - (R.lastCdDraw || 0) > 150) { R.lastCdDraw = now; raidRenderCds(); }
+  }
+}
+function raidFaint() {
+  const m = raidMon(); raidLog(`${PP.SPECIES[m.species].name}${PP.josa ? '' : ''} 쓰러졌다!`);
+  const next = R.party.findIndex(x => x.hp > 0);
+  if (next >= 0) { R.act = next; R.lock = performance.now() + 900; }
+  else setTimeout(() => R && R.phase === 'fight' && raidNextGroup(false), 1500), R.lock = performance.now() + 1600;
+}
+
+// ---------- 끝 ----------
+function raidStop() { if (!R) return; clearInterval(R.loop); clearInterval(R.net); R.phase = 'end'; }
+function raidWin() {
+  raidStop(); raidNet && raidSend('tally', { k: R.key, n: R.name, d: R.myD, t0: R.t0 });
+  snd('win'); raidBanner('레지기가스를 쓰러뜨렸다!');
+  setTimeout(raidCatch, 1600);
+}
+function raidFail() {
+  raidStop(); save.raidDone = 'fail'; persist();
+  raidResult(`<h2>시간 초과…</h2><p>레지기가스가 대륙을 끌고 떠나 버렸다.</p>`);
+}
+function raidCatch() {
+  if (!R) return;
+  let left = 3;
+  const box = $('rd-catch'); box.classList.add('on');
+  const draw = (msg) => {
+    box.innerHTML = `<div class="rc-title">레지기가스가 쓰러졌다! 볼을 던져라!</div><div class="rc-art" id="rc-art">${PP.art('regigigas', { size: 190 })}</div>
+      <div class="rc-msg">${msg || '볼을 눌러서 던지기 · 남은 볼 ' + left + '개'}</div>
+      <div class="rc-balls">${Array.from({ length: left }, () => `<button class="rc-ball">${PP.itemArt('ultraball', 64)}</button>`).join('')}</div>`;
+    box.querySelectorAll('.rc-ball').forEach(b => b.onclick = throwBall);
+  };
+  const throwBall = async () => {
+    if (box.dataset.busy) return; box.dataset.busy = 1; left--;
+    snd('throw'); const art = $('rc-art'); art.classList.add('shake');
+    box.querySelector('.rc-msg').textContent = '흔들… 흔들…';
+    await sleep(1800);
+    const ok = Math.random() < 0.95;
+    delete box.dataset.busy;
+    if (ok) {
+      const m = PP.makeMon('regigigas', 50); m.hp = m.maxHp; addMon(m); save.raidDone = 'caught';
+      if (typeof qAdd === 'function') try { qAdd('catch', 1); } catch (e) {}
+      persist(); snd('win'); try { gachaNotice('raid', 'regigigas'); } catch (e) {}
+      raidResult(`<h2>레지기가스를 잡았다!</h2><div>${PP.art('regigigas', { size: 150 })}</div><p>Lv50 레지기가스가 내 포켓몬에 들어왔어요.<br>내가 넣은 데미지: <b>${Math.round(R.myD).toLocaleString()}</b></p>`);
+    } else if (left > 0) { art.classList.remove('shake'); draw('앗! 볼에서 나와 버렸다! 다시 던져!'); }
+    else { save.raidDone = 'fled'; persist(); raidResult('<h2>도망쳤다…</h2><p>레지기가스가 볼에서 나와 사라졌다.</p>'); }
+  };
+  draw();
+}
+function raidResult(html) {
+  const box = $('rd-catch'); box.classList.add('on');
+  box.innerHTML = `<div class="rc-res">${html}<button class="btn green" id="rc-ok">메인으로</button></div>`;
+  $('rc-ok').onclick = raidClose;
+}
+function raidClose() {
+  if (!R) return; raidStop();
+  try { if (R.ch && sb) sb.removeChannel(R.ch); if (R.lobby && sb) sb.removeChannel(R.lobby); } catch (e) {}
+  R = null; const el = $('raid'); el && el.remove(); raidDismiss = Date.now() + 60000;
+  try { goMain(); } catch (e) {}
+}
+
+// ---------- 화면 ----------
+function raidPt(w) {
+  const L = $('rd-fx'), el = $(w === 'boss' ? 'rd-boss' : 'rd-me'); if (!L || !el) return { x: 0, y: 0 };
+  const a = L.getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2 };
+}
+function raidBuildUi() {
+  const el = document.createElement('div'); el.id = 'raid';
+  el.innerHTML = `<div class="rd-top"><b>⚔ 레지기가스 레이드</b><span id="rd-room"></span><span class="rd-time" id="rd-time">8:00</span></div>
+    <div class="rd-bhp"><div class="rd-bname">레지기가스 <small>Lv80 · 노말</small> <em id="rd-slow">슬로스타트 (30초 동안 약해짐)</em></div><div class="rd-bar"><i id="rd-bhp"></i><span id="rd-bnum"></span></div></div>
+    <div class="rd-arena"><div class="rd-board" id="rd-board"></div><div class="rd-boss" id="rd-boss">${PP.art('regigigas', { size: 230 })}</div>
+      <div class="rd-tele" id="rd-tele"></div><div class="rd-me" id="rd-me"></div><div class="rd-fx" id="rd-fx"></div><div class="rd-floats" id="rd-floats"></div><div class="rd-banner" id="rd-banner"></div><div class="rd-log" id="rd-log"></div></div>
+    <div class="rd-ctrl"><div class="rd-party" id="rd-party"></div><div class="rd-moves" id="rd-moves"></div>
+      <div class="rd-sub"><button class="rd-ult" id="rd-ult">궁극기</button><button class="rd-dodge" id="rd-dodge">💨 피하기</button></div></div>
+    <div class="rd-catch" id="rd-catch"></div>`;
+  document.body.appendChild(el);
+  $('rd-ult').onclick = raidUlt; $('rd-dodge').onclick = raidDodge;
+  el.addEventListener('keydown', e => e.stopPropagation());
+}
+function raidRenderBoss() {
+  const hp = raidBossHp(), p = hp / RAID.maxHp, b = $('rd-bhp'); if (!b) return;
+  b.style.width = (p * 100).toFixed(2) + '%'; $('rd-bnum').textContent = `${Math.ceil(hp).toLocaleString()} / ${RAID.maxHp.toLocaleString()}`;
+  $('rd-slow').style.display = raidSlow() ? '' : 'none';
+  if ($('rd-room') && R.room != null) $('rd-room').textContent = `방 ${R.room + 1} · ${1 + Object.keys(R.members).length}명 + AI ${Math.max(0, RAID.size - 1 - Object.keys(R.members).length)}`;
+}
+function raidRenderBoard() {
+  const el = $('rd-board'); if (!el) return; raidRenderBoss();
+  const rows = Object.entries(R.tally).filter(([k, v]) => k !== 'bots' && (v.d > 0 || !v.bot)).sort((a, b) => b[1].d - a[1].d).slice(0, 10);
+  el.innerHTML = rows.map(([k, v], i) => `<div class="${k === R.key ? 'me' : ''}${v.bot ? ' bot' : ''}"><span>${i + 1}. ${esc(v.n)}</span><b>${Math.round(v.d).toLocaleString()}</b></div>`).join('');
+}
+function raidRenderMe() {
+  if (!R || !$('rd-me')) return; const m = raidMon(); if (!m) return;
+  const sp = PP.SPECIES[m.species], hp = m.hp / m.maxHp;
+  $('rd-me').innerHTML = `<div class="rd-mhp"><b>${esc(sp.name)} Lv${m.level}</b><div class="rd-bar sm"><i style="width:${hp * 100}%;background:${hp > .5 ? '#5cc85c' : hp > .2 ? '#f0b030' : '#e04a3a'}"></i></div><small>${m.hp}/${m.maxHp}</small></div>${PP.art(m.species, { size: 120, flip: true, still: true })}`;
+  $('rd-party').innerHTML = R.party.map((p, i) => `<button class="${i === R.act ? 'on' : ''}${p.hp <= 0 ? ' dead' : ''}" data-i="${i}">${PP.art(p.species, { size: 40, still: true })}<i style="width:${p.hp / p.maxHp * 100}%"></i></button>`).join('');
+  $('rd-party').querySelectorAll('button').forEach(b => b.onclick = () => raidSwitch(+b.dataset.i));
+  $('rd-moves').innerHTML = m.moves.map((mv, i) => { const M = PP.MOVES[mv.id] || {}; return `<button data-i="${i}" style="--tc:${PP.TYPE_COLOR[M.type] || '#ccc'}"><b>${esc(M.name || mv.id)}</b><small>${M.cat === 'status' ? '버프' : '위력 ' + (M.power || '-')}</small><s></s></button>`; }).join('');
+  $('rd-moves').querySelectorAll('button').forEach(b => b.onpointerdown = e => { e.preventDefault(); raidUseMove(+b.dataset.i); });
+  const u = $('rd-ult'), full = (m.ult || 0) >= PP.ULT_COST;
+  u.classList.toggle('ready', full); u.textContent = full ? '궁극기!' : `궁극기 ${Math.floor((m.ult || 0) / PP.ULT_COST * 100)}%`;
+  raidRenderCds();
+}
+function raidRenderCds() {
+  const m = raidMon(); if (!m || !$('rd-moves')) return; const now = performance.now();
+  $('rd-moves').querySelectorAll('button').forEach(b => {
+    const mv = m.moves[+b.dataset.i]; const M = PP.MOVES[mv.id] || {}; const end = R.cds[m.uid + mv.id] || 0;
+    const tot = M.cat === 'status' ? 6000 : 600 + Math.max(40, M.power || 60) * 10, left = Math.max(0, end - now);
+    b.querySelector('s').style.width = (left / tot * 100) + '%'; b.classList.toggle('cd', left > 0);
+  });
+}
+function raidFloat(txt, cls) {
+  const f = $('rd-floats'); if (!f) return; if (f.childElementCount > 14) f.firstElementChild.remove();
+  const d = document.createElement('div'); d.className = 'rf ' + cls; d.innerHTML = txt;
+  d.style.left = (cls === 'hurt' ? 15 + Math.random() * 20 : 40 + Math.random() * 35) + '%'; d.style.top = (cls === 'hurt' ? 55 + Math.random() * 10 : 12 + Math.random() * 25) + '%';
+  f.appendChild(d); setTimeout(() => d.remove(), 1100);
+}
+function raidBanner(t) { const b = $('rd-banner'); if (!b) return; b.textContent = t; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+function raidLog(t) { const l = $('rd-log'); if (!l) return; l.textContent = t; }
+
+// ======================================================================
+// 뽑기 공지 (카트라이더 식): 좋은 것이 나오면 접속한 모두에게 "OOO님이 □□를 뽑았습니다!" 띠 공지. 전체 채팅 채널 'notice' 이벤트.
+const NOTICE_ITEMS = { masterball: 1, legend_ticket: 1, enhance_ticket: 1, zygarde_egg: 1, zygarde_hammer: 1, zg_ticket10: 0 };
+function gachaNotice(kind, id) {
+  const p = { name: save && save.name || '트레이너', kind, id };
+  showNotice(p);
+  try { if (typeof chatConnect === 'function') chatConnect(); if (CHAT.ch && CHAT.ready) { const r = CHAT.ch.send({ type: 'broadcast', event: 'notice', payload: p }); r && r.catch && r.catch(() => {}); } } catch (e) {}
+}
+function gachaNoticeCheck(kind, ids) { for (const id of ids) if (NOTICE_ITEMS[id]) gachaNotice(kind, id); }
+const NOTICE_Q = [];
+function showNotice(p) {
+  if (!p || !p.name || !p.id) return;
+  NOTICE_Q.push(p); if (NOTICE_Q.length > 1) return;
+  const run = () => {
+    const q = NOTICE_Q[0]; if (!q) return;
+    const isMon = q.kind === 'raid', nm = isMon ? (PP.SPECIES[q.id] || {}).name : (PP.ITEMS[q.id] || {}).name;
+    const el = document.createElement('div'); el.className = 'pp-notice';
+    el.innerHTML = `<span class="pn-ic">${isMon ? PP.art(q.id, { size: 40, still: true }) : PP.itemArt(q.id, 40)}</span><span class="pn-tx">📢 <b>${esc(String(q.name).slice(0, 12))}</b>님이 <em>${esc(nm || q.id)}</em>${isMon ? '를 잡았습니다!' : '을(를) 뽑았습니다!'}</span>`;
+    document.body.appendChild(el); try { snd('coin'); } catch (e) {}
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); NOTICE_Q.shift(); run(); }, 400); }, 4200);
+  };
+  run();
+}
+
+// ======================================================================
 // 포켓타워: 100층, 층마다 AI 트레이너. 깨면 짜잘한 보상(코인·볼·사탕), 50층 루나아라 · 80층 자시안 · 100층 자마젠타
 // 저장: save.tower = { floor: 다음에 도전할 층, best: 가장 높이 깬 층 }. 지면 같은 층 다시 (같은 층은 같은 상대)
 // ======================================================================
@@ -3317,6 +3770,7 @@ function chatConnect() {
   const ch = sb.channel('pokepaper-chat', { config: { broadcast: { self: false, ack: false } } });
   CHAT.ch = ch;
   ch.on('broadcast', { event: 'chat' }, ({ payload }) => chatRecv('global', payload));
+  ch.on('broadcast', { event: 'notice' }, ({ payload }) => showNotice(payload));
   ch.subscribe(st => {
     if (CHAT.ch !== ch) return;
     CHAT.ready = st === 'SUBSCRIBED';
