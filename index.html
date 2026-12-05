@@ -6299,6 +6299,34 @@ html.lite #raid .rd-boss svg{filter:none}html.lite #raid .rd-cloud,html.lite #ra
 #raid .rdd-t{font-family:'Jua';font-size:24px;margin-top:4px}#raid .rdd-t small{font-size:15px;opacity:.85}
 #raid .rdd-c{font-family:'Jua';font-size:48px;color:#ffd400;margin-top:6px}
 #raid .rd-me.fainted svg{filter:grayscale(1) brightness(.6);transform:rotate(-80deg) translateX(-20%);transition:.4s}
+
+#raid .rd-catch{justify-content:flex-start;padding:12px 8px 0;background:radial-gradient(ellipse at 50% 35%,#5a7a4a,#2a3a24 60%,#141a10)}
+#raid .rc-info{display:flex;gap:18px;font-family:'Jua';font-size:17px;margin-top:2px}#raid .rc-info b{color:#ffd400;font-size:22px}
+#raid .rc-field{position:relative;flex:1;width:100%;max-width:420px;touch-action:none}
+#raid .rc-target{position:absolute;left:50%;top:6%;width:230px;height:230px;transform:translateX(-50%)}
+#raid .rc-mon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}#raid .rc-mon svg{width:180px;height:auto}
+#raid .rc-mon.suck{animation:rcsuck .5s ease-in forwards}@keyframes rcsuck{to{transform:scale(.05);opacity:0;filter:brightness(3)}}
+#raid .rc-ring{position:absolute;left:50%;top:55%;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+#raid .rc-ring.out{width:210px;height:210px;border:4px solid rgba(255,255,255,.9)}
+#raid .rc-ring.in{width:210px;height:210px;border:7px solid #5cd65c}
+#raid .rc-target.hitting .rc-ring{opacity:0;transition:.2s}
+#raid .rc-grade{position:absolute;left:0;right:0;top:3%;text-align:center;font-family:'Jua';font-size:38px;-webkit-text-stroke:1.5px #000;opacity:0;pointer-events:none}
+#raid .rc-grade.on{animation:rcgr 1.4s ease-out forwards}#raid .rc-grade.ex{color:#ff9a3a}#raid .rc-grade.gr{color:#ffd23a}#raid .rc-grade.ni{color:#7fe07f}
+@keyframes rcgr{0%{opacity:0;transform:scale(2)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+#raid .rc-fly{position:absolute;left:0;top:0;display:none;pointer-events:none;z-index:3}#raid .rc-fly svg{display:block}
+#raid .rc-hand{position:absolute;left:calc(50% - 37px);bottom:16%;cursor:grab;touch-action:none;z-index:2;animation:rchand 1.2s ease-in-out infinite alternate}
+#raid .rc-hand.hold{animation:none;cursor:grabbing}#raid .rc-hand svg{display:block;pointer-events:none}
+@keyframes rchand{to{margin-bottom:8px}}
+#raid .rc-msg{position:absolute;left:0;right:0;bottom:4%;font-size:17px;text-align:center}
+#raid .rc-gotcha{font-family:'Jua';font-size:34px;color:#ffd400;-webkit-text-stroke:1.2px #000}
+#raid .rc-stars{position:absolute;width:0;height:0;pointer-events:none}
+#raid .rc-stars i{position:absolute;width:14px;height:14px;margin:-7px;background:#ffe14a;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);animation:rcstar 1.2s ease-out forwards}
+#raid .rc-stars i:nth-child(1){--x:-60px;--y:-50px}#raid .rc-stars i:nth-child(2){--x:0;--y:-75px}#raid .rc-stars i:nth-child(3){--x:60px;--y:-50px}#raid .rc-stars i:nth-child(4){--x:-40px;--y:20px}#raid .rc-stars i:nth-child(5){--x:45px;--y:25px}
+@keyframes rcstar{from{transform:scale(.3)}to{transform:translate(var(--x),var(--y)) scale(1.4) rotate(180deg);opacity:0}}
+
+#raid .rc-hand.spin svg,#raid .rc-fly.spin svg{filter:drop-shadow(0 0 8px #8fe8ff) drop-shadow(0 0 16px #fff)}
+#raid .rc-hand.spin svg{animation:rcspin .35s linear infinite}@keyframes rcspin{to{transform:rotate(360deg)}}
+#raid .rc-grade small{font-size:22px;color:#8fe8ff}#raid .rc-msg small{font-size:13px;opacity:.8}
 </style>
 </head>
 <body>
@@ -8230,7 +8258,7 @@ function finishBattle(ctx, r) {
 // 보스 HP = 최대 - (방 사람들 누적 데미지 합). 각자 자기 누적을 1초마다 방송(pokepaper-raid-r<번호>), 호스트(가장 작은 키)가 AI 몫도 방송.
 // 피가 0 → 볼 3번(95%) 던지기 → 레지기가스 Lv50. 저장: save.raidDone = 'caught' | 'fled' | 'fail'.
 // 테스트: ?raidtest=1 (5초 뒤 경고)
-const RAID = { day: '2026-12-05', h: 17, joinMin: 30, limit: 8 * 60 * 1000, maxHp: 210000, size: 10, test: /[?&]raidtest=1/.test(location.search) };
+const RAID = { day: '2026-12-05', h: 17, joinMin: 30, limit: 8 * 60 * 1000, maxHp: 165000, size: 10, test: /[?&]raidtest=1/.test(location.search) };
 if (RAID.test) RAID.maxHp = 4000;
 const RAID_LS = 'pokepaper_raid_' + RAID.day + (RAID.test ? 't' : '');
 let raidMainSeen = false;
@@ -8510,34 +8538,109 @@ function raidFail() {
   raidStop(); save.raidDone = 'fail'; persist();
   raidResult(`<h2>시간 초과…</h2><p>레지기가스가 대륙을 끌고 떠나 버렸다.</p>`);
 }
+// 포켓몬고식 포획: 볼을 위로 밀어 던지기, 줄어드는 고리(작을수록 나이스→그레이트→엑설런트), 3번 흔들림 → 잡았다!
 function raidCatch() {
   if (!R) return;
-  let left = 3, tleft = 30, over = false;
+  let left = 5, tleft = 30, over = false, busy = false;
   const box = $('rd-catch'); box.classList.add('on');
-  const tm = setInterval(() => { if (over) return clearInterval(tm); tleft--; const e = $('rc-tm'); if (e) e.textContent = tleft; if (tleft <= 0 && !box.dataset.busy) { over = true; clearInterval(tm); save.raidDone = 'fled'; persist(); raidResult('<h2>시간 초과!</h2><p>레지기가스가 정신을 차리고 떠나 버렸다…</p>'); } }, 1000);
-  const draw = (msg) => {
-    box.innerHTML = `<div class="rc-title">레지기가스가 쓰러졌다! 볼을 던져라!</div><div class="rc-tmw">포획 시간 <b id="rc-tm">${tleft}</b>초</div><div class="rc-art" id="rc-art">${PP.art('regigigas', { size: 190 })}</div>
-      <div class="rc-msg">${msg || '볼을 눌러서 던지기 · 남은 볼 ' + left + '개'}</div>
-      <div class="rc-balls">${Array.from({ length: left }, () => `<button class="rc-ball">${PP.itemArt('ultraball', 64)}</button>`).join('')}</div>`;
-    box.querySelectorAll('.rc-ball').forEach(b => b.onclick = throwBall);
+  box.innerHTML = `<div class="rc-title">레지기가스가 쓰러졌다! 볼을 던져라!</div>
+    <div class="rc-info"><span>포획 시간 <b id="rc-tm">${tleft}</b>초</span><span>남은 볼 <b id="rc-left">${left}</b>개</span></div>
+    <div class="rc-field" id="rc-field">
+      <div class="rc-target" id="rc-target"><div class="rc-mon" id="rc-mon">${PP.art('regigigas', { size: 170 })}</div>
+        <div class="rc-ring out"></div><div class="rc-ring in" id="rc-ring"></div></div>
+      <div class="rc-grade" id="rc-grade"></div>
+      <div class="rc-fly" id="rc-fly">${PP.itemArt('ultraball', 64)}</div>
+      <div class="rc-hand" id="rc-hand">${PP.itemArt('ultraball', 74)}</div>
+      <div class="rc-msg" id="rc-msg">볼을 위로 밀어서 던져! 고리가 작을 때 맞히면 엑설런트!<br><small>볼을 빙글빙글 돌린 뒤 던지면 커브볼 (보너스)</small></div>
+    </div>`;
+  const field = $('rc-field'), hand = $('rc-hand'), fly = $('rc-fly'), ring = $('rc-ring'), tgt = $('rc-target');
+  const tm = setInterval(() => {
+    if (over) return clearInterval(tm);
+    tleft--; const e = $('rc-tm'); if (e) e.textContent = Math.max(0, tleft);
+    if (tleft <= 0 && !busy) { end('fled', '<h2>시간 초과!</h2><p>레지기가스가 정신을 차리고 떠나 버렸다…</p>'); }
+  }, 1000);
+  // 줄어드는 고리
+  let rs = 1, t0 = performance.now();
+  const ringIv = setInterval(() => { if (over) return clearInterval(ringIv); const p = ((performance.now() - t0) % 1700) / 1700; rs = 1 - 0.78 * p; ring.style.transform = `translate(-50%,-50%) scale(${rs})`; ring.style.borderColor = rs > 0.66 ? '#5cd65c' : rs > 0.4 ? '#ffd23a' : '#ff6a3a'; }, 16);
+  function end(kind, html) {
+    over = true; clearInterval(tm); clearInterval(ringIv);
+    save.raidDone = kind; persist(); raidResult(html);
+  }
+  // 던지기 (스와이프)
+  let drag = null, spin = 0;
+  hand.onpointerdown = e => { if (busy || over || left <= 0) return; e.preventDefault(); hand.setPointerCapture && hand.setPointerCapture(e.pointerId); const hr0 = hand.getBoundingClientRect(); drag = { x: e.clientX, y: e.clientY, t: performance.now(), pts: [], cx: hr0.left + hr0.width / 2, cy: hr0.top + hr0.height / 2, ang: 0, pa: null }; hand.classList.add('hold'); };
+  hand.onpointermove = e => { if (!drag) return;
+    const ddx = e.clientX - drag.cx, ddy = e.clientY - drag.cy;
+    if (ddx * ddx + ddy * ddy > 100) { const a = Math.atan2(ddy, ddx); if (drag.pa != null) { let da = a - drag.pa; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; drag.ang += da; } drag.pa = a; }
+    if (!spin && Math.abs(drag.ang) > 5.2) { spin = drag.ang > 0 ? 1 : -1; hand.classList.add('spin'); $('rc-msg').textContent = '커브볼 준비! 이제 위로 던져!'; snd('tick'); }
+    drag.pts.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (drag.pts.length > 6) drag.pts.shift(); hand.style.transform = `translate(${e.clientX - drag.x}px, ${Math.min(0, e.clientY - drag.y)}px)`; };
+  hand.onpointerup = hand.onpointercancel = e => {
+    if (!drag) return; const d = drag; drag = null; hand.classList.remove('hold'); hand.style.transform = '';
+    const p0 = d.pts[0] || d, dt = Math.max(16, performance.now() - p0.t), vy = (e.clientY - p0.y) / dt, dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (dy > -40 || vy > -0.15) { $('rc-msg').textContent = spin ? '커브볼 준비! 이제 위로 던져!' : '더 힘차게 위로 밀어! (빙글빙글 돌리면 커브볼)'; return; }
+    throwBall(dx, -vy, spin);
   };
-  const throwBall = async () => {
-    if (box.dataset.busy || over) return; box.dataset.busy = 1; left--;
-    snd('throw'); const art = $('rc-art'); art.classList.add('shake');
-    box.querySelector('.rc-msg').textContent = '흔들… 흔들…';
-    await sleep(1800);
-    const ok = Math.random() < 0.95;
-    delete box.dataset.busy;
+  async function throwBall(dx, pow, curve) {
+    spin = 0; hand.classList.remove('spin');
+    busy = true; left--; $('rc-left').textContent = left; hand.style.visibility = 'hidden';
+    const grade = rs; snd('throw');
+    const fr = field.getBoundingClientRect(), tr = tgt.getBoundingClientRect(), hr = hand.getBoundingClientRect();
+    const sx = hr.left - fr.left + hr.width / 2, sy = hr.top - fr.top + hr.height / 2;
+    const cx = tr.left - fr.left + tr.width / 2, cy = tr.top - fr.top + tr.height / 2;
+    const ex = cx + dx * 0.9, ey = cy - (pow < 0.3 ? -110 : 0);   // 너무 약하면 못 미침
+    const hit = Math.abs(ex - cx) < tr.width * 0.4 && pow >= 0.3;
+    fly.style.display = 'block'; fly.classList.toggle('spin', !!curve);
+    const a = fly.animate([{ transform: `translate(${sx}px,${sy}px) translate(-50%,-50%) rotate(0) scale(1)` }, { transform: `translate(${(sx + ex) / 2 + (curve ? curve * 120 : 0)}px,${Math.min(sy, ey) - 120}px) translate(-50%,-50%) rotate(${curve ? curve * 900 : 360}deg) scale(.75)`, offset: .5 }, { transform: `translate(${ex}px,${ey}px) translate(-50%,-50%) rotate(${curve ? curve * 1800 : 720}deg) scale(.55)` }], { duration: curve ? 800 : 650, easing: 'cubic-bezier(.3,.6,.5,1)', fill: 'forwards' });
+    await a.finished.catch(() => {});
+    if (over) return;
+    if (!hit) {
+      fly.animate([{ opacity: 1 }, { opacity: 0, transform: `translate(${ex}px,${ey + 160}px) translate(-50%,-50%) scale(.5)` }], { duration: 400, fill: 'forwards' });
+      $('rc-msg').textContent = '빗나갔다! 고리 한가운데를 노려!'; await sleep(450);
+      return next();
+    }
+    const g = grade < 0.4 ? ['엑설런트!', 0.09, 'ex'] : grade < 0.66 ? ['그레이트!', 0.06, 'gr'] : ['나이스!', 0.03, 'ni'];
+    if (curve) g[1] += 0.04;
+    const gEl = $('rc-grade'); gEl.innerHTML = g[0] + (curve ? '<br><small>커브볼!</small>' : ''); gEl.className = 'rc-grade on ' + g[2];
+    snd('hit');
+    // 빨려 들어감 → 떨어짐 → 흔들흔들
+    $('rc-mon').classList.add('suck'); tgt.classList.add('hitting');
+    await sleep(600);
+    const ball = fly.animate([{ transform: `translate(${ex}px,${ey}px) translate(-50%,-50%) scale(.55)` }, { transform: `translate(${cx}px,${cy + 70}px) translate(-50%,-50%) scale(.75)` }], { duration: 350, easing: 'ease-in', fill: 'forwards' });
+    await ball.finished.catch(() => {});
+    const ok = Math.random() < Math.min(0.995, 0.9 + g[1]);
+    const shakes = ok ? 3 : 1 + Math.floor(Math.random() * 3);
+    $('rc-msg').textContent = '…';
+    for (let i = 0; i < shakes; i++) {
+      await sleep(350);
+      if (over) return;
+      fly.firstElementChild.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-22deg)' }, { transform: 'rotate(22deg)' }, { transform: 'rotate(0)' }], { duration: 500 });
+      snd('tick'); $('rc-msg').textContent = '흔들… '.repeat(i + 1);
+      await sleep(550);
+    }
+    if (over) return;
     if (ok) {
-      over = true; clearInterval(tm);
+      over = true; clearInterval(tm); clearInterval(ringIv);
+      $('rc-msg').innerHTML = '<b class="rc-gotcha">잡았다!</b>'; snd('win');
+      const st = document.createElement('div'); st.className = 'rc-stars'; st.style.left = cx + 'px'; st.style.top = (cy + 70) + 'px'; st.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; field.appendChild(st);
+      await sleep(1500);
       const m = PP.makeMon('regigigas', 50); m.hp = m.maxHp; addMon(m); save.raidDone = 'caught';
       if (typeof qAdd === 'function') try { qAdd('catch', 1); } catch (e) {}
-      persist(); snd('win'); try { gachaNotice('raid', 'regigigas'); } catch (e) {}
-      raidResult(`<h2>레지기가스를 잡았다!</h2><div>${PP.art('regigigas', { size: 150 })}</div><p>Lv50 레지기가스가 내 포켓몬에 들어왔어요.<br>내가 넣은 데미지: <b>${Math.round(R.myD).toLocaleString()}</b></p>`);
-    } else if (left > 0) { art.classList.remove('shake'); draw('앗! 볼에서 나와 버렸다! 다시 던져!'); }
-    else { over = true; clearInterval(tm); save.raidDone = 'fled'; persist(); raidResult('<h2>도망쳤다…</h2><p>레지기가스가 볼에서 나와 사라졌다.</p>'); }
-  };
-  draw();
+      persist(); try { gachaNotice('raid', 'regigigas'); } catch (e) {}
+      raidResult(`<h2>레지기가스를 잡았다!</h2><div>${PP.art('regigigas', { size: 150 })}</div><p>${g[0].replace('!', '')} 스로!${curve ? ' + 커브볼' : ''}<br>Lv50 레지기가스가 내 포켓몬에 들어왔어요.<br>내가 넣은 데미지: <b>${Math.round(R.myD).toLocaleString()}</b></p>`);
+    } else {
+      fly.style.display = 'none'; $('rc-mon').classList.remove('suck'); tgt.classList.remove('hitting');
+      $('rc-mon').animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 400 });
+      $('rc-msg').textContent = '앗! 볼에서 나와 버렸다!'; snd('hit'); await sleep(700);
+      next();
+    }
+  }
+  function next() {
+    gradeOff(); fly.style.display = 'none'; fly.getAnimations().forEach(x => x.cancel());
+    if (left <= 0) return end('fled', '<h2>도망쳤다…</h2><p>볼을 다 써 버렸다. 레지기가스가 사라졌다.</p>');
+    busy = false; hand.style.visibility = ''; $('rc-msg').textContent = `다시 던져! (남은 볼 ${left}개)`;
+    if (tleft <= 0) end('fled', '<h2>시간 초과!</h2><p>레지기가스가 정신을 차리고 떠나 버렸다…</p>');
+  }
+  function gradeOff() { const gEl = $('rc-grade'); if (gEl) gEl.className = 'rc-grade'; }
 }
 function raidResult(html) {
   const box = $('rd-catch'); box.classList.add('on');
