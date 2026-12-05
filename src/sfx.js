@@ -222,7 +222,12 @@ var SONGS = [
   { id: 'synth', title: '챔피언 로드', genre: '신스웨이브', bpm: 126, style: 'synth',
     lead: 'E5:2 E5:2 A5:2 E5:2 C6:4 B5:2 A5:2  A5:2 G5:2 F5:4 -:2 F5:2 A5:2 C6:2  E6:4 D6:2 C6:2 D6:4 C6:2 B5:2  B5:8 G5:4 B5:4 ' +
           'C6:2 B5:2 A5:2 E5:2 A5:2 B5:2 C6:4  D6:2 C6:2 A5:2 F5:2 A5:4 C6:4  B5:4 D6:4 G6:4 F6:2 D6:2  E6:12 -:4',
-    chords: 'A:min F:maj C:maj G:maj A:min F:maj G:maj E:maj' }
+    chords: 'A:min F:maj C:maj G:maj A:min F:maj G:maj E:maj' },
+  // 레이드 전용 (무작위 순환에 안 들어감): 레지기가스 레이드 — 160bpm 단조, 16분 베이스 오스티나토 + 북 + 경보 같은 금관
+  { id: 'raid', title: '거신의 진격', genre: '레이드 배틀', bpm: 160, style: 'raid', noRotate: true,
+    lead: 'D5:2 D5:2 F5:2 D5:2 A5:4 G#5:2 A5:2  D6:4 C6:2 A5:2 G5:4 F5:4  E5:2 E5:2 G5:2 E5:2 A#5:4 A5:2 G5:2  A5:8 -:4 A4:2 C#5:2 ' +
+          'D5:2 F5:2 A5:2 D6:2 C6:2 A#5:2 A5:2 G5:2  F5:4 A5:4 D6:4 F6:4  E6:2 D6:2 C#6:2 D6:2 E6:4 A5:4  D6:12 -:4',
+    chords: 'D:min D:min A#:maj A:maj D:min C:maj A#:maj A:7' }
 ];
 SONGS.forEach(function (S) { S._lead = parse(S.lead); S._ch = chords(S.chords); });
 var BGM = { song: null, bus: null, timer: 0, next: 0, step: 0, loops: 0, wantLoops: 0, on: false };
@@ -271,6 +276,19 @@ var STYLE = {
     if (k % 2 === 0) hiss(t, 0.04, k % 4 === 2 ? 0.03 : 0.018, 'highpass', 8000);
     if (Math.random() < 0.35) hiss(t + Math.random() * sp, 0.012, 0.012 + Math.random() * 0.02, 'highpass', 3000);   // 레코드판 지직
   },
+  raid: function (S, st, k, t, sp, ch) {   // 금관 리드(톱니 2겹) + 16분 오스티나토 베이스 + 북(타이코) + 스네어 롤 + 경보 스텝
+    (S._lead.byStep[st] || []).forEach(function (x) {
+      osc('sawtooth', hz(x.n), t, x.len * sp * 0.9, 0.05, { lp: 2600, detune: -10, atk: 0.02 }); osc('sawtooth', hz(x.n), t, x.len * sp * 0.9, 0.05, { lp: 2600, detune: 10, atk: 0.02 });
+      osc('square', hz(x.n - 12), t, x.len * sp * 0.7, 0.02, { lp: 1500 });
+    });
+    var ost = [0, 0, 12, 0, 0, 0, 13, 0, 0, 0, 12, 0, 15, 13, 12, 7]; osc('sawtooth', hz(ch.root + ost[k]), t, sp * 0.8, 0.12, { lp: 700, lpTo: 260, q: 6 });
+    if (k === 0 || k === 6 || k === 8 || k === 11) { kick(t, 0.55, true); osc('triangle', 95, t, 0.3, 0.2, { to: 55 }); }
+    if (k === 4 || k === 12) { hiss(t, 0.14, 0.16, 'bandpass', 1800, 0.7); osc('triangle', 220, t, 0.07, 0.07, { to: 160 }); }
+    if (k % 2 === 1) hiss(t, 0.03, 0.05, 'highpass', 8000);
+    if (k === 0) ch.iv.forEach(function (iv) { osc('sawtooth', hz(ch.root + 24 + iv), t, sp * 3, 0.03, { lp: 1800, atk: 0.01 }); osc('sawtooth', hz(ch.root + 24 + iv), t + sp * 3, sp * 1, 0.025, { lp: 1800 }); });
+    if (Math.floor(st / 16) % 4 === 3 && k >= 8) hiss(t, 0.05, 0.03 + (k - 8) * 0.01, 'bandpass', 2200, 1);   // 마디 끝 스네어 롤
+    if (st % 64 === 0) { osc('square', 880, t, sp * 3, 0.02, { to: 660 }); osc('square', 660, t + sp * 4, sp * 3, 0.02, { to: 880 }); }   // 경보음
+  },
   synth: function (S, st, k, t, sp, ch) {   // 톱니파 리드 + 필터 베이스 + 패드 + 16분 아르페지오 + 4비트 킥
     (S._lead.byStep[st] || []).forEach(function (x) {
       osc('sawtooth', hz(x.n), t, x.len * sp * 0.95, 0.04, { lp: 3200, detune: -7 }); osc('sawtooth', hz(x.n), t, x.len * sp * 0.95, 0.04, { lp: 3200, detune: 7 });
@@ -287,7 +305,7 @@ var STYLE = {
   }
 };
 function pick(exceptId) {
-  var pool = SONGS.filter(function (s) { return s.id !== exceptId; });
+  var pool = SONGS.filter(function (s) { return s.id !== exceptId && !s.noRotate; });
   return pool[Math.floor(Math.random() * pool.length)];
 }
 function begin(S) {

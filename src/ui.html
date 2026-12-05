@@ -901,6 +901,27 @@ html.lite .btn,html.lite .card,html.lite .panel{box-shadow:none!important}
 .pp-notice.out{transition:.4s;opacity:0;transform:translate(-50%,-30px)}
 @keyframes pnin{from{transform:translate(-50%,-60px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 html.lite #raid-alarm{animation:none}html.lite #raid .rd-boss.tele{animation:none}
+
+#raid .rd-arena>.rd-bg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+#raid .rd-arena>*:not(.rd-bg){z-index:1}
+#raid .rd-boss svg{filter:drop-shadow(0 0 18px rgba(255,120,60,.45))}
+#raid .rd-bolt{opacity:0;animation:rdbolt 5.3s infinite}#raid .rd-bolt.b2{animation-delay:2.4s;animation-duration:7.1s}
+@keyframes rdbolt{0%,90%,100%{opacity:0}91%{opacity:1}92%{opacity:.2}93.5%{opacity:1}96%{opacity:0}}
+#raid .rd-cloud{animation:rdcloud 14s ease-in-out infinite alternate}#raid .rd-cloud.c2{animation-duration:19s}
+@keyframes rdcloud{to{transform:translateX(-18px)}}
+#raid .rd-rock{animation:rdrock 3s ease-in-out infinite alternate}@keyframes rdrock{to{transform:translateY(-8px)}}
+#raid .rd-ember circle{animation:rdember 3.5s linear infinite}#raid .rd-ember circle:nth-child(2n){animation-delay:1.3s}#raid .rd-ember circle:nth-child(3n){animation-delay:2.2s}
+@keyframes rdember{from{transform:translateY(0);opacity:1}to{transform:translateY(-260px);opacity:0}}
+#raid .rd-arena.sh-soft{animation:shs .15s}#raid .rd-arena.sh-hard{animation:shh .32s}#raid .rd-arena.sh-ult{animation:shh .5s 2}
+@keyframes shs{50%{transform:translate(3px,-2px)}}
+@keyframes shh{15%{transform:translate(-9px,4px)}35%{transform:translate(8px,-5px)}55%{transform:translate(-6px,3px)}75%{transform:translate(4px,-2px)}}
+#raid .rd-flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:3!important}
+#raid .rd-flash.w{background:#fff}#raid .rd-flash.r{background:radial-gradient(transparent 35%,rgba(220,0,0,.75))}#raid .rd-flash.u{background:radial-gradient(#fff,#ffb347 50%,#ff5fa2)}
+#raid .rd-flash.on{animation:rdfl .28s ease-out}@keyframes rdfl{0%{opacity:.75}100%{opacity:0}}
+#raid .rf.big{font-size:34px;color:#ffe14a;animation:rfbig 1.1s ease-out forwards}#raid .rf small{font-size:15px;display:block;color:#fff}
+@keyframes rfbig{0%{transform:scale(2.2);opacity:1}15%{transform:scale(1)}100%{transform:translateY(-60px);opacity:0}}
+#raid .rc-tmw{font-family:'Jua';font-size:20px;margin-top:4px}#raid .rc-tmw b{color:#ff6a5a;font-size:28px}
+html.lite #raid .rd-boss svg{filter:none}html.lite #raid .rd-cloud,html.lite #raid .rd-rock,html.lite #raid .rd-ember circle{animation:none}
 </style>
 </head>
 <body>
@@ -1224,7 +1245,7 @@ function show(id) {
   current = id; window.scrollTo(0, 0); document.body.classList.toggle('inbattle', id === 'battle'); document.body.classList.toggle('onmain', id === 'main');
   document.body.classList.toggle('online', id === 'battle' && !!(B && B.online));
   if (typeof chatOnScreen === 'function') chatOnScreen(id);
-  try { if (PP.bgm) { if (!PP.bgm.onchange) PP.bgm.onchange = m => { if (typeof toast === 'function' && !(PP.sfx && PP.sfx.isMuted())) toast(`♪ ${m.title} · ${m.genre}`); }; PP.bgm.shuffle(); } } catch (e) {}
+  try { if (PP.bgm) { if (!PP.bgm.onchange) PP.bgm.onchange = m => { if (typeof toast === 'function' && !(PP.sfx && PP.sfx.isMuted())) toast(`♪ ${m.title} · ${m.genre}`); }; if (!R) PP.bgm.shuffle(); } } catch (e) {}
   if (typeof shellUpdate === 'function') shellUpdate(id);
   if (typeof mbNavUpdate === 'function') mbNavUpdate(id);
   document.querySelectorAll('.coins').forEach(c => c.textContent = save ? save.coins : 0);
@@ -2832,7 +2853,7 @@ function finishBattle(ctx, r) {
 // 보스 HP = 최대 - (방 사람들 누적 데미지 합). 각자 자기 누적을 1초마다 방송(pokepaper-raid-r<번호>), 호스트(가장 작은 키)가 AI 몫도 방송.
 // 피가 0 → 볼 3번(95%) 던지기 → 레지기가스 Lv50. 저장: save.raidDone = 'caught' | 'fled' | 'fail'.
 // 테스트: ?raidtest=1 (5초 뒤 경고)
-const RAID = { day: '2026-12-05', h: 17, joinMin: 30, limit: 8 * 60 * 1000, maxHp: 135000, size: 10, test: /[?&]raidtest=1/.test(location.search) };
+const RAID = { day: '2026-12-05', h: 17, joinMin: 30, limit: 8 * 60 * 1000, maxHp: 165000, size: 10, test: /[?&]raidtest=1/.test(location.search) };
 if (RAID.test) RAID.maxHp = 4000;
 const RAID_LS = 'pokepaper_raid_' + RAID.day + (RAID.test ? 't' : '');
 let raidMainSeen = false;
@@ -2913,6 +2934,7 @@ async function raidEnter() {
   R = { key: raidKey(), name: save.name || '트레이너', tally: {}, members: {}, myD: st.myD || 0, t0: st.t0 || 0, ready: false, phase: 'fight', timers: [], cds: {}, buffUntil: 0, ult: 0, used: new Set(), roster: [], party: [], act: 0, lock: 0, bossNext: 0, tele: null, dodgeUntil: 0, pause: false, last: performance.now() };
   R.tally[R.key] = { n: R.name, d: R.myD };
   raidBuildUi();
+  try { PP.bgm && PP.bgm.play('raid', false); } catch (e) {}
   raidLog('방을 찾는 중…');
   R.room = await raidPickRoom();
   if (!R) return;
@@ -2984,13 +3006,16 @@ function raidDmgToBoss(mon, power, type, cat) {
   const stab = PP.SPECIES[mon.species].types.includes(type) ? 1.5 : 1, eff = PP.typeEff(type, RAID_BOSS.types);
   const buff = performance.now() < R.buffUntil ? 1.3 : 1;
   const base = ((2 * mon.level / 5 + 2) * power * A / D / 50 + 2) * stab * buff * (0.85 + Math.random() * 0.15);
-  return { d: Math.floor(base * eff), eff, raw: base };
+  const crit = Math.random() < 0.12;
+  return { d: Math.floor(base * eff * (crit ? 1.5 : 1)), eff, raw: base, crit };
 }
-function raidHitBoss(d, label) {
+function raidHitBoss(d, label, big) {
   if (!R || R.phase !== 'fight' || d <= 0) return;
   R.myD += d; R.tally[R.key] = { n: R.name, d: R.myD };
   const m = raidMon(); if (m) { m.ult = Math.min(PP.ULT_COST, (m.ult || 0) + d); }
-  raidFloat(`-${d}${label ? ' ' + label : ''}`, 'me');
+  raidFloat(`-${d}${label ? ' <small>' + label + '</small>' : ''}`, big ? 'me big' : 'me');
+  raidShake(big ? 'hard' : 'soft'); raidFlash(big ? 'w' : '');
+  if (big) try { navigator.vibrate && navigator.vibrate(25); } catch (e) {}
   const bs = $('rd-boss'); if (bs) { bs.classList.remove('hit'); void bs.offsetWidth; bs.classList.add('hit'); }
   raidRenderBoss(); raidRenderMe();
 }
@@ -3007,7 +3032,7 @@ function raidUseMove(i) {
   snd('attack', { type: M.type, cat: M.cat, move: mv.id });
   const L = $('rd-fx'); if (L && !PP.LITE) artFx(L, { move: mv.id, type: M.type, cat: M.cat, from: raidPt('me'), to: raidPt('boss') });
   if (r.eff === 0) { raidFloat('효과가 없다…', 'miss'); raidRenderMe(); return; }
-  raidHitBoss(r.d, r.eff > 1 ? '효과 굉장!' : '');
+  raidHitBoss(r.d, r.crit ? '급소!' : r.eff > 1 ? '효과 굉장!' : '', r.crit || r.eff > 1 || power >= 100);
 }
 async function raidUlt() {
   const m = raidMon(); if (!R || !m || m.hp <= 0 || (m.ult || 0) < PP.ULT_COST || R.pause) return;
@@ -3019,7 +3044,8 @@ async function raidUlt() {
   const d = Math.floor((r.eff === 0 ? r.raw * 0.5 : r.d) * (0.7 + 0.6 * bonus) * 1.6);
   raidBanner(`${u.name}! (${PP.ultGrade(bonus)})`);
   const L = $('rd-fx'); if (L && !PP.LITE) artFx(L, { move: 'hyperbeam', type: u.type, cat: 'special', from: raidPt('me'), to: raidPt('boss') });
-  raidHitBoss(d, '궁극기!');
+  raidShake('ult'); raidFlash('u');
+  raidHitBoss(d, '궁극기!', true);
 }
 function raidSwitch(i) {
   const now = performance.now(); if (!R || i === R.act || !R.party[i] || R.party[i].hp <= 0 || now < R.lock) return;
@@ -3056,7 +3082,7 @@ function raidTick() {
         $('rd-boss').classList.remove('tele'); $('rd-tele').classList.remove('on'); $('rd-dodge').classList.remove('hot');
         const pw = mv[3] || Math.max(1, Math.floor(120 * m.hp / m.maxHp));
         const eff = PP.typeEff(mv[2], PP.SPECIES[m.species].types);
-        let d = ((2 * RAID_BOSS.lv / 5 + 2) * pw * RAID_BOSS.st.atk / Math.max(1, m.stats.def) / 50 + 2) * eff * (mv[2] === 'normal' ? 1.5 : 1) * (0.85 + Math.random() * 0.15) * 0.34;
+        let d = ((2 * RAID_BOSS.lv / 5 + 2) * pw * RAID_BOSS.st.atk / Math.max(1, m.stats.def) / 50 + 2) * eff * (mv[2] === 'normal' ? 1.5 : 1) * (0.85 + Math.random() * 0.15) * 0.44;
         if (raidSlow()) d *= 0.5;
         const dodged = R.dodgeUntil > 0;
         if (dodged) d *= 0.2;
@@ -3064,8 +3090,9 @@ function raidTick() {
         m.hp = Math.max(0, m.hp - d);
         snd(dodged ? 'switch' : 'hit');
         const me = $('rd-me'); if (me) { me.classList.remove('hurt'); void me.offsetWidth; me.classList.add('hurt'); }
+        if (!dodged) { raidShake('hard'); raidFlash('r'); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} }
         raidFloat(eff === 0 ? '효과가 없다' : `${dodged ? '피함! ' : ''}-${d}`, 'hurt');
-        R.bossNext = now + (raidSlow() ? 3200 : 1600 + Math.random() * 1200);
+        R.bossNext = now + (raidSlow() ? 3000 : 1300 + Math.random() * 1000);
         if (m.hp <= 0) raidFaint();
         raidRenderMe();
       }
@@ -3094,28 +3121,30 @@ function raidFail() {
 }
 function raidCatch() {
   if (!R) return;
-  let left = 3;
+  let left = 3, tleft = 30, over = false;
   const box = $('rd-catch'); box.classList.add('on');
+  const tm = setInterval(() => { if (over) return clearInterval(tm); tleft--; const e = $('rc-tm'); if (e) e.textContent = tleft; if (tleft <= 0 && !box.dataset.busy) { over = true; clearInterval(tm); save.raidDone = 'fled'; persist(); raidResult('<h2>시간 초과!</h2><p>레지기가스가 정신을 차리고 떠나 버렸다…</p>'); } }, 1000);
   const draw = (msg) => {
-    box.innerHTML = `<div class="rc-title">레지기가스가 쓰러졌다! 볼을 던져라!</div><div class="rc-art" id="rc-art">${PP.art('regigigas', { size: 190 })}</div>
+    box.innerHTML = `<div class="rc-title">레지기가스가 쓰러졌다! 볼을 던져라!</div><div class="rc-tmw">포획 시간 <b id="rc-tm">${tleft}</b>초</div><div class="rc-art" id="rc-art">${PP.art('regigigas', { size: 190 })}</div>
       <div class="rc-msg">${msg || '볼을 눌러서 던지기 · 남은 볼 ' + left + '개'}</div>
       <div class="rc-balls">${Array.from({ length: left }, () => `<button class="rc-ball">${PP.itemArt('ultraball', 64)}</button>`).join('')}</div>`;
     box.querySelectorAll('.rc-ball').forEach(b => b.onclick = throwBall);
   };
   const throwBall = async () => {
-    if (box.dataset.busy) return; box.dataset.busy = 1; left--;
+    if (box.dataset.busy || over) return; box.dataset.busy = 1; left--;
     snd('throw'); const art = $('rc-art'); art.classList.add('shake');
     box.querySelector('.rc-msg').textContent = '흔들… 흔들…';
     await sleep(1800);
     const ok = Math.random() < 0.95;
     delete box.dataset.busy;
     if (ok) {
+      over = true; clearInterval(tm);
       const m = PP.makeMon('regigigas', 50); m.hp = m.maxHp; addMon(m); save.raidDone = 'caught';
       if (typeof qAdd === 'function') try { qAdd('catch', 1); } catch (e) {}
       persist(); snd('win'); try { gachaNotice('raid', 'regigigas'); } catch (e) {}
       raidResult(`<h2>레지기가스를 잡았다!</h2><div>${PP.art('regigigas', { size: 150 })}</div><p>Lv50 레지기가스가 내 포켓몬에 들어왔어요.<br>내가 넣은 데미지: <b>${Math.round(R.myD).toLocaleString()}</b></p>`);
     } else if (left > 0) { art.classList.remove('shake'); draw('앗! 볼에서 나와 버렸다! 다시 던져!'); }
-    else { save.raidDone = 'fled'; persist(); raidResult('<h2>도망쳤다…</h2><p>레지기가스가 볼에서 나와 사라졌다.</p>'); }
+    else { over = true; clearInterval(tm); save.raidDone = 'fled'; persist(); raidResult('<h2>도망쳤다…</h2><p>레지기가스가 볼에서 나와 사라졌다.</p>'); }
   };
   draw();
 }
@@ -3128,6 +3157,7 @@ function raidClose() {
   if (!R) return; raidStop();
   try { if (R.ch && sb) sb.removeChannel(R.ch); if (R.lobby && sb) sb.removeChannel(R.lobby); } catch (e) {}
   R = null; const el = $('raid'); el && el.remove(); raidDismiss = Date.now() + 60000;
+  try { PP.bgm && (PP.bgm.stop(), PP.bgm.shuffle()); } catch (e) {}
   try { goMain(); } catch (e) {}
 }
 
@@ -3136,12 +3166,39 @@ function raidPt(w) {
   const L = $('rd-fx'), el = $(w === 'boss' ? 'rd-boss' : 'rd-me'); if (!L || !el) return { x: 0, y: 0 };
   const a = L.getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2 };
 }
+function raidBgSvg() {   // 무너진 고대 신전 + 핏빛 하늘 + 번개 + 거대한 밧줄(대륙을 끌던) — 종이 오리기 층
+  return `<svg class="rd-bg" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="rdsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f1e"/><stop offset=".45" stop-color="#5a1a22"/><stop offset=".75" stop-color="#b8462a"/><stop offset="1" stop-color="#e98a3a"/></linearGradient>
+  <radialGradient id="rdglow" cx=".72" cy=".25" r=".45"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
+  <rect width="400" height="600" fill="url(#rdsky)"/><rect width="400" height="600" fill="url(#rdglow)"/>
+  <g fill="#2a1418" opacity=".55"><circle cx="60" cy="80" r="1.6"/><circle cx="130" cy="40" r="1.2"/><circle cx="210" cy="70" r="1.4"/><circle cx="350" cy="30" r="1.2"/><circle cx="300" cy="110" r="1"/></g>
+  <path class="rd-cloud" d="M-20 120 Q40 80 90 110 Q140 70 200 105 Q260 75 310 100 Q360 70 420 95 L420 150 L-20 150Z" fill="#3a1820" opacity=".8"/>
+  <path class="rd-cloud c2" d="M-30 175 Q30 145 80 170 Q150 140 220 168 Q290 140 350 165 Q390 150 430 160 L430 200 L-30 200Z" fill="#4a1c22" opacity=".7"/>
+  <path class="rd-bolt" d="M262 0 L248 70 L266 74 L240 160 L282 60 L262 56 L278 0Z" fill="#fff6c8" stroke="#ffd34a" stroke-width="3" stroke-linejoin="round"/>
+  <path class="rd-bolt b2" d="M70 0 L80 50 L66 54 L90 120 L72 48 L86 44 L80 0Z" fill="#fff6c8" stroke="#ffd34a" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="#3b2a2a" stroke="#1e1414" stroke-width="3" stroke-linejoin="round">
+    <path d="M-10 330 L30 250 L70 300 L120 220 L170 290 L220 240 L270 300 L320 230 L360 280 L410 250 L410 360 L-10 360Z" fill="#4a2a26"/>
+    <path d="M20 360 L20 210 L14 200 L60 200 L54 210 L54 360Z" fill="#7a6a5c"/><path d="M14 200 L60 200 L56 190 L18 190Z" fill="#9a8a78"/>
+    <path d="M330 360 L330 230 L324 220 L372 220 L366 230 L366 360Z" fill="#7a6a5c"/><path d="M324 220 L372 220 L368 210 L328 210Z" fill="#9a8a78"/>
+    <path d="M90 360 L92 280 L118 276 L120 300 L112 304 L118 360Z" fill="#6a5a4e"/>
+    <path d="M270 360 L272 300 L296 296 L300 360Z" fill="#6a5a4e"/>
+  </g>
+  <g stroke="#1e1414" stroke-width="2" fill="none" opacity=".6"><path d="M30 230 L40 250 L34 270"/><path d="M345 250 L352 268 L346 290"/></g>
+  <g class="rd-rock" fill="#5a4a40" stroke="#1e1414" stroke-width="3" stroke-linejoin="round"><path d="M150 180 L170 170 L184 182 L176 196 L156 196Z"/><path d="M300 160 L312 154 L322 162 L316 172 L302 170Z"/><path d="M40 150 L52 146 L58 156 L46 162Z"/></g>
+  <path d="M-10 420 Q100 380 200 400 Q300 420 410 385 L410 600 L-10 600Z" fill="#5c3a2a" stroke="#1e1414" stroke-width="3"/>
+  <path d="M-10 470 Q120 440 220 462 Q320 480 410 450 L410 600 L-10 600Z" fill="#7a4e34" stroke="#1e1414" stroke-width="3"/>
+  <g stroke="#1e1414" stroke-width="3" fill="none" stroke-linecap="round"><path d="M180 410 L196 440 L188 470 L205 505"/><path d="M196 440 L222 452"/><path d="M60 480 L80 500 L72 530"/><path d="M320 470 L306 500 L322 530"/></g>
+  <path d="M-10 540 C80 500 140 560 220 520 C300 480 340 540 410 505" fill="none" stroke="#1e1414" stroke-width="13" stroke-linecap="round"/>
+  <path d="M-10 540 C80 500 140 560 220 520 C300 480 340 540 410 505" fill="none" stroke="#c9a46a" stroke-width="8" stroke-linecap="round" stroke-dasharray="7 5"/>
+  <g class="rd-ember" fill="#ffb347"><circle cx="40" cy="560" r="2.5"/><circle cx="120" cy="590" r="2"/><circle cx="210" cy="570" r="3"/><circle cx="300" cy="585" r="2"/><circle cx="370" cy="565" r="2.5"/></g>
+  </svg>`;
+}
 function raidBuildUi() {
   const el = document.createElement('div'); el.id = 'raid';
   el.innerHTML = `<div class="rd-top"><b>⚔ 레지기가스 레이드</b><span id="rd-room"></span><span class="rd-time" id="rd-time">8:00</span></div>
     <div class="rd-bhp"><div class="rd-bname">레지기가스 <small>Lv80 · 노말</small> <em id="rd-slow">슬로스타트 (30초 동안 약해짐)</em></div><div class="rd-bar"><i id="rd-bhp"></i><span id="rd-bnum"></span></div></div>
-    <div class="rd-arena"><div class="rd-board" id="rd-board"></div><div class="rd-boss" id="rd-boss">${PP.art('regigigas', { size: 230 })}</div>
-      <div class="rd-tele" id="rd-tele"></div><div class="rd-me" id="rd-me"></div><div class="rd-fx" id="rd-fx"></div><div class="rd-floats" id="rd-floats"></div><div class="rd-banner" id="rd-banner"></div><div class="rd-log" id="rd-log"></div></div>
+    <div class="rd-arena">${raidBgSvg()}<div class="rd-board" id="rd-board"></div><div class="rd-boss" id="rd-boss">${PP.art('regigigas', { size: 230 })}</div>
+      <div class="rd-tele" id="rd-tele"></div><div class="rd-me" id="rd-me"></div><div class="rd-fx" id="rd-fx"></div><div class="rd-floats" id="rd-floats"></div><div class="rd-banner" id="rd-banner"></div><div class="rd-flash" id="rd-flash"></div><div class="rd-log" id="rd-log"></div></div>
     <div class="rd-ctrl"><div class="rd-party" id="rd-party"></div><div class="rd-moves" id="rd-moves"></div>
       <div class="rd-sub"><button class="rd-ult" id="rd-ult">궁극기</button><button class="rd-dodge" id="rd-dodge">💨 피하기</button></div></div>
     <div class="rd-catch" id="rd-catch"></div>`;
@@ -3186,6 +3243,8 @@ function raidFloat(txt, cls) {
   d.style.left = (cls === 'hurt' ? 15 + Math.random() * 20 : 40 + Math.random() * 35) + '%'; d.style.top = (cls === 'hurt' ? 55 + Math.random() * 10 : 12 + Math.random() * 25) + '%';
   f.appendChild(d); setTimeout(() => d.remove(), 1100);
 }
+function raidShake(k) { const a = document.querySelector('#raid .rd-arena'); if (!a) return; a.classList.remove('sh-soft', 'sh-hard', 'sh-ult'); void a.offsetWidth; a.classList.add('sh-' + k); }
+function raidFlash(c) { if (!c) return; const f = $('rd-flash'); if (!f) return; f.className = 'rd-flash ' + c; void f.offsetWidth; f.classList.add('on'); }
 function raidBanner(t) { const b = $('rd-banner'); if (!b) return; b.textContent = t; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
 function raidLog(t) { const l = $('rd-log'); if (!l) return; l.textContent = t; }
 
