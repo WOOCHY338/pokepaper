@@ -2944,4 +2944,15 @@
   PP.FX_KINDS.push('ballgacha-open');
 
   // ---- end extras ----
+
+  // 가벼운 모드: SVG 필터(종이 테두리·그림자·결)와 SMIL 애니메이션을 빼서 iOS·인앱 브라우저 렉 방지
+  function liteStrip(svg) {
+    if (!PP.ART_LITE || typeof svg !== 'string') return svg;
+    return svg.replace(/<filter\b[\s\S]*?<\/filter>/g, '').replace(/\sfilter="url\(#[^)]*\)"/g, '')
+      .replace(/<animate(?:Transform|Motion)?\b[^>]*\/>/g, '').replace(/;will-change:transform/g, '');
+  }
+  ['art', 'itemArt', 'bushArt', 'uiArt'].forEach(function (k) {
+    var f = PP[k]; if (typeof f !== 'function') return;
+    PP[k] = function () { return liteStrip(f.apply(this, arguments)); };
+  });
 })();

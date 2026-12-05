@@ -12,6 +12,21 @@
 <script src="engine.js"></script>
 <script src="sfx.js"></script>
 <script src="art.js"></script>
+<script>
+/* 가벼운 모드: iOS(사파리·카톡 등 모든 iOS 브라우저)·인앱 브라우저·저사양 안드로이드 → 그림 필터·흐림·무한 애니메이션 끔 */
+(function () {
+  var ua = navigator.userAgent || '', q = location.search, pref = null;
+  try { pref = localStorage.getItem('pokepaper_lite'); } catch (e) {}
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var inapp = /KAKAOTALK|FBAN|FBAV|Instagram|Line\/|NAVER|DaumApps|everytimeApp|; wv\)/i.test(ua);
+  var lowAnd = /Android/.test(ua) && navigator.deviceMemory && navigator.deviceMemory <= 4;
+  var auto = !!(ios || inapp || lowAnd);
+  var lite = pref === '1' ? true : pref === '0' ? false : auto;
+  if (/[?&]lite=1/.test(q)) lite = true; if (/[?&]lite=0/.test(q)) lite = false;
+  PP.LITE_AUTO = auto; PP.LITE = PP.ART_LITE = lite;
+  if (lite) document.documentElement.classList.add('lite');
+})();
+</script>
 <style>
 :root{
   --ink:#2b2420; --ink2:#5a4a3e; --paper:#fffaf0; --paper2:#f4ead4; --paper3:#e7d9b9;
@@ -809,6 +824,18 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
   .ppi-title{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){#ppintro,#ppintro *{animation:none!important}}
+
+/* ---- 가벼운 모드 (html.lite) ---- */
+html.lite body{background-image:none}
+html.lite .dk-bg{filter:none;opacity:.35}
+html.lite .sprite svg,html.lite .mb-lead svg{filter:none}
+html.lite .envelope,html.lite .burst,html.lite .bush .shk,html.lite .radar,html.lite .mb-ic.ev b,html.lite .mb-lead,html.lite .ultg.full .ub{animation:none!important}
+html.lite .shtog.on,html.lite .subbtns .ultbtn.ready{animation:none}
+html.lite .ultg.full .ub{box-shadow:0 0 0 3px rgba(255,95,162,.55)}
+html.lite .ushield{filter:none}
+html.lite #ultgame .ug-trail polyline{filter:none}
+html.lite *{text-shadow:none!important}
+html.lite .btn,html.lite .card,html.lite .panel{box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -3465,9 +3492,14 @@ function openHelp() {
     <h4>🏟 포켓리그</h4><p>세 팀(크레용 드래곤즈 · 연필 썬더볼츠 · 종이학 웨이브) 중 하나에 들어가 매일 저녁 7시~9시에 리그전! 이기면 팀 +30점, 져도 +10점. 매주 1등 팀은 600코인 + 하이퍼볼 2개.</p>
     <h4>📝 퀘스트</h4><p>매일 밤 12시(한국 시간)에 새 퀘스트 3개. 끝내면 코인 보상!</p>
     <h4>⌨ 조작 (PC)</h4><p>↑/↓ 로 메뉴 이동, Enter 로 열기, Esc 로 뒤로 가기.</p></div>
-    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="hp-intro">📖 인트로 다시 보기</button><button class="btn green" id="hp-ok">알겠어!</button></div>`);
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><label class="btn" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="hp-lite"${PP.LITE ? ' checked' : ''}> ⚡ 가벼운 모드</label><button class="btn" id="hp-intro">📖 인트로 다시 보기</button><button class="btn green" id="hp-ok">알겠어!</button></div>`);
   box.querySelector('#hp-ok').onclick = closeModal;
   box.querySelector('#hp-intro').onclick = () => { closeModal(); showIntro(); };
+  box.querySelector('#hp-lite').onchange = e => {
+    try { localStorage.setItem('pokepaper_lite', e.target.checked ? '1' : '0'); } catch (x) {}
+    toast(e.target.checked ? '가벼운 모드 켜짐 — 새로고침할게요' : '가벼운 모드 꺼짐 — 새로고침할게요');
+    setTimeout(() => location.reload(), 700);
+  };
 }
 function newsHidden() { try { return localStorage.getItem(NEWS_KEY) === NEWS_VER; } catch (e) { return false; } }
 function newsShow(i) {
