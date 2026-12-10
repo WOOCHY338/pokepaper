@@ -527,7 +527,7 @@ PP.GACHA = {
    빙고판 5×5에서 줄(가로 5·세로 5·대각선 2 = 12줄)을 채울 때마다 줄 보상. 12줄(전부) = 지가르데 알 + 새 빙고판. */
 PP.EVENT_GACHA = {
   ditto: { price:10, name:'메타몽 빙고 뽑기', pool:[
-    ['potion',295],['pokeball',250],['ether',140],['fullheal',120],['superpotion',70],['greatball',40],['rarecandy',30],['ditto_mon',5]],
+    ['potion',295],['pokeball',250],['ether',140],['fullheal',120],['superpotion',70],['greatball',40],['rarecandy',30],['ditto_mon',1]],   // 메타몽 약 0.1% (2026-12-10 0.5%에서 낮춤)
     lines: [null,
       { coins:20 }, { item:'greatball', n:2 }, { coins:30 }, { item:'superpotion', n:3 }, { item:'ultraball', n:1 }, { coins:50 },
       { item:'rarecandy', n:2 }, { item:'zg_ticket10', n:1 }, { item:'enhance_ticket', n:1 }, { coins:80 }, { item:'ultraball', n:2 },
@@ -7347,8 +7347,9 @@ function goMain() {
 // 버전 체크: build.js가 version.json에 APP_VERSION을 써 둠 → 1분마다 확인해서 새 버전이면 새로고침 띠.
 // 업데이트 뒤 처음 들어오면 "무엇이 바뀌었는지" 창 (localStorage pokepaper_ver). 처음 하는 사람은 안 보여 줌.
 // ======================================================================
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 const PATCH_NOTES = [
+  { v: '2.1.1', date: '2026-12-10', items: ['🎉 메타몽 빙고 뽑기: 메타몽이 바로 나올 확률 0.5% → 0.1% (전체 빙고·3200코인 천장은 그대로)'] },
   { v: '2.1.0', date: '2026-12-10', items: [
     '🏆 프리시즌 종료 → 경쟁전 정식 시즌 1 시작 (12월 31일까지)! 모든 티어 초기화, 배치 3판으로 새 티어 결정',
     '🎉 메타몽 빙고 뽑기 오픈 (지가르데 빙고 뽑기는 끝났어요)',
@@ -7557,7 +7558,7 @@ function doGacha(kind, n) {
 }
 
 // ---------- 이벤트: 메타몽 빙고 뽑기 (카트라이더 빙고처럼: 뽑을 때마다 아이템 + 빙고 숫자, 줄을 채우면 줄 보상) ----------
-// (지가르데 빙고 뽑기는 2026-12-10 끝남. 메타몽은 알 없이 바로 포켓몬으로: 뽑기 0.5% · 전체 빙고 · 천장 3200코인)
+// (지가르데 빙고 뽑기는 2026-12-10 끝남. 메타몽은 알 없이 바로 포켓몬으로: 뽑기 0.1% · 전체 빙고 · 천장 3200코인)
 const EVK = 'ditto', EV_MON = 'ditto', EV_LV = 25;
 const evName = id => id === 'ditto_mon' ? '메타몽' : itemName(id);
 const evArt = (id, size) => id === 'ditto_mon' ? PP.art(EV_MON, { size, still: true }) : PP.itemArt(id, size);
@@ -7580,7 +7581,7 @@ function renderZgBingo(box) {
   div.className = 'card machine tape zg-card'; div.style.marginTop = '0';
   div.innerHTML = `<h3>🎉 메타몽 빙고 뽑기</h3>
     <p class="small">한 번 뽑을 때마다 <b>아이템 1개</b>와 <b>빙고 숫자 1개</b>(1~25)를 얻어요. 이미 나온 숫자가 또 나올 수도 있어요!
-    가로·세로·대각선 줄을 채울 때마다 줄 보상, <b>12줄 전부(전체 빙고)</b>를 채우면 <b>메타몽</b>이 바로 내 포켓몬으로! 뽑기에서도 아주 드물게(0.5%) 바로 나와요.<br>
+    가로·세로·대각선 줄을 채울 때마다 줄 보상, <b>12줄 전부(전체 빙고)</b>를 채우면 <b>메타몽</b>이 바로 내 포켓몬으로! 뽑기에서도 아주 드물게(0.1%) 바로 나와요.<br>
     <b>메타몽</b>: 전용 기술 <b>변신</b> — 상대 포켓몬 모습으로 변하고 그 능력·HP의 <b>80%</b>와 기술을 그대로 따라 해요.</p>
     <div class="zg-top">
       <div>${zgBoardHtml(z, [], zgLineCells(z))}<div class="jua center" style="margin-top:6px;font-size:20px">빙고 ${lines} / 12줄 · ${z.round}번째 판</div></div>

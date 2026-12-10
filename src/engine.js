@@ -515,7 +515,7 @@ PP.GACHA = {
    빙고판 5×5에서 줄(가로 5·세로 5·대각선 2 = 12줄)을 채울 때마다 줄 보상. 12줄(전부) = 지가르데 알 + 새 빙고판. */
 PP.EVENT_GACHA = {
   ditto: { price:10, name:'메타몽 빙고 뽑기', pool:[
-    ['potion',295],['pokeball',250],['ether',140],['fullheal',120],['superpotion',70],['greatball',40],['rarecandy',30],['ditto_mon',5]],
+    ['potion',295],['pokeball',250],['ether',140],['fullheal',120],['superpotion',70],['greatball',40],['rarecandy',30],['ditto_mon',1]],   // 메타몽 약 0.1% (2026-12-10 0.5%에서 낮춤)
     lines: [null,
       { coins:20 }, { item:'greatball', n:2 }, { coins:30 }, { item:'superpotion', n:3 }, { item:'ultraball', n:1 }, { coins:50 },
       { item:'rarecandy', n:2 }, { item:'zg_ticket10', n:1 }, { item:'enhance_ticket', n:1 }, { coins:80 }, { item:'ultraball', n:2 },
