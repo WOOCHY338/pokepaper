@@ -1696,8 +1696,9 @@ function goMain() {
 // 버전 체크: build.js가 version.json에 APP_VERSION을 써 둠 → 1분마다 확인해서 새 버전이면 새로고침 띠.
 // 업데이트 뒤 처음 들어오면 "무엇이 바뀌었는지" 창 (localStorage pokepaper_ver). 처음 하는 사람은 안 보여 줌.
 // ======================================================================
-const APP_VERSION = '2.1.1';
+const APP_VERSION = '2.1.2';
 const PATCH_NOTES = [
+  { v: '2.1.2', date: '2026-12-10', items: ['🟣 메타몽 강화: 변신하면 상대 능력·HP의 80% → 90%, 변신 전 능력치 48 → 70'] },
   { v: '2.1.1', date: '2026-12-10', items: ['🎉 메타몽 빙고 뽑기: 메타몽이 바로 나올 확률 0.5% → 0.1% (전체 빙고·3200코인 천장은 그대로)'] },
   { v: '2.1.0', date: '2026-12-10', items: [
     '🏆 프리시즌 종료 → 경쟁전 정식 시즌 1 시작 (12월 31일까지)! 모든 티어 초기화, 배치 3판으로 새 티어 결정',
@@ -1931,7 +1932,7 @@ function renderZgBingo(box) {
   div.innerHTML = `<h3>🎉 메타몽 빙고 뽑기</h3>
     <p class="small">한 번 뽑을 때마다 <b>아이템 1개</b>와 <b>빙고 숫자 1개</b>(1~25)를 얻어요. 이미 나온 숫자가 또 나올 수도 있어요!
     가로·세로·대각선 줄을 채울 때마다 줄 보상, <b>12줄 전부(전체 빙고)</b>를 채우면 <b>메타몽</b>이 바로 내 포켓몬으로! 뽑기에서도 아주 드물게(0.1%) 바로 나와요.<br>
-    <b>메타몽</b>: 전용 기술 <b>변신</b> — 상대 포켓몬 모습으로 변하고 그 능력·HP의 <b>80%</b>와 기술을 그대로 따라 해요.</p>
+    <b>메타몽</b>: 전용 기술 <b>변신</b> — 상대 포켓몬 모습으로 변하고 그 능력·HP의 <b>90%</b>와 기술을 그대로 따라 해요.</p>
     <div class="zg-top">
       <div>${zgBoardHtml(z, [], zgLineCells(z))}<div class="jua center" style="margin-top:6px;font-size:20px">빙고 ${lines} / 12줄 · ${z.round}번째 판</div></div>
       <div style="width:120px;text-align:center"><div style="width:110px;margin:0 auto">${PP.art(EV_MON, { size: 110 })}</div>
@@ -4554,7 +4555,7 @@ const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n6';
 const NEWS = [
   { tag: '시즌 1', ttl: '경쟁전 시즌 1 시작!', txt: '프리시즌이 끝나고 정식 시즌 1이 시작됐어요 (12월 31일까지)! 모든 티어가 초기화됐어요. 경쟁전 배치 3판을 하면 새 티어가 정해져요.', items: ['masterball'], go: 'ranked', btn: '경쟁전 하러 가기' },
   { tag: '상점', ttl: '시즌 1 배틀패스 출시!', txt: '배틀하고 퀘스트를 끝내면 패스 레벨이 올라요. 무료 보상은 누구나! 500코인 프리미엄 패스면 마스터볼 · 전설 확정권 · 확정강화권까지!', items: ['legend_ticket', 'enhance_ticket'], go: 'shop', btn: '상점 가기' },
-  { tag: '이벤트', ttl: '메타몽 빙고 뽑기 오픈!', txt: '1회 10코인 · 10연 100코인! 줄을 채우면 보상, 전체 빙고면 메타몽이 바로 내 포켓몬으로! 메타몽은 변신해서 상대 능력의 80%로 싸워요. 일반전 하루 한 판이면 무료 10연권!', pics: ['ditto'], go: 'event', btn: '빙고 뽑으러 가기' },
+  { tag: '이벤트', ttl: '메타몽 빙고 뽑기 오픈!', txt: '1회 10코인 · 10연 100코인! 줄을 채우면 보상, 전체 빙고면 메타몽이 바로 내 포켓몬으로! 메타몽은 변신해서 상대 능력의 90%로 싸워요. 일반전 하루 한 판이면 무료 10연권!', pics: ['ditto'], go: 'event', btn: '빙고 뽑으러 가기' },
   { tag: '새 포켓몬', ttl: '치코리타 · 흥나숭 · 나몰빼미', txt: '풀 타입 친구들이 덤불에 숨었어요! 포켓몬 얻기에서 만나 보세요.', pics: ['chikorita', 'grookey', 'rowlet'], go: 'mon', btn: '포켓몬 얻으러 가기' },
   { tag: '새 모드', ttl: '포켓리그 개막!', txt: '세 팀 중 하나를 골라 매일 저녁 7시~9시 리그전! 이기면 팀 +30점. 매주 1등 팀은 모두 600코인 + 하이퍼볼 2개!', items: ['ultraball'], go: 'league', btn: '포켓리그 가기' },
   { tag: '새 포켓몬', ttl: '메가뮤츠 X · Y 출현!', txt: '야생에서 뮤츠가 나타나면 30% 확률로 메가진화한 모습! X일지 Y일지는 무작위. 볼로 잡으면 메가 모습 그대로 내 포켓몬이 돼요.', pics: ['mewtwo_mega_x', 'mewtwo_mega_y'], go: 'mon', btn: '포켓몬 얻으러 가기' },

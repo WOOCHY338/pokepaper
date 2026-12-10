@@ -398,8 +398,8 @@ SP.regigigas = S('regigigas','레지기가스',['normal'],[120,172,116,84,116,10
 
 SP.regice = S('regice','레지아이스',['ice'],[80,50,100,100,200,50], [],
   { legendary:true, towerOnly:true, rarity:5, catchRate:3, growth:'slow', baseExp:290, color:'#bfe6f5', color2:'#f2c23a', dex:378, desc:'빙하기에 만들어진 얼음 몸을 가진 포켓몬. 영하 200도의 냉기를 다룬다. 2026년 12월 5일 레이드로만 나타났다.' });
-SP.ditto = S('ditto','메타몽',['normal'],[48,48,48,48,48,48], [],
-  { towerOnly:true, rarity:3, catchRate:35, growth:'mf', baseExp:101, color:'#c39be0', color2:'#8f63b8', dex:132, dittoTf:0.8, desc:'세포 구조를 바꿔 무엇으로든 변신하는 포켓몬. 변신하면 상대 능력의 80%를 그대로 따라 한다. 메타몽 빙고 뽑기에서만 나온다.' });
+SP.ditto = S('ditto','메타몽',['normal'],[70,70,70,70,70,70], [],   // 원작 48 → 사용자 요청으로 70
+  { towerOnly:true, rarity:3, catchRate:35, growth:'mf', baseExp:101, color:'#c39be0', color2:'#8f63b8', dex:132, dittoTf:0.9, desc:'세포 구조를 바꿔 무엇으로든 변신하는 포켓몬. 변신하면 상대 능력의 90%를 그대로 따라 한다. 메타몽 빙고 뽑기에서만 나온다.' });
 SP.regice_shiny = S('regice_shiny','레지아이스(이로치)',['ice'],[80,50,100,100,200,50], [],
   { evolvedOnly:true, baseSpecies:'regice', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:290, color:'#f5e2a8', color2:'#f2c23a', dex:378, shiny:true, desc:'색이 다른 레지아이스. 2026년 12월 5일 레이드에서 30% 확률로 나타났다.' });
 
@@ -1617,7 +1617,7 @@ function foeStatusMove(b, ev, s, mv) {
     v.tfBackup = { stats:me.stats, moves:me.moves, maxHp:me.maxHp };
     me.stats = JSON.parse(JSON.stringify(dm.stats));
     var tfr = PP.SPECIES[me.species].dittoTf;
-    if (tfr) {   // 메타몽: 상대 능력치·HP의 80%
+    if (tfr) {   // 메타몽: 상대 능력치·HP의 90%
       Object.keys(me.stats).forEach(function (k) { me.stats[k] = Math.max(1, Math.round(me.stats[k] * tfr)); });
       var ratio = me.maxHp ? me.hp / me.maxHp : 1;
       me.maxHp = Math.max(1, Math.round(dm.maxHp * tfr)); me.hp = Math.max(1, Math.min(me.maxHp, Math.round(me.maxHp * ratio)));
