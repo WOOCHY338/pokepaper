@@ -1563,6 +1563,62 @@
     return '#' + ((1 << 24) | (cl(r) << 16) | (cl(g) << 8) | cl(b)).toString(16).slice(1);
   }
 
+  // ---- ditto (메타몽): 바닥에 퍼진 보라색 젤리, 작은 점 눈 두 개 + 가는 웃는 입, 짧은 팔 두 개 ----
+  SP.ditto = {
+    pal: { main: '#c39be0', light: '#e2cdf2', dark: '#9a6cc2' },
+    gold: { main: 'g1', light: 'g3', dark: 'g2' },
+    draw: function (c) {
+      var s = '';
+      // 바닥 그림자 웅덩이
+      s += CE(100, 172, 70, 9, c.dark, { op: 0.35 });
+      // 몸 (흘러내린 젤리)
+      s += S([[34, 170], [30, 150], [44, 128], [52, 104], [70, 84], [92, 74], [116, 72], [138, 80], [156, 96], [162, 116], [172, 138], [168, 162], [150, 172], [100, 175], [56, 174]], c.main);
+      // 위쪽 두 개 혹
+      s += S([[62, 96], [66, 80], [80, 74], [90, 80], [84, 92]], c.main, { sw: 0 });
+      s += S([[124, 78], [132, 66], [146, 70], [150, 84], [140, 88]], c.main);
+      // 밝은 부분 · 젤리 광택
+      s += S([[60, 118], [70, 98], [90, 86], [104, 88], [86, 100], [72, 124]], c.light, { sw: 0, op: 0.75 });
+      s += CE(78, 96, 6, 3.5, '#fff', { op: 0.7, rot: -30 });
+      // 팔 (짧은 젤리 혹)
+      s += S([[40, 138], [22, 132], [18, 144], [36, 150]], c.main);
+      s += S([[164, 128], [182, 120], [188, 132], [170, 142]], c.main);
+      // 아래 주름
+      s += L([[54, 158], [76, 164], [100, 162]], { w: 2, color: c.dark, op: 0.8 }) + L([[118, 164], [140, 160], [156, 152]], { w: 2, color: c.dark, op: 0.8 });
+      s += dittoFace(116, 106, 1);
+      return s;
+    }
+  };
+  // 메타몽 얼굴 (점 눈 두 개 + 가는 웃는 입). k = 크기
+  function dittoFace(x, y, k) {
+    return C(x - 10 * k, y - 4 * k, 2.4 * k, INK) + C(x + 10 * k, y - 4 * k, 2.4 * k, INK) +
+      L([[x - 15 * k, y + 6 * k], [x, y + 9 * k], [x + 15 * k, y + 5 * k]], { w: 2 * Math.max(.7, k) });
+  }
+  // 메타몽이 변신한 모습: 상대 그림을 보라색 젤리 색으로 + 얼굴만 메타몽 (FACE = 그 종 얼굴 위치 [x, y, 크기], 200×200 오른쪽 보기 기준)
+  var DITTO_FACE = {
+    pikachu: [130, 76, 1.1], raichu: [130, 69, 1.1], charmander: [146, 56, 1], charmeleon: [156, 48, .9], charizard: [165, 33, .7],
+    squirtle: [143, 58, 1], wartortle: [146, 58, .9], blastoise: [152, 65, .85], bulbasaur: [161, 94, 1], ivysaur: [161, 94, 1], venusaur: [161, 94, 1],
+    lucario: [138, 40, .6], mew: [136, 80, 1.1], mewtwo: [128, 37, .55], mewtwo_mega_x: [126, 35, .55], mewtwo_mega_y: [123, 39, .55],
+    palkia: [154, 26, .6], palkia_origin: [176, 37, .55], dialga: [174, 31, .6], dialga_origin: [164, 23, .55], magnezone: [95, 80, .9],
+    rayquaza: [156, 40, .55], rayquaza_mega: [156, 40, .55], zygarde: [101, 42, .55], kyogre: [164, 96, .6], kyogre_primal: [164, 96, .6],
+    groudon: [182, 88, .55], groudon_primal: [182, 88, .55], deoxys: [105, 49, .55], hooh: [169, 55, .5], lunala: [99, 80, .6],
+    zacian: [177, 54, .5], zamazenta: [173, 72, .5], chikorita: [115, 92, 1.1], grookey: [102, 85, 1.1], rowlet: [102, 88, 1.3]
+  };
+  function dittoPal(pal) {   // 원래 색의 밝기만 살려서 보라색으로
+    var o = {}, k;
+    for (k in pal) {
+      var m = /^#?([0-9a-f]{6})$/i.exec(pal[k] || '');
+      if (!m) { o[k] = pal[k]; continue; }
+      var n = parseInt(m[1], 16), L_ = ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) / 255;
+      var r = Math.round(255 * (.43 + .49 * L_)), g = Math.round(255 * (.27 + .57 * L_)), b = Math.round(255 * (.59 + .38 * L_));
+      o[k] = '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+    }
+    return o;
+  }
+  function dittoFilter(fid) {   // 그림 안 고정 색(불꽃·흰자 등)도 보라색 밝기로
+    return '<filter id="' + fid + '" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' +
+      [.49 * .299, .49 * .587, .49 * .114, 0, .43, .57 * .299, .57 * .587, .57 * .114, 0, .27, .38 * .299, .38 * .587, .38 * .114, 0, .59, 0, 0, 0, 1, 0].map(function (x) { return +x.toFixed(4); }).join(' ') + '"/></filter>';
+  }
+
   PP.art = function (speciesId, opts) {
     opts = opts || {};
     var size = opts.size || 160, flip = !!opts.flip, shiny = !!opts.shiny;
@@ -1572,6 +1628,8 @@
       var sd = PP.SPECIES && PP.SPECIES[speciesId];
       pal = { main: (sd && sd.color) || '#c8c2a8', dark: (sd && sd.color2) || shade((sd && sd.color) || '#c8c2a8', -40) };
     } else pal = def.pal;
+    var dit = !!opts.ditto && speciesId !== 'ditto';
+    if (dit) pal = dittoPal(pal);
     var id = uid(), c = {}, k;
     for (k in pal) c[k] = pal[k];
     if (shiny) for (k in def.gold) c[k] = 'url(#' + id + def.gold[k] + ')';
@@ -1584,7 +1642,11 @@
     var body; try { body = def.draw(c); } finally { STILL = false; }
     var sdefs = shadeOff();
     var s = svgOpen(200, 200, size, size, ' class="pp-art pp-' + String(speciesId).replace(/[^\w-]/g, '') + '"');
-    s += '<defs>' + paperFilter(id + 'f', { texture: tex, seed: hash(speciesId) % 50, edge: 1.8, dx: 3, dy: 3.5, shadow: .28 }) + (shiny ? goldDefs(id) : '') + sdefs + '</defs>';
+    s += '<defs>' + paperFilter(id + 'f', { texture: tex, seed: hash(speciesId) % 50, edge: 1.8, dx: 3, dy: 3.5, shadow: .28 }) + (shiny ? goldDefs(id) : '') + (dit ? dittoFilter(id + 'd') : '') + sdefs + '</defs>';
+    if (dit) {   // 메타몽 변신: 몸은 보라색, 얼굴은 메타몽 (원래 눈·입 자리를 젤리로 덮고 점 눈 + 웃는 입)
+      var fc = DITTO_FACE[speciesId] || [100, 70, .8];
+      body = '<g filter="url(#' + id + 'd)">' + body + '</g>' + CE(fc[0], fc[1] + 2 * fc[2], 21 * fc[2], 15 * fc[2], c.main || '#c39be0') + dittoFace(fc[0], fc[1], fc[2]);
+    }
     s += '<g filter="url(#' + id + 'f)"><g' + (flip ? ' transform="translate(200 0) scale(-1 1)"' : '') + '>' + body + '</g></g>';
     if (shiny) {
       begin('shiny', 0, 2.4);
@@ -2278,7 +2340,7 @@
   // 캐시 적용 (결정적인 그림만)
   PP.art = memoize(PP.art, function (sid, o) {
     o = o || {};
-    return 'a|' + sid + '|' + o.size + '|' + !!o.flip + '|' + !!o.shiny + '|' + o.texture + '|' + o.still;
+    return 'a|' + sid + '|' + o.size + '|' + !!o.flip + '|' + !!o.shiny + '|' + o.texture + '|' + o.still + '|' + !!o.ditto;
   });
   PP.itemArt = memoize(PP.itemArt, function (iid, size) { return 'i|' + iid + '|' + size; });
   PP.bushArt = memoize(PP.bushArt, function (size, o) {
@@ -2301,7 +2363,7 @@
   PP.TIER_ART_IDS = TIER_ORDER.slice();
   PP.ART_TIERS = TIER_ORDER.map(function (k) { return { id: k, name: TIERS[k].ko }; });
   PP.ART_SPECIES = ['pikachu', 'squirtle', 'bulbasaur', 'lucario', 'mew', 'mewtwo', 'mewtwo_mega_x', 'mewtwo_mega_y', 'palkia', 'dialga', 'magnezone'];
-  PP.ART_SPECIES_ALL = ['pikachu', 'raichu', 'charmander', 'charmeleon', 'charizard', 'squirtle', 'wartortle', 'blastoise', 'bulbasaur', 'ivysaur', 'venusaur', 'lucario', 'mew', 'mewtwo', 'mewtwo_mega_x', 'mewtwo_mega_y', 'palkia', 'palkia_origin', 'dialga', 'dialga_origin', 'magnezone', 'rayquaza', 'rayquaza_mega', 'zygarde', 'kyogre', 'kyogre_primal', 'groudon', 'groudon_primal', 'deoxys', 'hooh', 'lunala', 'zacian', 'zamazenta', 'chikorita', 'grookey', 'rowlet'];
+  PP.ART_SPECIES_ALL = ['pikachu', 'raichu', 'charmander', 'charmeleon', 'charizard', 'squirtle', 'wartortle', 'blastoise', 'bulbasaur', 'ivysaur', 'venusaur', 'lucario', 'mew', 'mewtwo', 'mewtwo_mega_x', 'mewtwo_mega_y', 'palkia', 'palkia_origin', 'dialga', 'dialga_origin', 'magnezone', 'rayquaza', 'rayquaza_mega', 'zygarde', 'ditto', 'kyogre', 'kyogre_primal', 'groudon', 'groudon_primal', 'deoxys', 'hooh', 'lunala', 'zacian', 'zamazenta', 'chikorita', 'grookey', 'rowlet'];
   // ================= 배틀/연출 이펙트 (종이 스타일) =================
   // PP.playFx(layerEl, { move, type, cat, from:{x,y}, to:{x,y}, crit, eff, side, ... }) -> Promise
   var FXI = '#2b2622';

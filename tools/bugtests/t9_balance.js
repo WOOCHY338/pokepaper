@@ -24,6 +24,7 @@ test('API 있음 + 원작 종족값(SPECIES.base)은 그대로', () => {
 
 test('압축 범위: 모든 종 대전 종족값 합 400~545, 한 능력치 140 이하, 순서는 대체로 유지', () => {
   for (const id of Object.keys(PP.SPECIES)) {
+    if (PP.SPECIES[id].dittoTf) continue;   // 메타몽은 변신해서 싸움 (자기 능력치는 일부러 낮음)
     const b = PP.balancedBase(id), t = bst(b);
     ok(t >= 400 && t <= 545, id + ' 대전 종족값 합 ' + t);
     for (const k in b) ok(b[k] > 0 && b[k] <= 140, id + ' ' + k + ' ' + b[k]);

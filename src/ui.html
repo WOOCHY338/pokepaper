@@ -1007,6 +1007,22 @@ html.lite #raid .rd-boss svg{filter:none}html.lite #raid .rd-cloud,html.lite #ra
 #upd-bar{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:9900;background:#fffbe6;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;display:none;align-items:center;gap:10px;box-shadow:3px 3px 0 rgba(0,0,0,.25);font-family:'Jua';max-width:94vw}
 #upd-bar.on{display:flex}
 .pn-list{margin:6px 0 10px;padding-left:18px;max-height:46vh;overflow:auto}.pn-list li{margin:3px 0}
+
+.bp-head{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:#fff6d8;border:3px solid var(--ink);border-radius:12px;padding:10px 12px}
+.bp-bar{position:relative;height:18px;border:2px solid var(--ink);border-radius:9px;background:#eee;overflow:hidden;margin:4px 0;min-width:200px}
+.bp-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ffd23a,#ff9a3a)}.bp-bar span{position:relative;display:block;text-align:center;font-size:12px;font-family:'Jua'}
+.bp-cols,.bp-row{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:stretch}
+.bp-cols{margin:8px 0 2px;text-align:center}
+.bp-list{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:4px;padding-right:4px}
+.bp-row>b{display:flex;align-items:center;justify-content:center;font-family:'Jua';font-size:16px;border-radius:8px;background:#eee}
+.bp-row.open>b{background:#ffd23a}.bp-row.next>b{outline:3px dashed #ff9a3a}
+.bp-c{display:flex;align-items:center;gap:6px;border:2px solid #d8d0c0;border-radius:10px;padding:3px 8px;background:#fffdf6;font-size:13px;min-height:40px;position:relative}
+.bp-c>svg,.bp-c>.coin{width:34px;flex:none}.bp-c span{flex:1}.bp-c em{font-style:normal;font-family:'Jua';font-size:13px}
+.bp-c.can{border-color:#2f8a2f;background:#eaffe2;cursor:pointer;animation:bpglow 1.2s ease-in-out infinite alternate}.bp-c.can em{color:#2f8a2f}
+.bp-c.got{opacity:.55}.bp-c.lock{background:#f3efe6;color:#8a8070}
+@keyframes bpglow{to{box-shadow:0 0 0 3px rgba(47,138,47,.25)}}
+html.lite .bp-c.can{animation:none}
+#bp-dot{position:absolute;top:2px;right:6px;width:10px;height:10px;border-radius:50%;background:#e83a3a;display:none}#bp-dot.on{display:block}
 </style>
 </head>
 <body>
@@ -1063,6 +1079,7 @@ html.lite #raid .rd-boss svg{filter:none}html.lite #raid .rd-cloud,html.lite #ra
   </div>
   <div class="mb-side l">
     <button class="mb-ic ev" data-mb="event"><b>🎉</b><span>이벤트</span></button>
+    <button class="mb-ic" data-go="shop"><b>🛒</b><span>상점</span><span class="dot" id="bp-dot"></span></button>
     <button class="mb-ic" data-go="quest" id="m-quest"><b>📝</b><span>퀘스트</span><span class="dot" id="q-dot"></span></button>
     <button class="mb-ic" data-go="league"><b>🏟</b><span>포켓리그</span></button>
     <button class="mb-ic" data-go="trade"><b>🤝</b><span>거래</span></button>
@@ -1083,8 +1100,8 @@ html.lite #raid .rd-boss svg{filter:none}html.lite #raid .rd-cloud,html.lite #ra
     <div class="mb-rec" id="m-record"></div>
   </div>
   <div class="mb-cta">
-    <button class="mb-battle" data-go="play"><span>플레이</span><small>일반전 · 경쟁전 · 포켓타워</small></button>
-    <button class="mb-rank" data-go="tower"><span>🗼 포켓타워</span><small id="mb-tw">1층부터 도전!</small></button>
+    <button class="mb-battle" data-go="play"><span>플레이</span><small>일반전 · 경쟁전</small></button>
+    <button class="mb-rank" data-go="ranked"><span>🏆 경쟁전 · 시즌 1</span><small id="mb-tw">배치 0/3</small></button>
   </div>
  </div>
  <div class="m-desk" id="m-desk">
@@ -1093,8 +1110,9 @@ html.lite #raid .rd-boss svg{filter:none}html.lite #raid .rd-cloud,html.lite #ra
   <div class="dk-top"><span class="nm" id="dk-name"></span><span class="coin"><i></i><span class="coins" id="dk-coins">0</span></span><span id="dk-tier"></span><span class="rec" id="dk-rec"></span><span class="online-n"></span><button class="dk-mute" id="mute3" aria-label="소리 켜기/끄기">🔊</button></div>
   <nav class="dk-left" aria-label="메인 메뉴">
     <div class="dk-menu" id="dk-menu">
-      <button class="dk-item" data-dk="play">플레이<small>일반전 · 경쟁전 · 포켓타워</small></button>
+      <button class="dk-item" data-dk="play">플레이<small>일반전 · 경쟁전</small></button>
       <button class="dk-item" data-dk="gacha">뽑기<small>아이템 · 볼 · 포켓몬 얻기</small></button>
+      <button class="dk-item" data-dk="shop">상점<small>시즌 1 배틀패스</small></button>
       <button class="dk-item" data-dk="mons">내 포켓몬<small>팀 편성 · 상세</small></button>
       <button class="dk-item" data-dk="bag">가방<small>아이템 사용</small></button>
       <button class="dk-item" data-dk="enhance">강화 · 진화<small>더 강하게!</small></button>
@@ -1125,7 +1143,7 @@ html.lite #raid .rd-boss svg{filter:none}html.lite #raid .rd-cloud,html.lite #ra
 <!-- 뽑기 -->
 <section class="screen" id="scr-gacha">
   <div class="topnav"><button class="btn small" data-back>← 뒤로</button><h2>뽑기</h2><div class="spacer"></div><span class="coin"><i></i><span class="coins">0</span></span></div>
-  <div class="tabs" id="g-tabs"><button class="tab ev" data-g="zygarde">🎉 이벤트</button><button class="tab on" data-g="normal">일반 뽑기</button><button class="tab" data-g="special">스페셜 뽑기</button><button class="tab" data-g="ball">볼 뽑기</button><button class="tab" data-g="mon">포켓몬 얻기</button></div>
+  <div class="tabs" id="g-tabs"><button class="tab ev" data-g="event">🎉 이벤트</button><button class="tab on" data-g="normal">일반 뽑기</button><button class="tab" data-g="special">스페셜 뽑기</button><button class="tab" data-g="ball">볼 뽑기</button><button class="tab" data-g="mon">포켓몬 얻기</button></div>
   <div class="machines" id="g-machines"></div>
 </section>
 
@@ -1265,6 +1283,22 @@ if (!PP) { document.body.innerHTML = '<p style="padding:20px">엔진을 불러�
 const TIERS = ['브론즈','실버','골드','플래티넘','다이아','레전더리','포켓챔피언'];
 const TIER_COLORS = ['#d39a6a','#c9d0d8','#f0cc5e','#8fdacb','#9cc3ff','#cf9cf2','#ff8f7e'];
 const tierOf = pts => Math.min(6, Math.floor(Math.max(0, pts) / 100));
+// 시즌: 프리시즌(시즌 0) 끝 → 시즌 1 (2026-12-10). 시즌이 바뀌면 점수·티어 초기화, 경쟁전 배치 PLACE_N판 뒤 티어 결정
+const SEASON = 1, PLACE_N = 3;
+const SEASON_END = Date.parse('2026-12-31T23:59:59+09:00');   // 시즌 1은 12월 마지막 날까지 (한국 시간)
+const seasonLeft = () => { const ms = SEASON_END - Date.now(); if (ms <= 0) return '시즌 종료'; const d = Math.floor(ms / 86400e3); return d >= 1 ? `D-${d}` : `${Math.ceil(ms / 3600e3)}시간 남음`; };
+const placeN = () => Math.min(PLACE_N, ((save && save.placement) || {}).n | 0);
+const isPlaced = () => !!save && placeN() >= PLACE_N;
+const tierLabel = () => isPlaced() ? TIERS[tierOf(save.rankPts)] + ' ' + save.rankPts + '점' : `배치 ${placeN()}/${PLACE_N}`;
+function placementBadge() { return `<span class="tier" style="background:#e8e2d4"><b></b>배치 ${placeN()}/${PLACE_N}</span>`; }
+function myTierBadge() { return isPlaced() ? tierBadge(save.rankPts) : placementBadge(); }
+function seasonCheck(sv) {   // 시즌이 바뀌었으면 초기화 (멱등). 반환: 이번에 초기화했으면 지난 점수
+  if (!sv || (sv.season | 0) >= SEASON) return null;
+  const old = sv.rankPts | 0;
+  sv.seasonHist = Object.assign({}, sv.seasonHist || {}, { ['s' + (sv.season | 0)]: old });
+  sv.rankPts = 0; sv.placement = { n: 0, w: 0, perf: 0 }; sv.season = SEASON;
+  return { old };
+}
 const STAT_KO = { hp:'HP', atk:'공격', def:'방어', spa:'특공', spd:'특방', spe:'스피드', acc:'명중', eva:'회피' };
 const STATUS_KO = { par:'마비', brn:'화상', psn:'독', tox:'맹독', slp:'잠듦', frz:'얼음' };
 const TRAINERS = ['종이접기 민수','공책소녀 지아','크레파스 준호','가위손 하늘','색종이 서연','풀칠대장 도윤','스케치북 유나','연필깎이 태오'];
@@ -1342,7 +1376,7 @@ let save = null;
 const account = { user: null, nick: null, guest: false };
 function newSave(name, starter) {
   const m = PP.makeMon(starter, 10);
-  return { name, coins: 100, mons: [m], team: [m.uid], bag: { potion: 3, pokeball: 5 }, rankPts: 0, wins: 0, losses: 0,
+  return { name, coins: 100, mons: [m], team: [m.uid], bag: { potion: 3, pokeball: 5 }, rankPts: 0, wins: 0, losses: 0, season: SEASON, placement: { n: 0, w: 0, perf: 0 },
     pid: 'p' + Math.random().toString(36).slice(2, 12), owner: account.user ? account.user.id : null, v: 1 };
 }
 function fixSave(s) {
@@ -1613,6 +1647,12 @@ function whenFree(fn) {
 function goMain() {
   if (!save) return show('auth');
   const refunds = applyEnhCaps(save);
+  const seasonReset = seasonCheck(save);
+  if (seasonReset) {
+    persist(); if (account.user) cloudSave();
+    if ((save.wins | 0) + (save.losses | 0) > 0) whenFree(() => modal(`<h3>🏆 경쟁전 시즌 ${SEASON} 시작!</h3><p>프리시즌이 끝나고 <b>정식 시즌 ${SEASON}</b>이 시작됐어요 (<b>12월 31일까지</b>).<br>모든 티어가 초기화됐어요. <b>경쟁전 배치 ${PLACE_N}판</b>을 하면 새 티어가 정해져요!</p>
+      <p class="small muted">프리시즌 기록: ${seasonReset.old > 0 ? esc(TIERS[tierOf(seasonReset.old)]) + ' ' + seasonReset.old + '점' : '경쟁전 기록 없음'}</p><div class="center"><button class="btn green" id="ss-ok">확인</button></div>`).querySelector('#ss-ok').onclick = closeModal);
+  }
   let lvr = null; try { lvr = typeof PP.levelCapRefund === 'function' ? PP.levelCapRefund(save) : null; } catch (e) {}
   if (lvr && lvr.mons) {   // 최대 레벨 50: 넘은 레벨 1당 이상한사탕 1개 환불 (접속할 때마다 확인, 이미 50 이하면 아무것도 안 함)
     save.bag.rarecandy = (save.bag.rarecandy | 0) + lvr.candies;
@@ -1629,7 +1669,7 @@ function goMain() {
   $('m-name').innerHTML = esc(save.name) + (isOwner() ? ownerBadge(save.name) : '') + (account.user ? '' : ' <span class="chip">게스트</span>');
   $('m-name').style.cursor = 'pointer'; $('m-name').onclick = openAccount; $('m-acct').style.display = '';
   $('m-coins').textContent = save.coins;
-  $('m-tier').innerHTML = tierBadge(save.rankPts);
+  $('m-tier').innerHTML = myTierBadge();
   $('m-record').textContent = `${save.wins}승 ${save.losses}패`;
   $('m-logout').textContent = account.user ? '로그아웃' : '처음 화면';
   const tm = teamMons(), lead = tm[0] || save.mons[0];
@@ -1642,10 +1682,11 @@ function goMain() {
     $('mb-snd').textContent = $('mute').textContent;
   }
   qDot();
+  if ($('bp-dot')) $('bp-dot').classList.toggle('on', bpClaimable() > 0);
   renderDesk();
   show('main');
   if (account.user) { tradeConnect(); checkGifts(); }
-  const tf = towerFloor(); if ($('mb-tw')) $('mb-tw').textContent = tf > TOWER_TOP ? '정복 완료!' : tf + '층 도전 중';
+  if ($('mb-tw')) $('mb-tw').textContent = isPlaced() ? TIERS[tierOf(save.rankPts)] + ' · ' + save.rankPts + '점' : '배치 ' + placeN() + '/' + PLACE_N;
   leagueOnMain();
   tutMaybeStart();
   verNotesMaybe(); verWatch();
@@ -1655,8 +1696,16 @@ function goMain() {
 // 버전 체크: build.js가 version.json에 APP_VERSION을 써 둠 → 1분마다 확인해서 새 버전이면 새로고침 띠.
 // 업데이트 뒤 처음 들어오면 "무엇이 바뀌었는지" 창 (localStorage pokepaper_ver). 처음 하는 사람은 안 보여 줌.
 // ======================================================================
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 const PATCH_NOTES = [
+  { v: '2.1.0', date: '2026-12-10', items: [
+    '🏆 프리시즌 종료 → 경쟁전 정식 시즌 1 시작 (12월 31일까지)! 모든 티어 초기화, 배치 3판으로 새 티어 결정',
+    '🎉 메타몽 빙고 뽑기 오픈 (지가르데 빙고 뽑기는 끝났어요)',
+    '🟣 새 포켓몬 메타몽: 전용 기술 변신 — 상대 모습으로 변하고 능력·HP의 80%와 기술을 따라 해요',
+    '🛒 상점 오픈 + 시즌 1 배틀패스 (프리미엄 500코인, 30레벨)',
+    '📅 시즌 1은 12월 31일까지',
+    '🗼 포켓타워 이벤트 종료',
+  ] },
   { v: '2.0.0', date: '2026-12-05', items: [
     '📘 처음 하는 사람을 위한 튜토리얼 (도움말에서 다시 볼 수 있어요)',
     '⚖ 포켓몬 밸런스 조정 — 일반전·경쟁전·리그는 레벨·강화 차이가 덜 나게 계산돼요',
@@ -1704,7 +1753,8 @@ function goTo(g) {   // 메인 메뉴 항목 열기 (◇ 메뉴 · 소식 카드
   else if (g === 'trade') openTrade();
   else if (g === 'league') openLeague();
   else if (g === 'play') openPlay();
-  else if (g === 'tower') openTower();
+  else if (g === 'tower') toast('포켓타워는 끝났어요');
+  else if (g === 'shop') openShop();
 }
 document.querySelectorAll('#scr-main .m-mob [data-go]').forEach(b => b.onclick = () => { snd('click'); goTo(b.dataset.go); });
 // ---------- 핸드폰 메인 (탕탕특공대식): 옆 아이콘 · 아래 탭 ----------
@@ -1716,7 +1766,7 @@ function mbNews() {
 }
 document.querySelectorAll('#scr-main .m-mob [data-mb]').forEach(b => b.onclick = () => {
   snd('click'); const k = b.dataset.mb;
-  if (k === 'event') { gachaTab = 'zygarde'; openGacha(); }
+  if (k === 'event') { gachaTab = 'event'; openGacha(); }
   else if (k === 'chat') chatOpen(true);
   else if (k === 'help') openHelp();
   else if (k === 'news') mbNews();
@@ -1754,7 +1804,7 @@ function speciesOdds() {
 function openGacha() {
   const box = $('g-machines'); box.innerHTML = '';
   document.querySelectorAll('#g-tabs .tab').forEach(t => t.classList.toggle('on', t.dataset.g === gachaTab));
-  if (gachaTab === 'zygarde') { renderZgBingo(box); show('gacha'); return; }
+  if (gachaTab === 'event') { renderZgBingo(box); show('gacha'); return; }
   if (gachaTab === 'mon') {
     const div = document.createElement('div');
     div.className = 'card machine tape';
@@ -1855,30 +1905,36 @@ function doGacha(kind, n) {
   setTimeout(open, 2600);
 }
 
-// ---------- 이벤트: 지가르데 빙고 뽑기 (카트라이더 빙고처럼: 뽑을 때마다 아이템 + 빙고 숫자, 줄을 채우면 줄 보상) ----------
+// ---------- 이벤트: 메타몽 빙고 뽑기 (카트라이더 빙고처럼: 뽑을 때마다 아이템 + 빙고 숫자, 줄을 채우면 줄 보상) ----------
+// (지가르데 빙고 뽑기는 2026-12-10 끝남. 메타몽은 알 없이 바로 포켓몬으로: 뽑기 0.5% · 전체 빙고 · 천장 3200코인)
+const EVK = 'ditto', EV_MON = 'ditto', EV_LV = 25;
+const evName = id => id === 'ditto_mon' ? '메타몽' : itemName(id);
+const evArt = (id, size) => id === 'ditto_mon' ? PP.art(EV_MON, { size, still: true }) : PP.itemArt(id, size);
+function evGiveMon() { const m = baseMon(EV_MON, EV_LV); addMon(m); return m; }
 function zgShuffle() { const a = Array.from({ length: 25 }, (_, i) => i + 1); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function zgBoard() {
-  const z = save.zgBingo;
-  if (!z || !Array.isArray(z.nums) || z.nums.length !== 25 || !Array.isArray(z.marked) || z.marked.length !== 25) save.zgBingo = { nums: zgShuffle(), marked: Array(25).fill(false), claimed: 0, round: 1 };
-  return save.zgBingo;
+  const z = save.dtBingo;
+  if (!z || !Array.isArray(z.nums) || z.nums.length !== 25 || !Array.isArray(z.marked) || z.marked.length !== 25) save.dtBingo = { nums: zgShuffle(), marked: Array(25).fill(false), claimed: 0, round: 1 };
+  return save.dtBingo;
 }
-const zgRewardTxt = r => !r ? '' : r.coins ? `🪙${r.coins}` : `${itemName(r.item)}${r.n > 1 ? ' ×' + r.n : ''}`;
+const zgRewardTxt = r => !r ? '' : r.mon ? '메타몽!' : r.coins ? `🪙${r.coins}` : `${itemName(r.item)}${r.n > 1 ? ' ×' + r.n : ''}`;
 function zgBoardHtml(z, fresh = [], lineCells = new Set()) {
   return `<div class="bingo">${z.nums.map((n, i) => `<div class="c ${z.marked[i] ? 'on' : ''} ${fresh.includes(i) ? 'new' : ''} ${lineCells.has(i) ? 'ln' : ''}" style="${fresh.includes(i) ? 'animation-delay:' + (fresh.indexOf(i) * .12 + .2) + 's' : ''}">${n}</div>`).join('')}</div>`;
 }
 function zgLineCells(z) { const s = new Set(); PP.BINGO_LINES.forEach(l => { if (l.every(i => z.marked[i])) l.forEach(i => s.add(i)); }); return s; }
 function renderZgBingo(box) {
-  const G = PP.EVENT_GACHA.zygarde, z = zgBoard(), lines = PP.bingoCount(z.marked), free = save.bag.zg_ticket10 | 0;
+  const G = PP.EVENT_GACHA[EVK], z = zgBoard(), lines = PP.bingoCount(z.marked), free = save.bag.zg_ticket10 | 0;
   const tot = G.pool.reduce((a, p) => a + p[1], 0);
   const div = document.createElement('div');
   div.className = 'card machine tape zg-card'; div.style.marginTop = '0';
-  div.innerHTML = `<h3>🎉 지가르데 빙고 뽑기</h3>
+  div.innerHTML = `<h3>🎉 메타몽 빙고 뽑기</h3>
     <p class="small">한 번 뽑을 때마다 <b>아이템 1개</b>와 <b>빙고 숫자 1개</b>(1~25)를 얻어요. 이미 나온 숫자가 또 나올 수도 있어요!
-    가로·세로·대각선 줄을 채울 때마다 줄 보상, <b>12줄 전부(전체 빙고)</b>를 채우면 <b>지가르데 알</b>! 알은 <b>지가르데 알 망치</b>로 깨요 (망치도 이 뽑기에서 나와요!)</p>
+    가로·세로·대각선 줄을 채울 때마다 줄 보상, <b>12줄 전부(전체 빙고)</b>를 채우면 <b>메타몽</b>이 바로 내 포켓몬으로! 뽑기에서도 아주 드물게(0.5%) 바로 나와요.<br>
+    <b>메타몽</b>: 전용 기술 <b>변신</b> — 상대 포켓몬 모습으로 변하고 그 능력·HP의 <b>80%</b>와 기술을 그대로 따라 해요.</p>
     <div class="zg-top">
       <div>${zgBoardHtml(z, [], zgLineCells(z))}<div class="jua center" style="margin-top:6px;font-size:20px">빙고 ${lines} / 12줄 · ${z.round}번째 판</div></div>
-      <div style="width:120px;text-align:center"><div style="width:110px;margin:0 auto">${PP.art('zygarde', { size: 110 })}</div>
-        <div style="width:64px;margin:4px auto">${PP.itemArt('zygarde_egg', 64)}</div><div class="small">지가르데 알 ${(save.bag.zygarde_egg | 0)}개 · 망치 ${(save.bag.zygarde_hammer | 0)}개</div></div>
+      <div style="width:120px;text-align:center"><div style="width:110px;margin:0 auto">${PP.art(EV_MON, { size: 110 })}</div>
+        <div style="width:80px;margin:4px auto">${PP.art('pikachu', { size: 80, ditto: true })}</div><div class="small">변신하면 이렇게!<br>내 메타몽 ${save.mons.filter(m => m.species === EV_MON).length}마리</div></div>
     </div>
     <div class="row" style="justify-content:center;margin-top:12px;flex-wrap:wrap">
       <button class="btn green" data-n="1">1회 · ${G.price}코인</button>
@@ -1886,57 +1942,62 @@ function renderZgBingo(box) {
       ${free ? `<button class="btn purple" data-free="1">🎟 무료 10연 (${free}장)</button>` : ''}
     </div>
     <div class="small center" style="margin-top:6px">일반전을 하루 한 판 하면 무료 10연권 1장! (한국 시간 기준 하루 1번)</div>
-    <div class="zg-pity"><div class="jua">🔨 망치 천장 ${Math.min(save.zgSpent | 0, ZG_PITY)} / ${ZG_PITY}코인</div><div class="bar"><i style="width:${Math.min(100, (save.zgSpent | 0) / ZG_PITY * 100)}%"></i></div><div class="small">코인으로 뽑은 만큼 쌓여요. ${ZG_PITY}코인 쓰면 <b>지가르데 알 망치 확정!</b> (무료권은 안 쌓여요)</div></div>
+    <div class="zg-pity"><div class="jua">✨ 메타몽 천장 ${Math.min(save.dtSpent | 0, ZG_PITY)} / ${ZG_PITY}코인</div><div class="bar"><i style="width:${Math.min(100, (save.dtSpent | 0) / ZG_PITY * 100)}%"></i></div><div class="small">코인으로 뽑은 만큼 쌓여요. ${ZG_PITY}코인 쓰면 <b>메타몽 확정!</b> (무료권은 안 쌓여요)</div></div>
     <div class="jua" style="margin-top:12px">줄 보상</div>
     <div class="zg-lines">${G.lines.slice(1).map((r, i) => `<div class="r ${i + 1 <= z.claimed ? 'got' : ''} ${i + 1 === z.claimed + 1 ? 'next' : ''} ${i === 11 ? 'big' : ''}"><b>${i === 11 ? '전체 빙고' : (i + 1) + '줄'}</b><br>${esc(zgRewardTxt(r))}</div>`).join('')}</div>
     <details style="margin-top:10px;text-align:left"><summary class="jua">확률표 보기</summary>
-    <table class="odds" style="color:#eaffe8">${[...G.pool].sort((a, b) => b[1] - a[1]).map(([id, w]) => `<tr><td>${esc(itemName(id))}</td><td>${(w / tot * 100).toFixed(w / tot < .01 ? 2 : 1)}%</td></tr>`).join('')}</table></details>`;
+    <table class="odds" style="color:#eaffe8">${[...G.pool].sort((a, b) => b[1] - a[1]).map(([id, w]) => `<tr><td>${esc(evName(id))}</td><td>${(w / tot * 100).toFixed(w / tot < .01 ? 2 : 1)}%</td></tr>`).join('')}</table></details>`;
   div.querySelectorAll('[data-n]').forEach(b => { const n = +b.dataset.n; b.disabled = save.coins < G.price * n; b.onclick = () => doZgGacha(n, false); });
   const fb = div.querySelector('[data-free]'); if (fb) fb.onclick = () => doZgGacha(10, true);
   box.appendChild(div);
 }
 let zgBusy = false;
-const ZG_PITY = 3200;   // 망치 천장: 코인 누적 사용
+const ZG_PITY = 3200;   // 메타몽 천장: 코인 누적 사용
 function doZgGacha(n, free) {
-  const G = PP.EVENT_GACHA.zygarde;
+  const G = PP.EVENT_GACHA[EVK];
   if (zgBusy) return;
   if (free) { if (!((save.bag.zg_ticket10 | 0) > 0)) return toast('무료 10연권이 없어요'); bagAdd('zg_ticket10', -1); n = 10; }
   else { if (save.coins < G.price * n) return toast('코인이 부족해요'); save.coins -= G.price * n; }
   let pityHit = false;
-  if (!free) { save.zgSpent = (save.zgSpent | 0) + G.price * n; while (save.zgSpent >= ZG_PITY) { save.zgSpent -= ZG_PITY; bagAdd('zygarde_hammer', 1); pityHit = true; } }
+  if (!free) { save.dtSpent = (save.dtSpent | 0) + G.price * n; while (save.dtSpent >= ZG_PITY) { save.dtSpent -= ZG_PITY; evGiveMon(); pityHit = true; } }
+  let monGot = pityHit ? 1 : 0;
   let z = zgBoard();
   const draws = [], rewards = []; let fresh = [], full = false;
   for (let i = 0; i < n; i++) {
-    const item = PP.rollEvent('zygarde'); bagAdd(item, 1); if (NOTICE_ITEMS[item]) setTimeout(() => gachaNotice('zygarde', item), 2500);
+    const item = PP.rollEvent(EVK);
+    if (item === 'ditto_mon') { evGiveMon(); monGot++; } else bagAdd(item, 1);
+    if (NOTICE_ITEMS[item]) setTimeout(() => gachaNotice('event', item), 2500);
     const num = rint(1, 25), idx = z.nums.indexOf(num), isNew = !z.marked[idx];
     z.marked[idx] = true; if (isNew) fresh.push(idx);
     draws.push({ item, num, isNew });
     const cnt = PP.bingoCount(z.marked);
     while (z.claimed < cnt) {
       z.claimed++;
-      const r = G.lines[z.claimed]; if (r.coins) save.coins += r.coins; else bagAdd(r.item, r.n || 1);
+      const r = G.lines[z.claimed]; if (r.mon) { evGiveMon(); monGot++; } else if (r.coins) save.coins += r.coins; else bagAdd(r.item, r.n || 1);
       rewards.push({ line: z.claimed, r });
     }
     if (z.claimed >= 12) {   // 전체 빙고 → 새 판
       full = true;
-      save.zgBingo = { nums: zgShuffle(), marked: Array(25).fill(false), claimed: 0, round: (z.round | 0) + 1 };
-      z = save.zgBingo; fresh = [];
+      save.dtBingo = { nums: zgShuffle(), marked: Array(25).fill(false), claimed: 0, round: (z.round | 0) + 1 };
+      z = save.dtBingo; fresh = [];
     }
   }
+  if (monGot && !draws.some(d => d.item === 'ditto_mon')) setTimeout(() => gachaNotice('evmon', EV_MON), 2500);
   qAdd('gachas', n); persist(); cloudSave(); snd('gacha_roll');   // 바로 서버에도 저장
   zgBusy = true; setTimeout(() => { zgBusy = false; }, 600);
-  const rareHit = pityHit || draws.some(d => d.item === 'zygarde_egg' || d.item === 'zygarde_hammer') || rewards.some(x => x.r.item === 'zygarde_egg');
+  const rareHit = monGot > 0;
   const fx = $('gfx');
   fx.innerHTML = '';
   fx.classList.add('on');
   const res = document.createElement('div');
   res.className = 'card center zg-card'; res.style.cssText = 'max-width:680px;width:100%;max-height:92vh;overflow:auto;position:relative';
   res.innerHTML = `<div class="jua" style="font-size:24px">${n === 1 ? '빙고 뽑기!' : n + '연 빙고 뽑기!'}</div>
-    <div class="zg-balls">${draws.map((d, i) => `<div class="zg-ball ${d.item === 'zygarde_egg' || d.item === 'zygarde_hammer' ? 'rare' : ''}" style="animation-delay:${i * .12}s"><span class="n ${d.isNew ? '' : 'dup'}">${d.num}</span><div style="width:40px;margin:2px auto">${PP.itemArt(d.item, 40)}</div><div>${esc(itemName(d.item))}</div>${d.isNew ? '' : '<div class="small muted">이미 나온 숫자</div>'}</div>`).join('')}</div>
+    <div class="zg-balls">${draws.map((d, i) => `<div class="zg-ball ${d.item === 'ditto_mon' ? 'rare' : ''}" style="animation-delay:${i * .12}s"><span class="n ${d.isNew ? '' : 'dup'}">${d.num}</span><div style="width:40px;margin:2px auto">${evArt(d.item, 40)}</div><div>${esc(evName(d.item))}</div>${d.isNew ? '' : '<div class="small muted">이미 나온 숫자</div>'}</div>`).join('')}</div>
     <div style="display:flex;justify-content:center">${zgBoardHtml(z, fresh, zgLineCells(z))}</div>
     ${rewards.length ? `<div class="jua" style="font-size:22px;margin-top:10px;color:#ffe066">빙고! ${rewards.map(x => `${x.line === 12 ? '전체 빙고' : x.line + '줄'} → ${esc(zgRewardTxt(x.r))}`).join(' · ')}</div>` : `<div class="small" style="margin-top:8px">빙고 ${PP.bingoCount(z.marked)}줄 · 다음 줄 보상: ${esc(zgRewardTxt(G.lines[z.claimed + 1]))}</div>`}
-    ${pityHit ? '<div class="jua" style="font-size:24px;color:#ffb347;margin-top:6px">🔨 천장 달성! 지가르데 알 망치를 얻었어요!</div>' : ''}
-    ${full ? '<div class="jua" style="font-size:24px;color:#4fe06a;margin-top:6px">🎊 전체 빙고! 지가르데 알을 얻었어요! 새 빙고판이 시작돼요.</div>' : ''}
+    ${monGot ? `<div class="center" style="margin-top:8px"><div style="width:120px;margin:0 auto">${PP.art(EV_MON, { size: 120 })}</div><div class="jua" style="font-size:24px;color:#d8b4ff">✨ 메타몽(Lv${EV_LV})${monGot > 1 ? ' ' + monGot + '마리' : ''}를 얻었어요! 내 포켓몬에 들어왔어요.</div></div>` : ''}
+    ${pityHit ? '<div class="jua" style="font-size:20px;color:#ffb347;margin-top:6px">천장 달성! (메타몽 확정)</div>' : ''}
+    ${full ? '<div class="jua" style="font-size:22px;color:#4fe06a;margin-top:6px">🎊 전체 빙고! 새 빙고판이 시작돼요.</div>' : ''}
     <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="g-ok">확인</button>
       ${(save.bag.zg_ticket10 | 0) > 0 ? '<button class="btn purple" id="g-free">🎟 무료 10연</button>' : `<button class="btn yellow" id="g-again" ${save.coins < G.price * n ? 'disabled' : ''}>한 번 더 (${G.price * n})</button>`}</div>`;
   fx.appendChild(res);
@@ -1975,7 +2036,7 @@ function openBag() {
     const usable = !['ball', 'key', 'junk'].includes(it.kind);
     const toEnh = it.kind === 'enhance', toMat = it.kind === 'material', isPack = it.kind === 'pack', toLeg = it.kind === 'legend', isEgg = it.kind === 'egg', toEv = it.kind === 'event';
     d.innerHTML = `${PP.itemArt(id, 48)}<div style="flex:1"><div class="jua">${esc(it.name || id)} <span class="chip">${KIND_KO[it.kind] || ''}</span></div><div class="d">${esc(it.desc || '')}</div></div><div class="center"><div class="cnt">×${save.bag[id]}</div>${usable ? `<button class="btn small green">${it.kind === 'hold' ? '장착' : isPack ? '열기' : toEnh || toMat ? '강화하러' : toLeg ? '쓰러 가기' : isEgg ? '알 깨기' : toEv ? '뽑으러 가기' : '사용'}</button>` : ''}</div>`;
-    if (usable) d.querySelector('button').onclick = () => isPack ? openPackItem(id) : toMat ? (enhTab = 'enh', openEnhance()) : isEgg ? openZgEgg() : toEv ? (gachaTab = 'zygarde', openGacha()) : toEnh ? (enhTab = 'enh', enhUseTicket = true, openEnhance()) : toLeg ? (gachaTab = 'mon', openGacha()) : pickMonFor(id, () => openBag());
+    if (usable) d.querySelector('button').onclick = () => isPack ? openPackItem(id) : toMat ? (enhTab = 'enh', openEnhance()) : isEgg ? openZgEgg() : toEv ? (gachaTab = 'event', openGacha()) : toEnh ? (enhTab = 'enh', enhUseTicket = true, openEnhance()) : toLeg ? (gachaTab = 'mon', openGacha()) : pickMonFor(id, () => openBag());
     $('bag-list').appendChild(d);
   }
   show('bag');
@@ -2237,6 +2298,68 @@ function renderEnhPanel(anim) {
   };
 }
 
+
+// ======================================================================
+// 상점 + 시즌 1 배틀패스 (500코인). 패스 경험치: 배틀 승 60 · 패 30, 퀘스트 보상 받을 때 +50. 100XP = 1레벨, 30레벨.
+// 무료 보상은 누구나, 프리미엄 보상은 패스를 산 사람만. 시즌 끝(12/31)이 지나면 경험치·구매 멈춤 (이미 쌓인 보상은 받을 수 있음).
+// 저장: save.bp = { season, xp, prem, f:[받은 레벨], p:[받은 레벨] }
+// ======================================================================
+const BP_PRICE = 500, BP_MAX = 30, BP_PER = 100;
+function bpFree(L) { return L % 10 === 0 ? { item: 'ultraball', n: 1 } : L % 5 === 0 ? { coins: 40 } : L % 2 === 0 ? { item: 'pokeball', n: 2 } : { item: 'potion', n: 2 }; }
+function bpPrem(L) {
+  return L === 30 ? { item: 'masterball', n: 1 } : L === 25 ? { item: 'legend_ticket', n: 1 } : L === 10 || L === 20 ? { item: 'enhance_ticket', n: 1 } : L === 15 ? { item: 'zg_ticket10', n: 1 }
+    : L % 5 === 0 ? { coins: 150 } : L % 3 === 0 ? { item: 'rarecandy', n: 3 } : L % 2 === 0 ? { item: 'ultraball', n: 1 } : { coins: 40 };
+}
+function bpState() {
+  if (!save.bp || save.bp.season !== SEASON) save.bp = { season: SEASON, xp: 0, prem: false, f: [], p: [] };
+  return save.bp;
+}
+const bpLevel = () => Math.min(BP_MAX, Math.floor(bpState().xp / BP_PER));
+function bpAddXp(n) {
+  if (!save || Date.now() > SEASON_END) return 0;
+  const B = bpState(), before = bpLevel(); B.xp = Math.min(BP_MAX * BP_PER, (B.xp | 0) + n);
+  return bpLevel() - before;
+}
+const bpRewTxt = r => r.coins ? `${r.coins}코인` : `${itemName(r.item)}${r.n > 1 ? ' ×' + r.n : ''}`;
+const bpRewArt = r => r.coins ? '<span class="coin" style="font-size:15px"><i></i></span>' : PP.itemArt(r.item, 34);
+function bpGive(r) { if (r.coins) save.coins += r.coins; else bagAdd(r.item, r.n || 1); }
+function bpClaimable() { const B = bpState(), lv = bpLevel(); let n = 0; for (let L = 1; L <= lv; L++) { if (!B.f.includes(L)) n++; if (B.prem && !B.p.includes(L)) n++; } return n; }
+function openShop() {
+  const B = bpState(), lv = bpLevel(), ended = Date.now() > SEASON_END, cur = B.xp % BP_PER;
+  const rows = Array.from({ length: BP_MAX }, (_, i) => {
+    const L = i + 1, fr = bpFree(L), pr = bpPrem(L), open = L <= lv;
+    const cell = (r, got, can, kind, lock) => `<div class="bp-c ${got ? 'got' : can ? 'can' : ''} ${lock ? 'lock' : ''}" ${can ? `data-bp="${kind}${L}"` : ''}>${bpRewArt(r)}<span>${esc(bpRewTxt(r))}</span>${got ? '<em>✔</em>' : can ? '<em>받기</em>' : lock ? '<em>🔒</em>' : ''}</div>`;
+    return `<div class="bp-row ${open ? 'open' : ''} ${L === lv + 1 ? 'next' : ''}"><b>${L}</b>${cell(fr, B.f.includes(L), open && !B.f.includes(L), 'f', false)}${cell(pr, B.p.includes(L), open && B.prem && !B.p.includes(L), 'p', !B.prem)}</div>`;
+  }).join('');
+  const box = modal(`<h3>🛒 상점</h3>
+    <div class="bp-head">
+      <div><div class="jua" style="font-size:22px">🎫 시즌 ${SEASON} 배틀패스</div>
+        <div class="small">${ended ? '시즌이 끝났어요. 남은 보상만 받을 수 있어요.' : `12월 31일까지 · ${seasonLeft()}`}</div>
+        <div class="jua" style="margin-top:4px">레벨 <b style="font-size:22px">${lv}</b> / ${BP_MAX}</div>
+        <div class="bp-bar"><i style="width:${lv >= BP_MAX ? 100 : cur / BP_PER * 100}%"></i><span>${lv >= BP_MAX ? 'MAX' : cur + ' / ' + BP_PER + ' XP'}</span></div>
+        <div class="small muted">배틀 승 +60 · 패 +30 · 퀘스트 보상 받기 +50 XP</div></div>
+      <div class="center">${B.prem ? '<div class="jua" style="font-size:20px;color:#b8860b">👑 프리미엄 패스 보유</div>' : `<button class="btn yellow" id="bp-buy" style="font-size:20px" ${ended ? 'disabled' : ''}>프리미엄 패스 구매<br><span class="coin" style="font-size:17px"><i></i>${BP_PRICE}</span></button><div class="small" style="margin-top:4px">사면 지금까지 레벨의 보상도 다 받아요!<br>마스터볼 · 전설 확정권 · 확정강화권 2장 · 코인 470 등</div>`}</div>
+    </div>
+    <div class="bp-cols"><span></span><span class="jua">무료</span><span class="jua">👑 프리미엄</span></div>
+    <div class="bp-list">${rows}</div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px">${bpClaimable() ? '<button class="btn green" id="bp-all">모두 받기</button>' : ''}<button class="btn" id="bp-x">닫기</button></div>`);
+  box.querySelector('#bp-x').onclick = closeModal;
+  const buy = box.querySelector('#bp-buy');
+  if (buy) buy.onclick = async () => {
+    if (save.coins < BP_PRICE) return toast(`코인이 부족해요 (${BP_PRICE}코인 필요)`);
+    if (!(await confirmBox(`${BP_PRICE}코인으로 시즌 ${SEASON} 프리미엄 배틀패스를 살까요?`, '구매!'))) return openShop();
+    if (save.coins < BP_PRICE || bpState().prem) return openShop();
+    save.coins -= BP_PRICE; bpState().prem = true; persist(); if (account.user) cloudSave();
+    snd('gacha_rare'); toast('👑 프리미엄 배틀패스를 샀어요!'); refreshCoins(); openShop();
+  };
+  const claim = (kind, L) => { const B2 = bpState(); if (L > bpLevel()) return false; const arr = kind === 'p' ? B2.p : B2.f; if (arr.includes(L) || (kind === 'p' && !B2.prem)) return false; arr.push(L); bpGive(kind === 'p' ? bpPrem(L) : bpFree(L)); return true; };
+  box.querySelectorAll('[data-bp]').forEach(c => c.onclick = () => { const k = c.dataset.bp; if (claim(k[0], +k.slice(1))) { persist(); SFX.coin(); refreshCoins(); openShop(); } });
+  const all = box.querySelector('#bp-all');
+  if (all) all.onclick = () => { let n = 0; for (let L = 1; L <= bpLevel(); L++) { if (claim('f', L)) n++; if (claim('p', L)) n++; } persist(); if (account.user) cloudSave(); SFX.coin(); toast(`보상 ${n}개를 받았어요!`); refreshCoins(); openShop(); };
+  const nx = box.querySelector('.bp-row.next') || box.querySelector('.bp-row.open:last-of-type'); if (nx) nx.scrollIntoView({ block: 'center' });
+}
+function refreshCoins() { if ($('m-coins')) $('m-coins').textContent = save.coins; if ($('dk-coins')) $('dk-coins').textContent = save.coins; }
+
 // ---------- quests ----------
 const QUESTS = [
   { id: 'battle3', text: '오늘 배틀 3판 하기', stat: 'battles', goal: 3 },
@@ -2290,7 +2413,7 @@ function openQuests(stampIdx) {
     const b = w.querySelector('button');
     if (b && done) b.onclick = () => {
       if (q.claimed) return;
-      q.claimed = true; save.coins += q.reward; persist(); SFX.coin(); qDot();
+      q.claimed = true; save.coins += q.reward; bpAddXp(50); persist(); SFX.coin(); qDot();
       toast(`퀘스트 완료! 코인 +${q.reward}`);
       openQuests(i);
       snd('stamp');
@@ -2408,7 +2531,7 @@ function waitable(ctx) {   // promise registered so we can abort pending waits
 }
 function abortBattle(ctx, reason) { if (ctx.dead) return; ctx.dead = true; for (const r of [...ctx.waits]) r(new Abort(reason)); ctx.waits.clear(); }
 const pos = s => s === B.me ? 'me' : 'op';
-function viewFrom(b) { return { sides: b.sides.map(s => ({ name: s.name, active: s.active, shields: s.shields | 0, team: s.team.map(m => ({ species: m.species, level: m.level, hp: m.hp, maxHp: m.maxHp, status: m.status, enh: m.enh || 0, ult: m.ult | 0 })) })) }; }
+function viewFrom(b) { return { sides: b.sides.map(s => ({ name: s.name, active: s.active, shields: s.shields | 0, tf: (s.volatile && s.volatile.tfSpecies) || null, team: s.team.map(m => ({ species: m.species, level: m.level, hp: m.hp, maxHp: m.maxHp, status: m.status, enh: m.enh || 0, ult: m.ult | 0 })) })) }; }
 const ULT_MAX = () => PP.ULT_COST || 300;
 function shieldSvg(size, off) { return `<svg class="shi${off ? ' off' : ''}" width="${size}" height="${Math.round(size * 1.15)}" viewBox="0 0 20 23" aria-hidden="true"><path d="M10 1.5 L18 4.5 Q18.3 15 10 21.5 Q1.7 15 2 4.5 Z" fill="${off ? '#ccc' : '#7cc4ff'}" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/><path d="M10 4.5 L10 18" stroke="#fff" stroke-width="1.6" opacity=".7"/></svg>`; }
 function ultGaugeHtml(m, sh) { const r = Math.min(1, (m.ult | 0) / ULT_MAX()); return `<div class="ultg${r >= 1 ? ' full' : ''}"><span>${r >= 1 ? '궁극기!' : '궁극기'}</span><div class="ub"><i style="width:${r * 100}%"></i></div><em class="shn" title="남은 방어막 ${sh | 0}개">${Array.from({ length: PP.ULT_SHIELDS || 2 }, (_, i) => shieldSvg(11, i >= (sh | 0))).join('')}</em></div>`; }
@@ -2462,7 +2585,8 @@ function setHp(s) {
 function renderSprite(s) {
   const P = pos(s), S = B.view.sides[s], m = S.team[S.active], el = $('sp-' + P);
   el.className = 'sprite ' + P;
-  el.innerHTML = m ? PP.art(m.species, { flip: P === 'op', size: 200 }) : '';
+  const tf = m && S.tf && PP.SPECIES[S.tf] ? S.tf : null;   // 변신 중이면 변신한 모습 (메타몽은 보라색 + 메타몽 얼굴)
+  el.innerHTML = m ? PP.art(tf || m.species, { flip: P === 'op', size: 200, ditto: !!(tf && (PP.SPECIES[m.species] || {}).dittoTf) }) : '';
   if (m && m.hp <= 0) el.classList.add('faint');
 }
 function renderAll() { for (const s of [0, 1]) { renderSprite(s); renderInfo(s); } }
@@ -2519,13 +2643,20 @@ async function playEvent(e) {
     case 'status': { const S = V.sides[e.side], m = S.team[S.active]; if (m) m.status = e.status || null; renderInfo(e.side); snd(e.status ? 'status' : 'cure', { status: e.status }); if (e.status) floaty(pos(e.side), STATUS_KO[e.status] || e.status, '#7b3fa0'); await sleep(350); break; }
     case 'stat': { const up = e.change > 0; floaty(pos(e.side), `${STAT_KO[e.stat] || e.stat} ${(up ? '▲' : '▼').repeat(Math.min(3, Math.abs(e.change)))}`, up ? '#c0392b' : '#2a5db0'); snd(up ? 'statup' : 'statdown'); await sleep(450); break; }
     case 'faint': {
-      const S = V.sides[e.side], m = S.team[S.active]; if (m) m.hp = 0; SFX.faint();
+      const S = V.sides[e.side], m = S.team[S.active]; if (m) m.hp = 0; SFX.faint(); S.tf = S.tf && null;
       const P = pos(e.side), fx = battleFx({ move: 'faint', to: spriteCenter(P), from: spriteCenter(P), side: P === 'me' ? 0 : 1 });
       $('sp-' + P).classList.add('faint'); setHp(e.side); await sleep(750); await fx; break;
     }
+    case 'tf': {   // 변신: 꿀렁 → 새 모습
+      const S = V.sides[e.side], m = S.team[S.active], el = $('sp-' + pos(e.side));
+      if (el.animate) await el.animate([{ transform: 'scale(1,1)' }, { transform: 'scale(1.25,.55)' }, { transform: 'scale(.6,1.3)' }, { transform: 'scale(1,1)' }], { duration: 520, easing: 'ease-in-out' }).finished.catch(() => {});
+      S.tf = e.to || null; if (m && e.maxHp) { m.maxHp = e.maxHp; m.hp = e.hp; }
+      renderSprite(e.side); setHp(e.side); snd('switch');
+      floaty(pos(e.side), '변신!', '#8f63b8'); await sleep(450); break;
+    }
     case 'switch': {
       const el = $('sp-' + pos(e.side)); el.classList.add('out'); await sleep(300);
-      V.sides[e.side].active = e.index; renderSprite(e.side); renderInfo(e.side);
+      V.sides[e.side].tf = null; V.sides[e.side].active = e.index; renderSprite(e.side); renderInfo(e.side);
       const el2 = $('sp-' + pos(e.side)); el2.classList.add('out'); void el2.offsetWidth; el2.classList.remove('out'); snd('switch');
       const P = pos(e.side), fx = battleFx({ move: 'switch-in', to: spriteCenter(P), from: spriteCenter(P), side: P === 'me' ? 0 : 1 });
       await sleep(380); await fx; break;
@@ -2964,7 +3095,7 @@ function finishBattle(ctx, r) {
   if (ctx.cleanup) try { ctx.cleanup(); } catch (e) {}
   const me = ctx.me, b = ctx.battle;
   const win = r.winner === me, lose = r.winner === 1 - me;
-  let coins = 0, ptsDelta = 0, caughtMon = null;
+  let coins = 0, ptsDelta = 0, caughtMon = null, placeInfo = null;
   const oldPts = save.rankPts;
   if (ctx.mode === 'wild') {
     const wm = b.caught && typeof b.caught === 'object' ? b.caught : b.sides[1].team[0];
@@ -2977,8 +3108,15 @@ function finishBattle(ctx, r) {
     coins = win ? rint(60, 120) : rint(15, 35);
     let perf = 0.5; try { perf = clamp(+PP.performance(b, me) || 0, 0, 1); } catch (e) {}
     if (r.perf != null) perf = r.perf;
-    ptsDelta = win ? clamp(Math.round(50 * perf), 0, 50) : -clamp(Math.round(50 * (1 - perf)), 0, 50);
-    save.rankPts = Math.max(0, save.rankPts + ptsDelta);
+    if (!isPlaced()) {   // 배치 경기: 승수 × 100 + 평균 성과 × 50 → 첫 점수 (0승 브론즈 ~ 3승 플래티넘)
+      const P = save.placement = save.placement || { n: 0, w: 0, perf: 0 };
+      P.n = (P.n | 0) + 1; if (win) P.w = (P.w | 0) + 1; P.perf = (+P.perf || 0) + perf;
+      placeInfo = { n: P.n, w: P.w | 0, done: P.n >= PLACE_N };
+      if (placeInfo.done) save.rankPts = (P.w | 0) * 100 + Math.round(50 * P.perf / P.n);
+    } else {
+      ptsDelta = win ? clamp(Math.round(50 * perf), 0, 50) : -clamp(Math.round(50 * (1 - perf)), 0, 50);
+      save.rankPts = Math.max(0, save.rankPts + ptsDelta);
+    }
   }
   let towerGot = null;
   if (ctx.mode === 'tower' && win) towerGot = towerClear(TW.floor);
@@ -2995,6 +3133,7 @@ function finishBattle(ctx, r) {
     if (ctx.mode === 'ranked') qAdd('ranked', 1);
   }
   const exps = applyExp(ctx, win || !!caughtMon);
+  const bpUp = (win || lose || caughtMon) ? bpAddXp(win || caughtMon ? 60 : 30) : 0;
   if (ctx.mode === 'normal') save.firstNormalDone = true;
   persist();
   win || caughtMon ? SFX.win() : SFX.lose();
@@ -3003,12 +3142,17 @@ function finishBattle(ctx, r) {
   const oldT = tierOf(oldPts), newT = tierOf(save.rankPts);
   let html = `<div class="result-title ${win || caughtMon ? '' : 'lose'}">${title}</div>`;
   if (r.note) html += `<p class="center jua">${esc(r.note)}</p>`;
+  if (bpUp) html += `<div class="center jua" style="color:#b8860b;margin:4px 0">🎫 배틀패스 레벨 업! (Lv${bpLevel()}) 상점에서 보상을 받으세요</div>`;
   if (zgFree) html += `<div class="center" style="margin:6px 0"><span style="display:inline-block;width:40px;vertical-align:middle">${PP.itemArt('zg_ticket10', 40)}</span> <b class="jua">오늘의 일반전 보상: 지가르데 뽑기 10연 무료권!</b></div>`;
   if (caughtMon) html += `<div class="center">${PP.art(caughtMon.species, { size: 130 })}<div class="jua" style="font-size:20px">${monName(caughtMon)} Lv${caughtMon.level}을(를) 잡았다!</div></div>`;
   if (coins) html += `<p class="center"><span class="coin countup"><i></i>+<span id="res-coins">0</span></span></p>`;
   if (ctx.mode === 'tower') html += towerResultHtml(towerGot, win);
   if (ctx.mode === 'league' && (win || lose)) html += `<div class="center jua" id="res-league" style="font-size:20px;margin:6px 0">🏟 ${lgTeamTxt(save.leagueTeam)} 팀 점수 올리는 중…</div>`;
-  if (ctx.mode === 'ranked') {
+  if (ctx.mode === 'ranked' && placeInfo) {
+    html += `<div class="center jua" style="font-size:24px">🏆 시즌 ${SEASON} 배치 경기 ${placeInfo.n} / ${PLACE_N} · ${placeInfo.w}승</div>
+      <div class="center" style="margin:6px 0">${Array.from({ length: PLACE_N }, (_, i) => `<span class="chip" style="font-size:18px;background:${i < placeInfo.n ? '#ffe9a8' : '#eee'}">${i < placeInfo.n ? '✔' : '?'}</span>`).join(' ')}</div>
+      ${placeInfo.done ? `<div class="center jua" style="font-size:22px">배치 완료! 시즌 ${SEASON} 티어는…</div><div class="tierbox" id="res-tier"><span class="tier" style="background:#e8e2d4"><b></b>???</span></div>` : `<div class="center small">${PLACE_N - placeInfo.n}판 더 하면 티어가 정해져요!</div>`}`;
+  } else if (ctx.mode === 'ranked') {
     html += `<div class="center jua" style="font-size:26px;color:${ptsDelta >= 0 ? '#2f8a2f' : '#b03020'}">${ptsDelta >= 0 ? '+' : ''}${ptsDelta}점</div>
       <div class="tierbox" id="res-tier">${tierBadge(oldPts)}</div>
       <div class="ptsbar"><i id="res-bar" style="width:${newT === 6 ? 100 : oldPts % 100}%"></i></div>`;
@@ -3018,7 +3162,9 @@ function finishBattle(ctx, r) {
   html += `<div class="center" style="margin-top:14px"><button class="btn ${reward ? 'green' : ''}" id="res-ok" style="font-size:22px">${reward ? '보상 덤불 고르기!' : '확인'}</button></div>`;
   $('res-box').innerHTML = fixJosa(html);
   show('result');
-  if (ctx.mode === 'ranked') {
+  if (ctx.mode === 'ranked' && placeInfo && placeInfo.done) {
+    setTimeout(() => { const tb = $('res-tier'); if (!tb) return; tb.innerHTML = `${tierBadge(save.rankPts)} <span class="jua" style="font-size:24px">${TIERS[tierOf(save.rankPts)]}!</span>`; tb.firstElementChild.classList.add('tierup'); SFX.win(); }, 1400);
+  } else if (ctx.mode === 'ranked') {
     setTimeout(() => {
       const bar = $('res-bar'); if (bar) bar.style.width = (newT === 6 ? 100 : save.rankPts % 100) + '%';
       if (newT !== oldT) {
@@ -3583,7 +3729,7 @@ function raidLog(t) { const l = $('rd-log'); if (!l) return; l.textContent = t; 
 
 // ======================================================================
 // 뽑기 공지 (카트라이더 식): 좋은 것이 나오면 접속한 모두에게 "OOO님이 □□를 뽑았습니다!" 띠 공지. 전체 채팅 채널 'notice' 이벤트.
-const NOTICE_ITEMS = { masterball: 1, legend_ticket: 1, enhance_ticket: 1, zygarde_egg: 1, zygarde_hammer: 1, zg_ticket10: 0 };
+const NOTICE_ITEMS = { masterball: 1, legend_ticket: 1, enhance_ticket: 1, ditto_mon: 1, zg_ticket10: 0 };
 function gachaNotice(kind, id) {
   const p = { name: save && save.name || '트레이너', kind, id };
   showNotice(p);
@@ -3596,9 +3742,10 @@ function showNotice(p) {
   NOTICE_Q.push(p); if (NOTICE_Q.length > 1) return;
   const run = () => {
     const q = NOTICE_Q[0]; if (!q) return;
-    const isMon = q.kind === 'raid', nm = isMon ? (PP.SPECIES[q.id] || {}).name : (PP.ITEMS[q.id] || {}).name;
+    if (q.id === 'ditto_mon') { q.kind = 'evmon'; q.id = 'ditto'; }
+    const isMon = q.kind === 'raid' || q.kind === 'evmon', nm = isMon ? (PP.SPECIES[q.id] || {}).name : (PP.ITEMS[q.id] || {}).name;
     const el = document.createElement('div'); el.className = 'pp-notice';
-    el.innerHTML = `<span class="pn-ic">${isMon ? PP.art(q.id, { size: 40, still: true }) : PP.itemArt(q.id, 40)}</span><span class="pn-tx">📢 <b>${esc(String(q.name).slice(0, 12))}</b>님이 <em>${esc(nm || q.id)}</em>${isMon ? '를 잡았습니다!' : '을(를) 뽑았습니다!'}</span>`;
+    el.innerHTML = `<span class="pn-ic">${isMon ? PP.art(q.id, { size: 40, still: true }) : PP.itemArt(q.id, 40)}</span><span class="pn-tx">📢 <b>${esc(String(q.name).slice(0, 12))}</b>님이 <em>${esc(nm || q.id)}</em>${q.kind === 'raid' ? '를 잡았습니다!' : '을(를) 뽑았습니다!'}</span>`;
     document.body.appendChild(el); try { snd('coin'); } catch (e) {}
     setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); NOTICE_Q.shift(); run(); }, 400); }, 4200);
   };
@@ -3707,8 +3854,7 @@ function openPlay() {
   const f = towerFloor();
   const box = modal(`<h3>⚔ 플레이</h3><div class="pl-modes">
     <button class="pl-mode" data-p="normal" style="background:#ffd98a"><span class="em">⚔</span><span><b>일반전</b><small>방 만들기 · 방 들어가기 · 이기면 코인 50~100</small></span></button>
-    <button class="pl-mode" data-p="ranked" style="background:#bcd8ff"><span class="em">🏆</span><span><b>경쟁전</b><small>점수로 티어 올리기 · ${esc(TIERS[myTier()])}</small></span></button>
-    <button class="pl-mode" data-p="tower" style="background:#c9f0b8"><span class="em">🗼</span><span><b>포켓타워</b><small>${f > TOWER_TOP ? '정복 완료!' : f + '층 도전 중'} · 50층 루나아라 · 80층 자시안 · 100층 자마젠타</small></span></button>
+    <button class="pl-mode" data-p="ranked" style="background:#bcd8ff"><span class="em">🏆</span><span><b>경쟁전</b><small>시즌 ${SEASON} (12월 31일까지 · ${seasonLeft()}) · ${esc(tierLabel())}</small></span></button>
   </div><div class="row" style="justify-content:flex-end"><button class="btn" id="pl-x">닫기</button></div>`);
   box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { snd('click'); closeModal(); goTo(b.dataset.p); });
   box.querySelector('#pl-x').onclick = closeModal;
@@ -3848,7 +3994,7 @@ async function openLeague() {
 // MATCHMAKING + ONLINE
 // ======================================================================
 const MM = { on: false };
-const myTier = () => tierOf(save.rankPts);
+const myTier = () => isPlaced() ? tierOf(save.rankPts) : null;
 function mmCleanup() {
   clearInterval(MM.iv); MM.on = false;
   if (MM.ch && sb) { const ch = MM.ch; setTimeout(() => { try { sb.removeChannel(ch); } catch (e) {} }, 600); }
@@ -3861,7 +4007,7 @@ function startMatch(mode) {
   mmCleanup();
   Object.assign(MM, { on: true, mode, start: Date.now(), offer: null, busy: false, ready: false, room: null });
   $('mt-title').textContent = mode === 'ranked' ? '경쟁전 상대 찾는 중…' : mode === 'league' ? '🏟 포켓리그 상대 찾는 중…' : '일반전 상대 찾는 중…';
-  $('mt-info').innerHTML = `${esc(save.name)} · ${TIERS[myTier()]}${isBeginner() ? ' · 🔰 초보끼리 매칭' : ''}`;
+  $('mt-info').innerHTML = `${esc(save.name)} · ${esc(tierLabel())}${isBeginner() ? ' · 🔰 초보끼리 매칭' : ''}`;
   $('mt-ai').textContent = mode === 'ranked' ? 'AI와 연습 (점수 없음)' : 'AI 트레이너와 대전';
   $('mt-status').textContent = sb ? '매칭 서버 연결 중…' : '매칭 서버에 연결할 수 없어요';
   $('mt-ai').style.display = (!sb && mode !== 'ranked') ? '' : 'none';
@@ -4119,7 +4265,7 @@ function joinRoom(room, isHost, oppId) {
       case 'hello':
         net.oppName = String(m.name || '상대').slice(0, 12);
         if (net.started) break;
-        net.oppTeam = m.team; net.oppTier = m.tier | 0;
+        net.oppTeam = m.team; net.oppTier = m.tier == null ? null : m.tier | 0;
         if (!isHost) link.send({ t: 'hello', name: save.name, team: myTeam, tier: myTier() });
         if (!useAccept) { if (isHost) hostStart(); break; }
         if (!net.shown) {
@@ -4292,7 +4438,7 @@ function chatStatus() {
 function cleanText(t) { return String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80); }
 function chatRecv(room, p, mine) {
   if (!p || typeof p !== 'object') return;
-  const msg = { name: cleanText(p.name).slice(0, 12) || '???', tier: Math.max(0, Math.min(6, p.tier | 0)), text: cleanText(p.text), ts: +p.ts || Date.now(), me: !!mine, sys: !!p.sys };
+  const msg = { name: cleanText(p.name).slice(0, 12) || '???', tier: p.tier == null ? null : Math.max(0, Math.min(6, p.tier | 0)), text: cleanText(p.text), ts: +p.ts || Date.now(), me: !!mine, sys: !!p.sys };
   if (!msg.text) return;
   const log = CHAT.logs[room]; log.push(msg); if (log.length > 50) log.shift();
   const visible = CHAT.open && CHAT.tab === room;
@@ -4307,7 +4453,7 @@ function chatRender() {
   if (!log.length) { const d = document.createElement('div'); d.className = 'note sys'; d.textContent = CHAT.tab === 'battle' ? '상대에게 인사해 보자!' : '아직 메시지가 없어요'; box.appendChild(d); }
   for (const m of log) {
     const d = document.createElement('div'); d.className = 'note' + (m.me ? ' me' : '') + (m.sys ? ' sys' : '');
-    if (!m.sys) { const w = document.createElement('span'); w.className = 'who'; w.textContent = `${m.name} · ${TIERS[m.tier]}`; /* 채팅엔 보낸 사람 id가 없어 👑 표시 안 함 */ d.appendChild(w); }
+    if (!m.sys) { const w = document.createElement('span'); w.className = 'who'; w.textContent = `${m.name} · ${m.tier == null ? '배치 중' : TIERS[m.tier]}`; /* 채팅엔 보낸 사람 id가 없어 👑 표시 안 함 */ d.appendChild(w); }
     d.appendChild(document.createTextNode(m.text));
     box.appendChild(d);
   }
@@ -4327,7 +4473,7 @@ function chatSend(text) {
   if (!text || !save) return false;
   const now = Date.now();
   if (now - CHAT.last < 1000) { $('chat-status').textContent = '조금 천천히! (1초에 1개)'; return false; }
-  const msg = { name: save.name, tier: tierOf(save.rankPts), text, ts: now };
+  const msg = { name: save.name, tier: myTier(), text, ts: now };
   if (CHAT.tab === 'battle') {
     if (!CHAT.battleSend) return false;
     CHAT.battleSend(msg);
@@ -4403,13 +4549,15 @@ if (typeof PP.uiArt === 'function') {
 // ---------- 메인 메뉴 (PC·모바일 같은 레이아웃) ----------
 const canHover = () => window.matchMedia('(hover:hover)').matches;
 const isDesk = () => window.matchMedia('(min-width:900px)').matches;
-const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n5';
+const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n6';
 const NEWS = [
-  { tag: '새 모드', ttl: '포켓타워 100층 도전!', txt: '플레이 → 포켓타워! 층마다 코인·볼·사탕, 10층마다 보스. 50층 루나아라 · 80층 자시안 · 100층 자마젠타를 손에 넣자!', pics: ['lunala', 'zacian', 'zamazenta'], go: 'tower', btn: '포켓타워 가기' },
+  { tag: '시즌 1', ttl: '경쟁전 시즌 1 시작!', txt: '프리시즌이 끝나고 정식 시즌 1이 시작됐어요 (12월 31일까지)! 모든 티어가 초기화됐어요. 경쟁전 배치 3판을 하면 새 티어가 정해져요.', items: ['masterball'], go: 'ranked', btn: '경쟁전 하러 가기' },
+  { tag: '상점', ttl: '시즌 1 배틀패스 출시!', txt: '배틀하고 퀘스트를 끝내면 패스 레벨이 올라요. 무료 보상은 누구나! 500코인 프리미엄 패스면 마스터볼 · 전설 확정권 · 확정강화권까지!', items: ['legend_ticket', 'enhance_ticket'], go: 'shop', btn: '상점 가기' },
+  { tag: '이벤트', ttl: '메타몽 빙고 뽑기 오픈!', txt: '1회 10코인 · 10연 100코인! 줄을 채우면 보상, 전체 빙고면 메타몽이 바로 내 포켓몬으로! 메타몽은 변신해서 상대 능력의 80%로 싸워요. 일반전 하루 한 판이면 무료 10연권!', pics: ['ditto'], go: 'event', btn: '빙고 뽑으러 가기' },
   { tag: '새 포켓몬', ttl: '치코리타 · 흥나숭 · 나몰빼미', txt: '풀 타입 친구들이 덤불에 숨었어요! 포켓몬 얻기에서 만나 보세요.', pics: ['chikorita', 'grookey', 'rowlet'], go: 'mon', btn: '포켓몬 얻으러 가기' },
   { tag: '새 모드', ttl: '포켓리그 개막!', txt: '세 팀 중 하나를 골라 매일 저녁 7시~9시 리그전! 이기면 팀 +30점. 매주 1등 팀은 모두 600코인 + 하이퍼볼 2개!', items: ['ultraball'], go: 'league', btn: '포켓리그 가기' },
   { tag: '새 포켓몬', ttl: '메가뮤츠 X · Y 출현!', txt: '야생에서 뮤츠가 나타나면 30% 확률로 메가진화한 모습! X일지 Y일지는 무작위. 볼로 잡으면 메가 모습 그대로 내 포켓몬이 돼요.', pics: ['mewtwo_mega_x', 'mewtwo_mega_y'], go: 'mon', btn: '포켓몬 얻으러 가기' },
-  { tag: '이벤트', ttl: '지가르데 빙고 뽑기 오픈!', txt: '1회 10코인 · 10연 100코인! 뽑을 때마다 빙고 숫자를 모아 줄 보상을 받고, 전체 빙고면 지가르데 알! 알은 같은 뽑기에서 나오는 망치로 깨요. 일반전 하루 한 판이면 무료 10연권!', items: ['zygarde_egg', 'zygarde_hammer', 'zg_ticket10'], go: 'zygarde', btn: '빙고 뽑으러 가기' },
+
   { tag: '새 포켓몬', ttl: '레쿠쟈 · 가이오가 · 그란돈 등장!', txt: '하늘·바다·대지의 전설 포켓몬이 덤불에 숨었어요. 가이오가·그란돈은 400코인으로 원시회귀!', pics: ['rayquaza', 'kyogre', 'groudon'], go: 'mon', btn: '포켓몬 얻으러 가기' },
   { tag: '새 포켓몬', ttl: '파이리 등장 + 리자몽 진화', txt: '이제 파이리를 첫 파트너로 고를 수 있어요. 코인을 모아 리자드(50) → 리자몽(150)으로 진화!', pics: ['charmander', 'charmeleon', 'charizard'], go: 'evo', btn: '진화하러 가기' },
   { tag: '뽑기', ttl: '볼 뽑기 & 전설 확정권 출시', txt: '볼 뽑기 30코인 — 마스터볼 1%! 스페셜 뽑기에서 전설 확정권(1%)을 얻으면 덤불 3개가 모두 전설!', items: ['pokeball', 'masterball', 'legend_ticket'], go: 'ball', btn: '뽑으러 가기' },
@@ -4432,7 +4580,7 @@ function dkOpen(key) {
 function openAccount() {
   const box = modal(`<h3>계정</h3><div class="row" style="align-items:center;gap:12px">${save && save.mons[0] ? `<div style="width:90px">${PP.art((monByUid(save.team[0]) || save.mons[0]).species, { size: 90 })}</div>` : ''}
     <div><div class="jua" style="font-size:24px">${esc(save.name)}${isOwner() ? ownerBadge(save.name) : ''} ${account.user ? '' : '<span class="chip">게스트</span>'}</div>
-    <div>${tierBadge(save.rankPts)}</div><div class="small">${save.wins}승 ${save.losses}패 · 포켓몬 ${save.mons.length}마리 · 코인 ${save.coins}</div>
+    <div>${myTierBadge()}</div><div class="small">${save.wins}승 ${save.losses}패 · 포켓몬 ${save.mons.length}마리 · 코인 ${save.coins}</div>
     <div class="small muted">${account.user ? '로그인되어 있어요. 저장이 계정에 보관돼요.' : '게스트 — 이 기기에만 저장돼요.'}</div></div></div>
     ${account.user ? '' : '<div class="center" style="margin-top:10px"><button class="btn blue" id="ac-move">게스트 기록 계정으로 옮기기</button></div>'}
     ${isOwner() ? '<div class="center" style="margin-top:8px"><button class="btn purple" id="ac-admin">👑 관리자</button></div>' : ''}
@@ -4448,7 +4596,6 @@ function openHelp() {
     <h4>🏆 일반전 · 경쟁전</h4><p>일반전은 방을 만들거나 방 번호로 들어가서 해요. 이기면 코인을 많이 받아요. 모든 포켓몬이 Lv30이 되기 전에는 🔰 초보끼리만 만나요. 경쟁전은 성과에 따라 점수가 오르내리고, 100점마다 티어가 올라가요 (브론즈 → 포켓챔피언).</p>
     <h4>🎁 뽑기</h4><p>일반 뽑기(회복약·사탕), 스페셜 뽑기(지닌 물건·확정권), 볼 뽑기(몬스터볼~마스터볼). 포켓몬 얻기는 덤불을 골라 야생 포켓몬과 배틀하고 볼로 잡아요.</p>
     <h4>🔨 강화 · 진화</h4><p>코인으로 강화해 능력치를 올려요 (일반 +10 · 희귀 +14 · 전설 +20, +11부터 이상한사탕 필요). 레벨은 배틀 경험치로 오르고 최대 Lv50, 레벨이 되면 진화해요 (전설 폼은 코인).</p><p class="small muted">버전 v${APP_VERSION}</p>
-    <h4>🗼 포켓타워</h4><p>메인의 플레이 → 포켓타워. AI 트레이너를 이기며 100층까지! 층마다 코인·볼·사탕, 10층마다 보스. 50층 루나아라, 80층 자시안, 100층 자마젠타 (야생에선 안 나와요).</p>
     <h4>🏟 포켓리그</h4><p>세 팀(크레용 드래곤즈 · 연필 썬더볼츠 · 종이학 웨이브) 중 하나에 들어가 매일 저녁 7시~9시에 리그전! 이기면 팀 +30점, 져도 +10점. 매주 1등 팀은 600코인 + 하이퍼볼 2개.</p>
     <h4>📝 퀘스트</h4><p>매일 밤 12시(한국 시간)에 새 퀘스트 3개. 끝내면 코인 보상!</p>
     <h4>⌨ 조작 (PC)</h4><p>↑/↓ 로 메뉴 이동, Enter 로 열기, Esc 로 뒤로 가기.</p></div>
@@ -4469,16 +4616,17 @@ function newsShow(i) {
   document.querySelectorAll('#dk-dots i').forEach((d, j) => d.classList.toggle('on', j === newsIdx));
 }
 function newsGo(n) {
-  if (n.go === 'mon' || n.go === 'ball' || n.go === 'zygarde') { gachaTab = n.go; openGacha(); }
+  if (n.go === 'mon' || n.go === 'ball' || n.go === 'event') { gachaTab = n.go; openGacha(); }
   else if (n.go === 'evo') { enhTab = 'evo'; openEnhance(); }
   else if (n.go === 'league') openLeague();
-  else if (n.go === 'tower') openTower();
+  else if (n.go === 'ranked') startMatch('ranked');
+  else if (n.go === 'shop') openShop();
 }
 function renderDesk() {
   if (!save) return;
   $('dk-name').innerHTML = esc(save.name) + (isOwner() ? ownerBadge(save.name) : '') + (account.user ? '' : ' <span class="chip">게스트</span>');
   $('dk-coins').textContent = save.coins;
-  $('dk-tier').innerHTML = tierBadge(save.rankPts);
+  $('dk-tier').innerHTML = myTierBadge();
   $('dk-rec').textContent = `${save.wins}승 ${save.losses}패`;
   const lead = monByUid(save.team[0]) || save.mons[0];
   $('dk-pill').innerHTML = `👤 ${esc(save.name)} · ${lead ? esc(sp(lead.species).name) + ' Lv' + lead.level : ''} · 계정`;
@@ -4540,7 +4688,7 @@ function shellUpdate(id) {
   document.body.classList.toggle('dkshell', on);
   if (!on) return;
   $('dk-s-name').innerHTML = esc(save.name) + (isOwner() ? ownerBadge(save.name) : '') + (account.user ? '' : ' <span class="chip">게스트</span>');
-  $('dk-s-tier').innerHTML = tierBadge(save.rankPts);
+  $('dk-s-tier').innerHTML = myTierBadge();
   const back = ['gacha', 'bag', 'mons', 'enhance', 'quest', 'league', 'tower'].includes(id);
   $('dk-skeys').innerHTML = `<span>🖱 선택</span>${TAB_SCREENS[id] ? '<span><kbd>↑</kbd><kbd>↓</kbd> 메뉴 이동</span>' : ''}${back ? '<span><kbd>Esc</kbd> 뒤로</span>' : ''}`;
 }
@@ -4622,7 +4770,7 @@ function openAdmin() {
     gfMsg('보내는 중…'); const err = await sendGift(gfNick(), 'coins', { amount: n });
     gfMsg(err || `${gfNick()}님에게 ${n}코인을 보냈어요!`);
   };
-  box.querySelector('#ad-setpts').onclick = () => { save.rankPts = clamp(+box.querySelector('#ad-pts').value | 0, 0, 5000); done(`랭크 점수 ${save.rankPts}점`); };
+  box.querySelector('#ad-setpts').onclick = () => { save.rankPts = clamp(+box.querySelector('#ad-pts').value | 0, 0, 5000); save.placement = { n: PLACE_N, w: 0, perf: 0 }; done(`랭크 점수 ${save.rankPts}점 (배치 완료 처리)`); };
 }
 
 // ---------- 선물 (운영자 → 플레이어, pokepaper_gifts 표) ----------
@@ -5292,12 +5440,12 @@ function tutSteps() {
   return [
     { t: '포켓페이퍼에 온 걸 환영해! ✏️', x: `나는 종이 안내원이야. 처음이니까 <b>중요한 것만</b> 빠르게 알려 줄게!<br>언제든 <b>건너뛰기</b>를 눌러도 돼.` },
     { el: q('#scr-main .mb-stage', '[data-dk=mons]'), t: '내 포켓몬 📘', x: `${D ? '여기를' : '가운데 큰 포켓몬을'} 누르면 <b>내 포켓몬</b> 목록이 나와. 지금은 ${ln}와(과) 함께야!<br>★ 표시한 포켓몬 <b>최대 3마리</b>가 배틀에 나가는 팀이야.` },
-    { el: q('#scr-main .mb-battle', '[data-dk=play]'), t: '플레이 ⚔', x: `배틀은 여기서 시작해!<br>• <b>일반전</b>: 다른 친구(없으면 AI)와 배틀, 코인 많이!<br>• <b>경쟁전</b>: 이기면 점수가 올라서 <b>티어</b>가 바뀌어<br>• <b>포켓타워</b>: AI를 이기며 100층까지 올라가기` },
+    { el: q('#scr-main .mb-battle', '[data-dk=play]'), t: '플레이 ⚔', x: `배틀은 여기서 시작해!<br>• <b>일반전</b>: 다른 친구(없으면 AI)와 배틀, 코인 많이!<br>• <b>경쟁전</b>: 배치 3판 뒤 티어가 정해지고, 이기면 점수가 올라 <b>티어</b>가 바뀌어` },
     { el: q('#mb-nav [data-nav=gacha]', '[data-dk=gacha]'), t: '뽑기 🎁', x: `코인으로 아이템·볼을 뽑아.<br><b>포켓몬 얻기</b>는 덤불을 골라 야생 포켓몬과 배틀하고 <b>볼</b>로 잡는 거야. 볼은 <b>볼 뽑기</b>에서!` },
     { el: q('#mb-nav [data-nav=enhance]', '[data-dk=enhance]'), t: '강화 · 진화 🔨', x: `코인으로 포켓몬을 <b>강화</b>하면 능력치가 쑥쑥!<br>${evoTxt}` },
     { el: q('#mb-nav [data-nav=bag]', '[data-dk=bag]'), t: '가방 🎒', x: `뽑은 아이템은 가방에 모여.<br>${bagTxt}` },
     { el: q('#m-quest', '[data-dk=quest]'), t: '오늘의 퀘스트 📝', x: `매일 밤 12시에 새 퀘스트 3개!<br>배틀하기·뽑기·포켓몬 잡기 같은 걸 끝내면 <b>코인 보상</b>을 받아.` },
-    { el: () => D ? ($('dk-coins') && $('dk-coins').closest('.coin')) : document.querySelector('#scr-main .mb-pill'), t: '코인 얻는 법 🪙', x: `• 배틀이 끝나면 코인! (<b>이기면 훨씬 많이</b>, 져도 조금)<br>• 오늘의 퀘스트 끝내기<br>• 포켓타워 한 층 깰 때마다<br>• 야생 포켓몬 배틀` },
+    { el: () => D ? ($('dk-coins') && $('dk-coins').closest('.coin')) : document.querySelector('#scr-main .mb-pill'), t: '코인 얻는 법 🪙', x: `• 배틀이 끝나면 코인! (<b>이기면 훨씬 많이</b>, 져도 조금)<br>• 오늘의 퀘스트 끝내기<br>• 야생 포켓몬 배틀` },
     { t: '배틀 기초 ⚔', x: `• 기술마다 <b>타입</b>이 있어. 상성이 좋으면 "효과가 굉장했다!" (2배)<br>• 상대에게 데미지를 <b>${ULT_MAX()}</b> 넣으면 <b>궁극기</b>! 누르면 미니게임이 나와<br>• 상대 궁극기는 <b>방어막</b>(배틀마다 2개)으로 막을 수 있어<br>• <b>교체·가방</b>도 한 턴을 써!` },
     { el: q('#scr-main [data-mb=help]', '[data-dk=help]'), t: '다 됐어! 🎉', x: `궁금한 게 생기면 <b>도움말</b>을 눌러 봐. 이 안내도 거기서 다시 볼 수 있어.<br>자, 이제 <b>플레이</b>를 눌러 첫 배틀을 해 보자!` },
   ];

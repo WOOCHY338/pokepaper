@@ -283,6 +283,7 @@ function S(id, name, types, b, ls, o) {
   var s = { evolvedOnly:!!o.evolvedOnly, towerOnly:!!o.towerOnly, baseSpecies:o.baseSpecies || null, innateBoost:o.innateBoost || null, id:id, name:name, types:types, base:{ hp:b[0], atk:b[1], def:b[2], spa:b[3], spd:b[4], spe:b[5] },
     learnset:ls, legendary:!!o.legendary, rarity:o.rarity, catchRate:o.catchRate, growth:o.growth, baseExp:o.baseExp,
     color:o.color, color2:o.color2, dex:o.dex, desc:o.desc };
+  if (o.dittoTf) s.dittoTf = o.dittoTf;   // 메타몽: 변신하면 상대 능력의 이 비율
   return s;
 }
 PP.SPECIES = {
@@ -397,6 +398,8 @@ SP.regigigas = S('regigigas','레지기가스',['normal'],[120,172,116,84,116,10
 
 SP.regice = S('regice','레지아이스',['ice'],[80,50,100,100,200,50], [],
   { legendary:true, towerOnly:true, rarity:5, catchRate:3, growth:'slow', baseExp:290, color:'#bfe6f5', color2:'#f2c23a', dex:378, desc:'빙하기에 만들어진 얼음 몸을 가진 포켓몬. 영하 200도의 냉기를 다룬다. 2026년 12월 5일 레이드로만 나타났다.' });
+SP.ditto = S('ditto','메타몽',['normal'],[48,48,48,48,48,48], [],
+  { towerOnly:true, rarity:3, catchRate:35, growth:'mf', baseExp:101, color:'#c39be0', color2:'#8f63b8', dex:132, dittoTf:0.8, desc:'세포 구조를 바꿔 무엇으로든 변신하는 포켓몬. 변신하면 상대 능력의 80%를 그대로 따라 한다. 메타몽 빙고 뽑기에서만 나온다.' });
 SP.regice_shiny = S('regice_shiny','레지아이스(이로치)',['ice'],[80,50,100,100,200,50], [],
   { evolvedOnly:true, baseSpecies:'regice', legendary:true, rarity:0, catchRate:3, growth:'slow', baseExp:290, color:'#f5e2a8', color2:'#f2c23a', dex:378, shiny:true, desc:'색이 다른 레지아이스. 2026년 12월 5일 레이드에서 30% 확률로 나타났다.' });
 
@@ -427,6 +430,7 @@ var LS9 = {
   kyogre: [[1,'bodyslam'],[1,'scaryface'],[1,'ancientpower'],[1,'waterpulse'],[1,'originpulse'],[9,'aquatail'],[18,'calmmind'],[27,'muddywater'],[36,'icebeam'],[45,'sheercold'],[54,'aquaring'],[72,'hydropump'],[81,'doubleedge'],[90,'waterspout']],
   groudon: [[1,'scaryface'],[1,'ancientpower'],[1,'mudshot'],[1,'lavaplume'],[1,'precipiceblades'],[9,'earthpower'],[18,'bulkup'],[27,'earthquake'],[36,'hammerarm'],[45,'fissure'],[54,'rest'],[72,'fireblast'],[81,'solarbeam'],[90,'eruption']],
   // 레지아이스: 8세대 레벨업 기준(대폭발은 엔진에 없어 뺌) — 원작과 완전히 대조하지 못함
+  ditto: [[1,'transform']],
   regice: [[1,'icywind'],[6,'bulldoze'],[12,'curse'],[18,'ancientpower'],[24,'amnesia'],[30,'chargebeam'],[36,'lockon'],[42,'zapcannon'],[48,'icebeam'],[54,'hammerarm'],[60,'rest'],[66,'blizzard'],[72,'hyperbeam']],
   // 레지기가스: PokeAPI scarlet-violet level-up (1 막치기·18 짓밟기·36 메가톤펀치·48 와이드가드·54 사념의박치기·60 헤비봄버·72 기가임팩트·78 쥐어짜기는 확인, 나머지는 일부만 확인됨)
   regigigas: [[1,'pound'],[1,'confuseray'],[6,'payback'],[18,'stomp'],[24,'protect'],[30,'knockoff'],[36,'megapunch'],[42,'bodypress'],[48,'wideguard'],[54,'zenheadbutt'],[60,'heavyslam'],[66,'hammerarm'],[72,'gigaimpact'],[78,'crushgrip']],
@@ -494,7 +498,7 @@ PP.ITEMS = {
   zygarde_egg:    I('zygarde_egg','지가르데 알','egg','지가르데가 잠든 신비한 알. 지가르데 알 망치가 있어야 깰 수 있다.',{ color:'#2a2d28' }),
   zygarde_hammer: I('zygarde_hammer','지가르데 알 망치','key','지가르데 알을 깨는 망치. 지가르데 빙고 뽑기에서 아주 드물게 나온다.',{ color:'#4fe06a' }),
   zygarde_cell:   I('zygarde_cell','지가르데 셀','junk','꿈틀거리는 작은 초록 세포. 모아도 아무 일도 일어나지 않는다… 아마도.',{ color:'#7fe08a' }),
-  zg_ticket10:    I('zg_ticket10','지가르데 뽑기 10연 무료권','event','이벤트 뽑기에서 지가르데 빙고 뽑기 10연을 무료로 한 번 할 수 있다.',{ color:'#9be8a6' }),
+  zg_ticket10:    I('zg_ticket10','이벤트 뽑기 10연 무료권','event','이벤트 뽑기(메타몽 빙고 뽑기) 10연을 무료로 한 번 할 수 있다.',{ color:'#9be8a6' }),
   lifeorb:      I('lifeorb','생명의구슬','hold','공격 기술의 위력이 1.3배가 되지만, 공격할 때마다 HP가 최대 HP의 1/10 줄어든다.',{ finalMult:1.3, color:'#b0306a' })
 };
 
@@ -510,6 +514,12 @@ PP.GACHA = {
 /* 이벤트 뽑기: 지가르데 빙고 (1회 10코인 · 10연 100코인). 뽑을 때마다 아이템 1개 + 빙고 숫자 1개(1~25, 겹칠 수 있음).
    빙고판 5×5에서 줄(가로 5·세로 5·대각선 2 = 12줄)을 채울 때마다 줄 보상. 12줄(전부) = 지가르데 알 + 새 빙고판. */
 PP.EVENT_GACHA = {
+  ditto: { price:10, name:'메타몽 빙고 뽑기', pool:[
+    ['potion',295],['pokeball',250],['ether',140],['fullheal',120],['superpotion',70],['greatball',40],['rarecandy',30],['ditto_mon',5]],
+    lines: [null,
+      { coins:20 }, { item:'greatball', n:2 }, { coins:30 }, { item:'superpotion', n:3 }, { item:'ultraball', n:1 }, { coins:50 },
+      { item:'rarecandy', n:2 }, { item:'zg_ticket10', n:1 }, { item:'enhance_ticket', n:1 }, { coins:80 }, { item:'ultraball', n:2 },
+      { mon:'ditto' }] },
   zygarde: { price:10, name:'지가르데 빙고 뽑기', pool:[
     ['potion',295],['pokeball',250],['zygarde_cell',140],['ether',130],['fullheal',110],['superpotion',45],['greatball',22],['zygarde_hammer',5],['zygarde_egg',3]],
     lines: [null,
@@ -981,7 +991,11 @@ PP.newBattle = function (opts) {
 
 function untransform(b, s) {   // 변신 해제: 원래 능력치·기술 복구
   var v = b.sides[s].volatile, m = act(b, s);
-  if (v && v.tfBackup) { m.stats = v.tfBackup.stats; m.moves = v.tfBackup.moves; v.tfBackup = null; v.types = null; }
+  if (v && v.tfBackup) {
+    m.stats = v.tfBackup.stats; m.moves = v.tfBackup.moves;
+    if (v.tfBackup.maxHp && v.tfBackup.maxHp !== m.maxHp) { var r = m.maxHp ? m.hp / m.maxHp : 0; m.maxHp = v.tfBackup.maxHp; m.hp = m.hp > 0 ? Math.max(1, Math.min(m.maxHp, Math.round(m.maxHp * r))) : 0; }
+    v.tfBackup = null; v.types = null; v.tfSpecies = null;
+  }
 }
 function endBattle(b, ev, winner, reason) {
   if (b.over) return;
@@ -1600,8 +1614,16 @@ function foeStatusMove(b, ev, s, mv) {
   if (mv.transform) {
     if (v.tfBackup || D.volatile.tfBackup) { txt(b, ev, '하지만 실패하고 말았다!'); return; }
     var me = act(b, s);
-    v.tfBackup = { stats:me.stats, moves:me.moves };
+    v.tfBackup = { stats:me.stats, moves:me.moves, maxHp:me.maxHp };
     me.stats = JSON.parse(JSON.stringify(dm.stats));
+    var tfr = PP.SPECIES[me.species].dittoTf;
+    if (tfr) {   // 메타몽: 상대 능력치·HP의 80%
+      Object.keys(me.stats).forEach(function (k) { me.stats[k] = Math.max(1, Math.round(me.stats[k] * tfr)); });
+      var ratio = me.maxHp ? me.hp / me.maxHp : 1;
+      me.maxHp = Math.max(1, Math.round(dm.maxHp * tfr)); me.hp = Math.max(1, Math.min(me.maxHp, Math.round(me.maxHp * ratio)));
+    }
+    v.tfSpecies = dm.species;
+    ev.push({ t:'tf', side:s, to:dm.species, hp:me.hp, maxHp:me.maxHp });
     me.moves = dm.moves.map(function (x) { return { id:x.id, pp:Math.min(5, PP.MOVES[x.id].pp), maxPp:Math.min(5, PP.MOVES[x.id].pp) }; });
     v.types = typesOf(b, 1 - s).slice(); A.stages = JSON.parse(JSON.stringify(D.stages));
     txt(b, ev, J(name, '은는') + ' ' + JR(PP.SPECIES[dm.species].name) + ' 변신했다!'); return;
@@ -1716,6 +1738,7 @@ PP.ULTS = {
   lunala:        U('섀도 문 레이', 'ghost', 160, { foeStats:{ spd:-1 } }, '달의 빛을 모아 쏘아낸다. 상대 특방 하락.'),
   zacian:        U('거대한 성검', 'fairy', 160, { selfStats:{ atk:1 } }, '검의 빛으로 모든 것을 벤다. 공격 상승.'),
   zamazenta:     U('거대한 성방패', 'fighting', 160, { selfStats:{ def:1, spd:1 } }, '방패째 부딪힌다. 방어·특방 상승.'),
+  ditto:         U('카피 버스트', 'normal', 150, { selfStats:{ spe:1 } }, '변신한 몸을 한껏 부풀려 부딪친다. 스피드 1랭크 상승.'),
   regice:        U('절대영도 감옥', 'ice', 160, { status:'frz', chance:30 }, '영하 200도의 냉기로 상대를 가둔다. 30% 얼음.'),
   regigigas:     U('대륙 끌기', 'normal', 165, { foeStats:{ def:-1 } }, '대륙을 끌던 힘으로 내리찍는다. 상대 방어 1랭크 하락.'),
   zygarde:       U('천 개의 대지', 'ground', 160, { healSelf:0.3 }, '셀이 모여 대지를 뒤흔든다. HP 30% 회복.')
